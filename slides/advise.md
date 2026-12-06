@@ -6,13 +6,13 @@ colorSchema: light
 canvasWidth: 1920
 aspectRatio: 16/9
 lineNumbers: false
-transition: none
+transition: fade-over
 routerMode: hash
 drawings:
   enabled: false
 layout: cover
 class: adv
-subtitle: 依瓶頸分類提出參數，驗證後才建議：設計、評估方法與結果
+subtitle: 依瓶頸分類提出參數，驗證後才建議：分類與建議的設計
 ---
 
 # ibtrace advise
@@ -25,74 +25,33 @@ class: adv
 
 # 報告內容
 
-1. 背景：ibtrace 記錄的資料與 E1 的發現
-2. 設計：先分類，再驗證後才建議
-3. 評估方法：加壓實驗與四個 scenario
-4. 結果：P、S2 與修正後的 S1
-5. 結論與下一步
+1. 動機：E1 的兩個發現
+2. 分類：共同的量與四個類別
+3. 建議：候選、警告、驗證與確認
+4. 評估方法與結果
+5. 下一步
 
 ---
-layout: textbook
-chapter: Background · ibtrace
+layout: rows
+chapter: Motivation · E1
 class: adv
+items:
+  - label: 發現 1
+    title: 固定規則很接近最好
+    text: 分散到 8 個 node 比預設快 3.4–60.0 %，比綁在原地好或打平。
+  - label: 發現 2
+    title: 沒驗證的建議有害
+    text: 擠到網卡旁慢 5.0–65.4 %，<code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %。
 ---
 
-# ibtrace 記錄的資料
-
-| 資料 | 取得方式 | advise 的用途 |
-| --- | --- | --- |
-| UCX 與 verbs 呼叫的時間軸 | `libibtrace.so` | 通訊時間的比例 |
-| 網卡計數器 | `ibmon` 取樣 | 網卡的流量 |
-| 每個 rank 在哪顆 CPU 執行 | schedstat 取樣 | rank 有沒有換過 NUMA node |
-| 記憶體頁在哪個 node | `numa_maps` | 遠端頁的比例 |
+# E1 的兩個發現
 
 ::note::
-不需要特權，不改程式，也不重新編譯。
+E1：4 台、每台 16 rank，預設不綁核。
 
-`libibtrace.so` 用 LD_PRELOAD 載入被測程式，攔截呼叫。
+分散到 8 個 node：`map_ldom` 平均分配，稱為 R1。
 
----
-layout: textbook
-chapter: Background · E1
-class: adv
----
-
-# E1 - 一條固定規則就很接近最好
-
-| 程式 | 綁在原地 | 依序綁核 | 分散到 8 個 node |
-| --- | ---: | ---: | ---: |
-| LU | +1.3 % | −0.2 % | +3.4 % |
-| BT | +12.5 % | −0.6 % | +18.6 % |
-| MG | +37.7 % | +13.8 % | +60.0 % |
-| allreduce | +46.5 % | +11.8 % | +50.2 % |
-| alltoall | +10.2 % | +1.3 % | +12.1 % |
-
-::note::
-E1：4 台、每台 16 rank，srun 預設不綁核。
-
-三欄都和預設不綁比較，正值代表變快。
-
-分散到 8 個 node：`map_ldom` 平均分配，之後稱為 R1。
-
----
-layout: textbook
-chapter: Background · E1
-class: adv
----
-
-# E1 - 沒驗證的建議會有害
-
-| 偵測器的建議 | 結果 | 比較基準 |
-| --- | --- | --- |
-| 擠到網卡旁 | 5 個程式都有害，−5.0 % 到 −65.4 % | 預設不綁 |
-| `--cpu-bind=cores` | 5 個程式都較差，−1.5 % 到 −64.9 % | 綁在原地 |
-| 關閉同機共享記憶體 | allreduce −166 % | 綁好的預設 |
-| rendezvous 門檻 2 MB | allreduce −57.7 % | 綁好的預設 |
-
-::note::
-「沒綁核」在 5 個程式都觸發，包括沒有收益的 LU。
-
-偵測器分不出哪個程式有收益。
+所以要先判斷類別，而且驗證後才建議。
 
 ---
 layout: figure
@@ -107,251 +66,232 @@ takeaway: Classify 分類、Candidates 候選、Probe runs 探測執行、A/B + 
 <AdvFlow />
 
 ---
-layout: rows
-chapter: Design · 假說
+layout: figure
+chapter: Classify · 共同的量
 class: adv
-items:
-  - label: H1
-    title: 固定規則會失效
-    text: R1、R2 沒有收益或有害時，工具的候選仍有空間。
-  - label: H2
-    title: 分類正確
-    text: 工具判斷的類別和加壓實驗量到的一致。
-  - label: H3
-    title: 建議不會有害
-    text: 回報為建議的參數，在獨立重跑上不會變慢。
+clicks: 2
+takeaway: 示意圖。segment 區段、skip 跳過的啟動、comm share 通訊時間比例、critical rank 關鍵 rank
 ---
 
-# 要驗證的三個假說
+# 共同的量 - 關鍵 rank 的通訊時間比例
+
+<AdvRank />
+
+---
+layout: textbook
+chapter: Classify · 四個類別
+class: adv
+---
+
+# 四個類別與觸發條件
+
+| 類別 | 觸發條件 | 候選 |
+| --- | --- | --- |
+| 記憶體位置 | 換過 node，綁在原地快，遠端頁多 | `map_ldom`、綁在原地 |
+| 記憶體頻寬 | 每台 rank 數改變時，計算時間變化 | `map_ldom`、rank 減半、節點減半 |
+| 網路 | 通訊過半，網卡忙或通訊隨 rank 增加 | rank 減半、節點減半 |
+| CPU | 計算過半，兩個記憶體類別都沒觸發 | 只回報 |
 
 ::note::
-分類好：正確率 ≥ 80 %，而且高於簡單基準。
+都沒觸發：無法判定，不提候選。
 
-簡單基準：一律猜該 scenario 最常見的類別。
+多類觸發時，兩個記憶體類別中探測收益大的排第一，再來是網路、CPU。
 
-無法判定算錯。
+只用第一個類別的候選。
+
+---
+layout: textbook
+chapter: Classify · 記憶體位置
+class: adv
+---
+
+# 記憶體位置 - 三個條件都要成立
+
+| 條件 | 門檻 | 理由 |
+| --- | --- | --- |
+| 前提 | 有 rank 沒綁，啟動後換過 node | 換 node 後，先前的頁就在遠端 |
+| 探測 | 綁在原地比不綁快，下界 > 3 % | 程式要真的有反應 |
+| 遠端頁 | 工具量的遠端頁比例 ≥ 7.5 % | 7.5 % × 40 % ＝ 3 % |
+
+::note::
+40 %：叢集實測的跨 socket 讀取變慢。
+
+探測過了但遠端頁不夠：綁核照樣列為候選，不當分類證據。
 
 ---
 layout: figure
-chapter: Method · 正確答案
+chapter: Classify · 記憶體頻寬
+class: adv
+clicks: 2
+takeaway: hosts 節點、C 計算時間、comm share 通訊時間比例、gain 收益
+---
+
+# 記憶體頻寬 - 只看探測
+
+<AdvBwProbe />
+
+---
+layout: textbook
+chapter: Classify · 網路
+class: adv
+---
+
+# 網路 - 通訊過半，再加一個證據
+
+| 條件 | 門檻 | 理由 |
+| --- | --- | --- |
+| 通訊比例 | 關鍵 rank ≥ 50 % | 主要＝超過一半 |
+| 網卡忙碌 | 最忙主機的連結忙碌 ≥ 50 % | 位元組 ÷ 線速 ÷ 區段 |
+| 擴展探測 | 總 rank 數增加，通訊比例上升 > 3 % | 評估的解析度 |
+
+::note::
+第一項必要，後兩項成立一項即可。
+
+通訊比例是下界，含同機共享記憶體的複製與等其他 rank 的時間。
+
+---
+layout: figure
+chapter: Classify · 三種結果
+class: adv
+clicks: 3
+takeaway: Triggered 觸發、Not triggered 沒觸發、Not measurable 量不到、gain 收益、示意圖
+---
+
+# 三種結果 - 由 95 % 區間和 3 % 決定
+
+<AdvTri />
+
+---
+layout: rows
+chapter: Classify · 門檻
+class: adv
+items:
+  - label: 定義
+    title: 主要＝過半
+    text: 網路與 CPU 的 50 %：時間主要花在那裡。
+  - label: 解析度
+    title: 3 %
+    text: 所有探測的 3 %：評估本身判定「有空間」的門檻。
+  - label: 實測
+    title: 遠端懲罰 40 %
+    text: 叢集量到的跨 socket 讀取變慢。
+  - label: 紀錄
+    title: 不在資料上調
+    text: 改任何值都升版本，看過結果才改的要寫明。
+---
+
+# 門檻怎麼定
+
+::note::
+目前版本：advise-thresholds/5。
+
+/5 是看過 P、S2 的結果後改的，改了規則，沒有改任何既有的值。
+
+---
+layout: textbook
+chapter: Suggest · 候選
+class: adv
+---
+
+# 候選 - 只在工具的類別裡提
+
+| 條件 | 規則 |
+| --- | --- |
+| 數量 | 最多 3 組 |
+| 來源 | 一定在事先凍結的掃描清單裡 |
+| 總 rank 數 | 減半後要符合程式限制，例如 MG 要 2 的次方 |
+| 每台減半 | 每台 rank 數一致，而且是偶數 |
+| 節點減半 | 節點數是偶數 |
+| `map_ldom` | 每台 NUMA node 數相同，而且大於 1 |
+
+::note::
+候選只附預期方向，不附收益估計。
+
+E1 的收益估計只有實測的 0.001–0.0024 倍。
+
+---
+layout: textbook
+chapter: Suggest · 警告
+class: adv
+---
+
+# 警告清單 - 只提醒，不主動建議
+
+| 設定 | E1 的結果 |
+| --- | --- |
+| `--cpu-bind=cores` | 不比不綁差，但比綁在原地差 |
+| 擠到網卡旁 | 有害，離網卡遠近本身沒有效果 |
+| 關閉同機共享記憶體 | allreduce 有害 |
+| rendezvous 門檻 | 1 KB 無效，2 MB 有害 |
+| glibc 記憶體門檻 | 預設下沒有出現重複登記 |
+
+::note::
+UCX 參數第一版只當警告。
+
+---
+layout: textbook
+chapter: Suggest · 驗證
+class: adv
+---
+
+# 驗證 - 同一組節點上的 A/B
+
+| 項目 | 做法 |
+| --- | --- |
+| 基準 | 使用者目前的設定 |
+| 次數 | 依變異算檢定力，每組 10–48 次，不中途加 |
+| 執行 | 同一個 job、同一組節點，交錯並隨機排序 |
+| 時間 | 不開 tracer 的牆鐘 |
+| 判定 | log 時間的 Welch t 檢定，Holm 校正，收益 > 3 % |
+
+::note::
+每次執行都檢查綁核有沒有生效，沒生效就停。
+
+---
+layout: rows
+chapter: Suggest · 確認
+class: adv
+items:
+  - label: 第 1 批
+    title: 驗證
+    text: 候選和基準比，挑出通過 Holm 的。
+  - label: 第 2 批
+    title: 確認
+    text: 被選中的候選在新的執行上再比一次，通過才是建議。
+  - label: 第 3 批
+    title: 獨立重跑
+    text: 再跑一次，只用來算建議有沒有害。
+---
+
+# 確認 - 換一批新的執行再比一次
+
+::note::
+沒通過確認：回報「未確認」，維持現狀。
+
+改節點數的候選，同時回報時間與核心小時。
+
+---
+layout: figure
+chapter: Evaluation · 方法
 class: adv
 clicks: 3
 takeaway: Stressor 加壓程式、Control programs 對照程式、sensitivity 敏感度、CI 信賴區間
 ---
 
-# 正確答案 - 用加壓實驗量，不靠工具
+# 評估 - 正確答案用加壓實驗量
 
 <AdvStress />
 
 ---
 layout: textbook
-chapter: Method · scenario
+chapter: Evaluation · 結果
 class: adv
 ---
 
-# 四個 scenario
-
-| 代號 | 條件 | 基準設定 | 程式 |
-| --- | --- | --- | ---: |
-| P | 8 個 NUMA node，每台 16 rank | R1 | 8 個 |
-| S1 | 8 個 NUMA node，每台 96 rank | 預設不綁 | 5 個 |
-| S2 | 2 個 NUMA node，每台 16 rank | 預設不綁 | 7 個 |
-| S3 | 8 個 NUMA node，每台 16 rank | `--cpu-bind=cores` | 8 個 |
-
-::note::
-每個 scenario 用 4 台。
-
-程式：NPB 的 EP、CG、FT、IS，HPCG、miniFE、LAMMPS、GROMACS。
-
-S1 的 CG、IS、GROMACS 的 trace 寫不下，不跑。
-
-S2 不跑 HPCG。
-
----
-layout: textbook
-chapter: Method · 決策樹
-class: adv
----
-
-# 決策樹 - 事先寫定看到結果怎麼做
-
-<table>
-  <thead>
-    <tr><th>分類</th><th>建議勝過</th><th>建議打平</th><th>建議較差</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>分類好</td><td>主要主張，繼續</td><td>主張診斷正確，繼續</td><td>修候選規則，重評一次</td></tr>
-    <tr><td>分類差</td><td colspan="2">停下來問，同意才修分類、重評一次</td><td>停止工具開發</td></tr>
-  </tbody>
-</table>
-
-::note::
-勝過：工具收益減 R1、R2 中較好者，95 % 區間下界 > +3 %。
-
-較差：同一個差值的上界 < −3 %。
-
-每種修正只能重評一次，而且要用新的 scenario。
-
----
-layout: textbook
-chapter: Results · P
-class: adv
----
-
-# P - 分類 5/8，低於基準 6/8
+# 結果 - 三個 scenario 都是分類差
 
 <table class="tight">
-  <thead><tr><th>程式</th><th>工具判斷</th><th>正確答案</th><th>分類</th></tr></thead>
-  <tbody>
-    <tr><td>EP</td><td>無法判定</td><td>CPU</td><td>放棄</td></tr>
-    <tr><td>CG</td><td>頻寬</td><td>頻寬、網路</td><td>對</td></tr>
-    <tr><td>FT</td><td>頻寬</td><td>頻寬、網路</td><td>對</td></tr>
-    <tr><td>IS</td><td>頻寬</td><td>頻寬</td><td>對</td></tr>
-    <tr><td>HPCG</td><td>頻寬</td><td>頻寬、網路</td><td>對</td></tr>
-    <tr><td>miniFE</td><td>頻寬</td><td>頻寬、網路</td><td>對</td></tr>
-    <tr><td>LAMMPS</td><td>無法判定</td><td>頻寬</td><td>放棄</td></tr>
-    <tr><td>GROMACS</td><td>CPU</td><td>網路</td><td>錯</td></tr>
-  </tbody>
-</table>
-
-::note::
-頻寬：記憶體頻寬。
-
-基準：全部猜頻寬，對 6 個。
-
-8 個程式的建議都和 R1 打平。
-
----
-layout: textbook
-chapter: Results · S2
-class: adv
----
-
-# S2 - 分類 1/4，建議較差
-
-<table class="tight">
-  <thead><tr><th>程式</th><th>工具判斷</th><th>正確答案</th><th>分類</th></tr></thead>
-  <tbody>
-    <tr><td>EP</td><td>無法判定</td><td>量不出來</td><td>不計分</td></tr>
-    <tr><td>CG</td><td>頻寬</td><td>頻寬</td><td>對</td></tr>
-    <tr><td>FT</td><td>位置</td><td>量不出來</td><td>不計分</td></tr>
-    <tr><td>IS</td><td>位置</td><td>量不出來</td><td>不計分</td></tr>
-    <tr><td>miniFE</td><td>位置</td><td>頻寬</td><td>錯</td></tr>
-    <tr><td>LAMMPS</td><td>頻寬</td><td>CPU</td><td>錯</td></tr>
-    <tr><td>GROMACS</td><td>CPU</td><td>網路</td><td>錯</td></tr>
-  </tbody>
-</table>
-
-::note::
-位置：記憶體位置。
-
-基準：全部猜頻寬，對 2 個。
-
-IS 的建議沒通過確認，R1 快 5.1 %，所以較差。
-
----
-layout: rows
-chapter: Diagnosis · 分類錯的原因
-class: adv
-items:
-  - label: 網路
-    title: 門檻太高
-    text: 門檻 50 %，15 個程式最高 27 %。GROMACS 只有 9.8 %，網卡加壓卻慢 25.3 %。
-  - label: 位置
-    title: 探測量錯對象
-    text: 量到的是綁核的收益，快 4.8–6.7 %，遠端記憶體只占 0.7–1.4 %。
-  - label: 評估
-    title: cache 對照被拖慢
-    text: S2 的 cache 對照在 STREAM 下慢 166–171 %，扣掉後頻寬效應被減掉。
----
-
-# 分類錯的原因
-
-::note::
-門檻：關鍵 rank 的通訊時間比例。
-
-15 個程式：P 的 8 個加 S2 的 7 個。
-
-位置的數字來自 S2 的 IS、FT、miniFE。
-
----
-layout: textbook
-chapter: Diagnosis · 修正
-class: adv
----
-
-# 修正與重評
-
-| 修正 | 內容 |
-| --- | --- |
-| 類別排序 | 兩個記憶體類別都觸發時，探測收益大的排第一 |
-| 位置類 | 另外要求遠端頁 ≥ 7.5 % |
-| cache 對照 | 工作集縮到 L2 以內，1 MiB |
-| traced run | 只記事先寫定的一段，計時的 run 不變 |
-
-<p class="after">離線重算 P、S2：P 對 5 個、基準 6 個，S2 對 2 個、基準 2 個。</p>
-
-::note::
-照決策樹應該停止開發，這次改成修正後重評一次。
-
-重評：S1 一次送一個程式，第一個分類錯或放棄就全部停。
-
----
-layout: textbook
-chapter: Results · S1 重評
-class: adv
----
-
-# S1 重評 - miniFE 對，LAMMPS 放棄
-
-<table>
-  <thead><tr><th>項目</th><th>miniFE</th><th>LAMMPS</th></tr></thead>
-  <tbody>
-    <tr><td>工具判斷</td><td>記憶體頻寬</td><td>無法判定</td></tr>
-    <tr><td>正確答案</td><td colspan="2">記憶體位置、記憶體頻寬</td></tr>
-    <tr><td>工具的建議</td><td>R1，確認時快 9.3 %</td><td>沒有</td></tr>
-    <tr><td>R1 的收益</td><td>+8.9 %</td><td>+6.1 %</td></tr>
-    <tr><td>建議</td><td>打平</td><td>較差</td></tr>
-  </tbody>
-</table>
-
-::note::
-LAMMPS：位置類的探測沒有資料。
-
-每台 96 rank 時，有 NUMA node 沒有空的 CPU。
-
-照規則全部停，其他程式不送。
-
----
-layout: textbook
-chapter: Lessons · 工程
-class: adv
----
-
-# 工程上的限制與處理
-
-| 問題 | 處理 |
-| --- | --- |
-| P 的 CG 一次 traced run 寫 61 GB | 壓縮、轉精簡格式，驗證後才刪 |
-| S1 的 CG 每台要寫 4.73 GB/s，磁碟 1.90 GB/s | S1 的 CG、IS、GROMACS 不跑 |
-| S1 的 HPCG 分析一次 3,911 s | 排程紀錄只讀一次，降到 211 s |
-| 每台 96 rank 時位置探測沒有資料 | 當作沒有資料，報告寫原因 |
-
-::note::
-211 s 的輸出和原本逐欄相同。
-
-S1 的 GROMACS 一次約 4.3 TB，是推論。
-
----
-layout: textbook
-chapter: Summary · 結論
-class: adv
----
-
-# 結論 - 三個 scenario 都是分類差
-
-<table class="tight">
-  <thead><tr><th>程式</th><th>P</th><th>S2</th><th>S1 重評</th></tr></thead>
+  <thead><tr><th>程式</th><th>P</th><th>S2</th><th>S1</th></tr></thead>
   <tbody>
     <tr><td>EP</td><td>放棄</td><td>量不出來</td><td>沒有送</td></tr>
     <tr><td>CG</td><td>對</td><td>對</td><td>不跑</td></tr>
@@ -366,11 +306,37 @@ class: adv
 </table>
 
 ::note::
-工具的主張不成立。
+P、S2 用 /4 評估，S1 用 /5。
 
-E1 的發現與加壓的評估方法仍可報告。
+簡單基準：P 6/8，S2 2/4。
 
-基準：P 6/8，S2 2/4。
+好的門檻：≥ 80 % 而且高於基準。
+
+---
+layout: rows
+chapter: Evaluation · 修正
+class: adv
+items:
+  - label: 位置
+    title: 探測量到綁核收益
+    text: S2 綁在原地快 4.8–6.7 %，遠端記憶體只占 0.7–1.4 %。修正：加上遠端頁 ≥ 7.5 %。
+  - label: 排序
+    title: 位置固定排第一
+    text: 修正：兩個記憶體類別中，探測收益大的排第一。
+  - label: 網路
+    title: 50 % 從未觸發
+    text: 15 個程式最高 27 %，P 的 GROMACS 網卡加壓卻慢 25.3 %。沒有修改。
+  - label: 評估
+    title: cache 對照被拖慢
+    text: S2 在 STREAM 下慢 166–171 %。修正：工作集縮到 L2 以內。
+---
+
+# 錯在哪裡與修正
+
+::note::
+P、S2 用修正後的規則離線重算，仍是分類差。
+
+S1 重評：LAMMPS 的位置探測沒有資料而放棄，照規則停下。
 
 ---
 layout: textbook

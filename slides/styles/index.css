@@ -169,3 +169,12 @@
 .adv .tb-main .after { font-size: 34px; line-height: 1.5; color: var(--tb-ink); }
 .adv .tb-note-label { font-size: 22px; }
 .adv .rows-mark { font-size: 22px; }
+
+/* ---------- fade-over page transition (advise deck): the new page fades in over the opaque old one ---------- */
+.fade-over-enter-active { transition: opacity 0.3s ease; z-index: 2; }
+.fade-over-leave-active { transition: opacity 0s linear 0.3s; z-index: 1; }
+.fade-over-enter-from { opacity: 0; }
+.fade-over-enter-to, .fade-over-leave-from, .fade-over-leave-to { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .fade-over-enter-active, .fade-over-leave-active { transition: none !important; }
+}

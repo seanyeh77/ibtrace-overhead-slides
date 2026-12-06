@@ -154,3 +154,18 @@
 /* Section slides: the question the part answers, above its title. */
 .sec-q { font-size: 40px; line-height: 1.35; color: var(--tb-ink); margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1.5px solid var(--tb-rule); }
 .sec-q span { display: block; margin-bottom: 10px; font-size: 19px; font-weight: 600; letter-spacing: .08em; color: var(--tb-teal); }
+
+/* ---------- advise deck: tables per the house table rules (only slides with class: adv) ---------- */
+.adv .tb-main table { border-collapse: collapse; border: 1.5px solid var(--tb-rule); font-size: 34px; line-height: 1.45; }
+.adv .tb-main th { background: #eeecea; color: var(--tb-ink); font-size: 30px; font-weight: 700; letter-spacing: 0; text-transform: none;
+  border: 1px solid var(--tb-rule); border-bottom: 1px solid var(--tb-rule); padding: 16px 32px; white-space: nowrap; text-align: left; vertical-align: top; }
+.adv .tb-main td { border: 1px solid var(--tb-rule); padding: 18px 32px; vertical-align: top; text-align: left; }
+.adv .tb-main tbody tr:nth-child(even) td { background: #f6f5f4; }
+.adv .tb-main td:first-child { font-weight: 600; color: var(--tb-ink); white-space: nowrap; }
+.adv .tb-main td.num, .adv .tb-main th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.adv .tb-main td code { font-size: 32px; }
+.adv .tb-main table.tight td { padding: 12px 32px; }
+.adv .tb-main table.tight th { padding: 12px 32px; }
+.adv .tb-main .after { font-size: 34px; line-height: 1.5; color: var(--tb-ink); }
+.adv .tb-note-label { font-size: 22px; }
+.adv .rows-mark { font-size: 22px; }

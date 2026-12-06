@@ -574,9 +574,29 @@ P、S2 用修正後的規則離線重算，仍是分類差。
 S1 重評：LAMMPS 的位置探測沒有資料而放棄，照規則停下。
 
 ---
-layout: textbook
+layout: rows
 chapter: Next
 class: adv
+items:
+  - label: 線索 1
+    title: 正確答案常是集合
+    text: P 的 CG、FT、HPCG、miniFE 是頻寬加網路，S1 的 miniFE 是位置加頻寬。
+  - label: 線索 2
+    title: 打平可能是轉移
+    text: P 已套 R1，剩下多卡在頻寬，每台 rank 減半在 15 個程式都有害。
+  - label: 線索 3
+    title: 降頻耦合
+    text: S1 滿載時核心頻率從 2.98 降到 2.79 GHz，每個時脈的工作量不變。
+  - label: 先備
+    title: 修前修後各量一次
+    text: 定義敏感度向量，先修好加壓與對照，用已知有效的修法當試點。
 ---
 
-# 下一步
+# 下一步 - 修掉一個瓶頸之後，下一個是誰
+
+::note::
+研究問題：同一個程式修掉一個瓶頸後，敏感度向量怎麼變。
+
+線索 2 是推論。
+
+試點：S1 miniFE、E1 MG、S2 FT 與 miniFE。

@@ -210,3 +210,10 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+.adv .tb-main table.dense { font-size: 30px; }
+.adv .tb-main table.dense th { font-size: 30px; padding: 12px 22px; }
+.adv .tb-main table.dense td { padding: 10px 22px; }
+.adv .tb-main table.dense td code { font-size: 28px; }
+.adv .tb-main td code { white-space: nowrap; }
+.adv .tb-main .plain td:first-child { font-weight: 400; }
+.adv .tb-main td:last-child { white-space: nowrap; }

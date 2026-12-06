@@ -26,10 +26,10 @@ class: adv
 # 報告內容
 
 1. 動機：E1 的兩個發現
-2. 分類：共同的量與四個類別
+2. 分類：共同的量、四個類別與實際算式
 3. 建議：候選、警告、驗證與確認
-4. 評估方法與結果
-5. 下一步
+4. 實例：S1 miniFE 從頭走一遍
+5. 評估：逐程式的證據與結果
 
 ---
 layout: rows
@@ -76,6 +76,27 @@ takeaway: 示意圖。segment 區段、skip 跳過的啟動、comm share 通訊�
 # 共同的量 - 關鍵 rank 的通訊時間比例
 
 <AdvRank />
+
+---
+layout: textbook
+chapter: Classify · 通訊時間比例
+class: adv
+---
+
+# 通訊時間比例 - 怎麼算
+
+| 項目 | 規則 |
+| --- | --- |
+| 哪個執行緒 | 送最多 `ucp_tag_send_nbx` 的主執行緒 |
+| 算進去的時間 | 最上層的 UCX、verbs 呼叫，裁到區段內 |
+| 閒置 progress | 折進下一筆 `ucp_worker_progress`，只算一定落在區段內的部分 |
+| 結果 | 嚴格的下界，位置不確定的時間不算 |
+| 每個 rank 都要量到 | 少一個就量不到，因為關鍵 rank 可能就是它 |
+
+::note::
+包含同機共享記憶體的複製與等其他 rank 的時間。
+
+區段內完全沒有呼叫的 rank，通訊時間記為 0，例如 EP。
 
 ---
 layout: textbook
@@ -132,6 +153,31 @@ takeaway: hosts 節點、C 計算時間、comm share 通訊時間比例、gain �
 
 ---
 layout: textbook
+chapter: Classify · 記憶體頻寬
+class: adv
+---
+
+# 頻寬探測 - 實際的算式
+
+| 步驟 | 算式 |
+| --- | --- |
+| 計算時間 | C ＝ T × (1 − c) |
+| 對數差 | d ＝ 平均 ln T多 − 平均 ln T少 ＋ ln((1 − c多) ÷ (1 − c少)) |
+| 區間 | d ± t × se，自由度用 Welch 的公式 |
+| 收益 | 1 − e^(−d)，區間是 1 − e^(−(d ∓ h)) |
+| 四種組合 | c多、c少各取 3 次 traced run 的最小與最大 |
+
+::note::
+T：不開 tracer 的牆鐘，每組 10 次以上。
+
+c：關鍵 rank 的通訊比例。
+
+多、少：每台 rank 較多、較少的設定。
+
+h ＝ t × se，t 是 95 % 的 t 分位數。
+
+---
+layout: textbook
 chapter: Classify · 網路
 class: adv
 ---
@@ -147,7 +193,9 @@ class: adv
 ::note::
 第一項必要，後兩項成立一項即可。
 
-通訊比例是下界，含同機共享記憶體的複製與等其他 rank 的時間。
+網卡：每台取一個 rank 的計數器，較忙方向的位元組 × 8 ÷ (線速 × 區段)。
+
+線速從 sysfs 讀，這裡是 200 Gb/s。
 
 ---
 layout: figure
@@ -160,6 +208,27 @@ takeaway: Triggered 觸發、Not triggered 沒觸發、Not measurable 量不到�
 # 三種結果 - 由 95 % 區間和 3 % 決定
 
 <AdvTri />
+
+---
+layout: textbook
+chapter: Classify · CPU
+class: adv
+---
+
+# CPU 與無法判定 - 剩餘類別
+
+| 情況 | 結果 |
+| --- | --- |
+| 關鍵 rank 的計算 ≤ 50 % | CPU 沒觸發 |
+| 有記憶體類別觸發 | 不判 CPU |
+| 有記憶體類別量不到 | CPU 量不到 |
+| 計算 > 50 %，兩個記憶體類別都沒觸發 | CPU |
+| 四類都沒有觸發 | 無法判定，不提候選 |
+
+::note::
+計算：關鍵 rank 在通訊以外的時間比例。
+
+trace 分不出計算與等記憶體，所以先排除記憶體類別。
 
 ---
 layout: rows
@@ -271,6 +340,107 @@ items:
 改節點數的候選，同時回報時間與核心小時。
 
 ---
+layout: textbook
+chapter: Example · S1 miniFE
+class: adv
+---
+
+# 實例 S1 miniFE - 四個類別的判斷
+
+| 類別 | 證據 | 結果 |
+| --- | --- | --- |
+| 記憶體位置 | 188 個 rank 換過 node，遠端頁 49.1 %，綁在原地 −2.8 % | 沒觸發 |
+| 記憶體頻寬 | 8 台 × 48 的計算時間比 4 台 × 96 少約 29.8 % | 觸發 |
+| 網路 | 關鍵 rank 通訊 0.7 %，連結忙碌 0.1 % | 沒觸發 |
+| CPU | 計算 99.3 %，但有頻寬的證據 | 不判 |
+
+<p class="after">384 rank，4 台 × 96，預設不綁，區段跳過 13 s、取 16 s。綁在原地的區間 −4.0 到 −1.6 %。工具判斷：記憶體頻寬。</p>
+
+---
+layout: textbook
+chapter: Example · S1 miniFE
+class: adv
+---
+
+# 實例 S1 miniFE - 頻寬探測的四種組合
+
+<div class="plain">
+
+| 每台 96 的 c | 每台 48 的 c | 收益 | 95 % 區間 |
+| ---: | ---: | ---: | ---: |
+| 0.63 % | 0.28 % | +29.8 % | +28.3 到 +31.3 % |
+| 0.63 % | 0.38 % | +29.9 % | +28.4 到 +31.4 % |
+| 0.77 % | 0.28 % | +29.7 % | +28.2 到 +31.2 % |
+| 0.77 % | 0.38 % | +29.8 % | +28.3 到 +31.3 % |
+
+</div>
+
+::note::
+c：關鍵 rank 的通訊比例，各 3 次 traced run 的最小與最大。
+
+牆鐘中位數：4 台 × 96 是 49.2 s，8 台 × 48 是 34.6 s，各 10 次。
+
+四種的下界都高於 3 %，所以觸發。
+
+---
+layout: textbook
+chapter: Example · S1 miniFE
+class: adv
+---
+
+# 實例 S1 miniFE - 提出的候選
+
+| 候選 | 指令 | 為什麼提 |
+| --- | --- | --- |
+| `map_ldom` 平均分配 | `--cpu-bind=map_ldom:0,...,7` | 最擠的 node 14 個 rank，平均只該有 12 個 |
+| 每台 rank 減半 | `-N 4 --ntasks-per-node=48` | 頻寬類的候選 |
+| 節點數減半 | `-N 2 --ntasks-per-node=96` | 頻寬類的候選 |
+
+<p class="after"><code>map_ldom</code> 要加 <code>--exclusive</code>。miniFE 對 rank 數的限制待確認，照樣提出。</p>
+
+---
+layout: textbook
+chapter: Example · S1 miniFE
+class: adv
+---
+
+# 實例 S1 miniFE - 驗證、確認與第三批
+
+| 批次 | 候選 | 收益 | 95 % 區間 | 結果 |
+| --- | --- | ---: | ---: | --- |
+| 驗證 | `map_ldom` | +8.8 % | +8.1 到 +9.4 % | 通過 Holm |
+| 驗證 | 每台 rank 減半 | −25.7 % | −27.6 到 −23.9 % | 有害 |
+| 驗證 | 節點數減半 | −87.2 % | −90.2 到 −84.3 % | 有害 |
+| 確認 | `map_ldom` | +9.3 % | +8.3 到 +10.2 % | 確認 |
+| 第三批 | `map_ldom` | +9.6 % | +8.8 到 +10.5 % | 沒有害 |
+
+::note::
+每格 10 次，和基準交錯、隨機排序。
+
+Holm：單側檢定收益 > 3 %，α ＝ 0.025。
+
+---
+layout: textbook
+chapter: Example · S1 miniFE
+class: adv
+---
+
+# 實例 S1 miniFE - 和正確答案比
+
+| 項目 | 結果 |
+| --- | --- |
+| STREAM 敏感度 | +37.3 %，區間 +32.9 到 +41.9 % |
+| 記憶體放到遠端 | 跨 CPU 慢 347.8 %，遠端頁約 18 %，暴露約 64 % |
+| 正確答案 | 記憶體位置、記憶體頻寬 |
+| 工具的第一類別 | 記憶體頻寬，分類對 |
+| 建議 | 就是 R1，收益 +8.9 %，打平 |
+
+::note::
+程式怕遠端記憶體，但綁在原地的探測量不到反應。
+
+掃描裡最好的是綁在原地，+9.2 %。
+
+---
 layout: figure
 chapter: Evaluation · 方法
 class: adv
@@ -281,6 +451,71 @@ takeaway: Stressor 加壓程式、Control programs 對照程式、sensitivity �
 # 評估 - 正確答案用加壓實驗量
 
 <AdvStress />
+
+---
+layout: textbook
+chapter: Evidence · P
+class: adv
+---
+
+# P 的逐程式證據 - 規則 /4
+
+<table class="dense">
+  <thead><tr><th>程式</th><th>通訊</th><th>頻寬探測</th><th>工具</th><th>STREAM</th><th>網卡大訊息</th><th>正確答案</th></tr></thead>
+  <tbody>
+    <tr><td>EP</td><td class="num">0.2 %</td><td>0.6 到 8.7 %</td><td>無法判定</td><td class="num">−23.7 %</td><td class="num">−0.8 %</td><td>CPU</td></tr>
+    <tr><td>CG</td><td class="num">22.6 %</td><td>8.0 到 13.1 %</td><td>頻寬</td><td class="num">+86.9 %</td><td class="num">+3.5 %</td><td>頻寬、網路</td></tr>
+    <tr><td>FT</td><td class="num">12.6 %</td><td>15.3 到 19.9 %</td><td>頻寬</td><td class="num">+62.5 %</td><td class="num">+13.0 %</td><td>頻寬、網路</td></tr>
+    <tr><td>IS</td><td class="num">27.0 %</td><td>12.5 到 23.1 %</td><td>頻寬</td><td class="num">+86.8 %</td><td class="num">+0.7 %</td><td>頻寬</td></tr>
+    <tr><td>HPCG</td><td class="num">1.5 %</td><td>14.9 到 21.3 %</td><td>頻寬</td><td class="num">+135.8 %</td><td class="num">+28.2 %</td><td>頻寬、網路</td></tr>
+    <tr><td>miniFE</td><td class="num">2.0 %</td><td>20.5 到 24.8 %</td><td>頻寬</td><td class="num">+192.9 %</td><td class="num">+27.5 %</td><td>頻寬、網路</td></tr>
+    <tr><td>LAMMPS</td><td class="num">2.8 %</td><td>1.3 到 4.0 %</td><td>無法判定</td><td class="num">+18.6 %</td><td class="num">+1.3 %</td><td>頻寬</td></tr>
+    <tr><td>GROMACS</td><td class="num">9.8 %</td><td>2.1 到 2.7 %</td><td>CPU</td><td class="num">−19.4 %</td><td class="num">+25.3 %</td><td>網路</td></tr>
+  </tbody>
+</table>
+
+<p class="after">通訊：關鍵 rank 的通訊比例。頻寬探測：最不利的下界到上界。STREAM、網卡：扣掉對照後的敏感度。</p>
+
+---
+layout: textbook
+chapter: Evidence · S2
+class: adv
+---
+
+# S2 的逐程式證據 - 規則 /4
+
+<table class="dense">
+  <thead><tr><th>程式</th><th>通訊</th><th>位置探測</th><th>頻寬探測</th><th>工具</th><th>STREAM</th><th>正確答案</th></tr></thead>
+  <tbody>
+    <tr><td>EP</td><td class="num">0.1 %</td><td class="num">−0.2 %</td><td>2.7 到 3.7 %</td><td>無法判定</td><td class="num">−61.4 %</td><td>量不出來</td></tr>
+    <tr><td>CG</td><td class="num">23.0 %</td><td class="num">−0.1 %</td><td>14.3 到 21.2 %</td><td>頻寬</td><td class="num">+8.1 %</td><td>頻寬</td></tr>
+    <tr><td>FT</td><td class="num">9.3 %</td><td class="num">+6.4 %</td><td>11.0 到 18.6 %</td><td>位置</td><td class="num">−21.5 %</td><td>量不出來</td></tr>
+    <tr><td>IS</td><td class="num">24.3 %</td><td class="num">+4.8 %</td><td>19.3 到 27.3 %</td><td>位置</td><td class="num">+0.8 %</td><td>量不出來</td></tr>
+    <tr><td>miniFE</td><td class="num">2.9 %</td><td class="num">+6.7 %</td><td>12.7 到 17.6 %</td><td>位置</td><td class="num">+9.3 %</td><td>頻寬</td></tr>
+    <tr><td>LAMMPS</td><td class="num">5.3 %</td><td class="num">+0.1 %</td><td>4.1 到 8.3 %</td><td>頻寬</td><td class="num">−35.1 %</td><td>CPU</td></tr>
+    <tr><td>GROMACS</td><td class="num">8.9 %</td><td>沒有資料</td><td>−33.7 到 −1.7 %</td><td>CPU</td><td class="num">−49.6 %</td><td>網路</td></tr>
+  </tbody>
+</table>
+
+<p class="after">位置探測：綁在原地的收益。/4 沒有遠端頁條件，所以 FT、IS、miniFE 的位置類觸發並排第一。</p>
+
+---
+layout: textbook
+chapter: Evidence · S1
+class: adv
+---
+
+# S1 的兩個程式 - 規則 /5
+
+<table class="dense">
+  <thead><tr><th>程式</th><th>通訊</th><th>位置探測</th><th>遠端頁</th><th>頻寬探測</th><th>工具</th><th>正確答案</th></tr></thead>
+  <tbody>
+    <tr><td>miniFE</td><td class="num">0.7 %</td><td class="num">−2.8 %</td><td class="num">49.1 %</td><td>28.2 到 31.4 %</td><td>頻寬</td><td>位置、頻寬</td></tr>
+    <tr><td>LAMMPS</td><td class="num">30.5 %</td><td>沒有資料</td><td class="num">56.3 %</td><td>−14.2 到 −9.8 %</td><td>無法判定</td><td>位置、頻寬</td></tr>
+  </tbody>
+</table>
+
+<p class="after">LAMMPS：位置探測排不出來，位置類量不到，CPU 也量不到，所以無法判定。</p>
 
 ---
 layout: textbook

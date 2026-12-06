@@ -6,7 +6,7 @@ colorSchema: light
 canvasWidth: 1920
 aspectRatio: 16/9
 lineNumbers: false
-transition: fade-over
+transition: view-transition
 routerMode: hash
 drawings:
   enabled: false

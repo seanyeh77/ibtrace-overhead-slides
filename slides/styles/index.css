@@ -170,11 +170,43 @@
 .adv .tb-note-label { font-size: 22px; }
 .adv .rows-mark { font-size: 22px; }
 
-/* ---------- fade-over page transition (advise deck): the new page fades in over the opaque old one ---------- */
-.fade-over-enter-active { transition: opacity 0.3s ease; z-index: 2; }
-.fade-over-leave-active { transition: opacity 0s linear 0.3s; z-index: 1; }
-.fade-over-enter-from { opacity: 0; }
-.fade-over-enter-to, .fade-over-leave-from, .fade-over-leave-to { opacity: 1; }
+/* ---------- view transitions (advise deck, transition: view-transition) ----------
+   Shared parts morph in place: the chapter label, title and note swap old-out then new-in (never two
+   half-transparent copies), the main content slides out and in along the navigation direction, the progress bar grows.
+   The page itself: the new page fades in over the opaque old one. */
+.adv.tb-cover h1, .adv .tb-head, .adv.tb-figure > h1, .adv.tb-rows > h1, .adv.tb-obj > h1 { view-transition-name: adv-title; }
+.adv .tb-chap { view-transition-name: adv-chap; }
+.adv .tb-main, .adv .tb-center, .adv .rows-list, .adv.tb-obj > ol { view-transition-name: adv-main; }
+.adv .tb-note { view-transition-name: adv-note; }
+.slidev-page:has(.adv) .tb-progress i { view-transition-name: adv-progress; }
+.slidev-page:has(.adv) .tb-foot { view-transition-name: adv-foot; }
+
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: adv-in 300ms ease both; }
+::view-transition-group(adv-title), ::view-transition-group(adv-chap), ::view-transition-group(adv-note),
+::view-transition-group(adv-main), ::view-transition-group(adv-progress) {
+  animation-duration: 360ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* text snapshots keep their natural size, anchored where the text starts */
+::view-transition-old(adv-title), ::view-transition-new(adv-title),
+::view-transition-old(adv-chap), ::view-transition-new(adv-chap),
+::view-transition-old(adv-note), ::view-transition-new(adv-note) {
+  width: auto; height: auto; object-fit: none; object-position: left top;
+}
+::view-transition-old(adv-main), ::view-transition-new(adv-main) { width: auto; height: auto; object-fit: none; object-position: center top; }
+::view-transition-old(adv-title), ::view-transition-old(adv-chap), ::view-transition-old(adv-note) { animation: adv-out 150ms ease both; }
+::view-transition-new(adv-title), ::view-transition-new(adv-chap), ::view-transition-new(adv-note) { animation: adv-in 190ms ease 150ms both; }
+/* main content: forward leaves to the left and enters from the right, back the other way */
+::view-transition-old(adv-main) { animation: adv-out-left 170ms ease both; }
+::view-transition-new(adv-main) { animation: adv-in-right 280ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both; }
+html[data-nav-dir="back"]::view-transition-old(adv-main) { animation-name: adv-out-right; }
+html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-in-left; }
+@keyframes adv-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes adv-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes adv-out-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-28px); } }
+@keyframes adv-out-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(28px); } }
+@keyframes adv-in-right { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes adv-in-left { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .fade-over-enter-active, .fade-over-leave-active { transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

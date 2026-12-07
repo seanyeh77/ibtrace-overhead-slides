@@ -25,15 +25,15 @@ class: adv
 
 # 報告內容
 
-1. 動機：E1 的兩個發現
+1. 動機：前一個實驗的兩個發現
 2. 分類：共同的量、四個類別與實際算式
 3. 建議：候選、警告、驗證與確認
-4. 實例：S1 miniFE 從頭走一遍
+4. 實例：miniFE 從頭走一遍
 5. 評估：逐程式的證據與結果
 
 ---
 layout: rows
-chapter: Motivation · E1
+chapter: Motivation · 前一個實驗
 class: adv
 items:
   - label: 發現 1
@@ -44,12 +44,12 @@ items:
     text: 擠到網卡旁慢 5.0–65.4 %，<code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %。
 ---
 
-# E1 的兩個發現
+# 前一個實驗的兩個發現
 
 ::note::
-E1：4 台、每台 16 rank，預設不綁核。
+前一個實驗：4 台、每台 16 rank，預設不綁核。
 
-分散到 8 個 node：`map_ldom` 平均分配，稱為 R1。
+分散到 8 個 node：`map_ldom` 平均分配，稱為固定規則。
 
 所以要先判斷類別，而且驗證後才建議。
 
@@ -252,9 +252,9 @@ items:
 # 門檻怎麼定
 
 ::note::
-目前版本：advise-thresholds/5。
+目前用的是修正後的規則。
 
-/5 是看過 P、S2 的結果後改的，改了規則，沒有改任何既有的值。
+修正後的規則是看過第一輪評估的結果後改的，改了規則，沒有改任何既有的值。
 
 ---
 layout: textbook
@@ -276,7 +276,7 @@ class: adv
 ::note::
 候選只附預期方向，不附收益估計。
 
-E1 的收益估計只有實測的 0.001–0.0024 倍。
+前一個實驗的收益估計只有實測的 0.001–0.0024 倍。
 
 ---
 layout: textbook
@@ -286,7 +286,7 @@ class: adv
 
 # 警告清單 - 只提醒，不主動建議
 
-| 設定 | E1 的結果 |
+| 設定 | 前一個實驗的結果 |
 | --- | --- |
 | `--cpu-bind=cores` | 不比不綁差，但比綁在原地差 |
 | 擠到網卡旁 | 有害，離網卡遠近本身沒有效果 |
@@ -340,12 +340,46 @@ items:
 改節點數的候選，同時回報時間與核心小時。
 
 ---
+layout: figure
+chapter: Evaluation · 方法
+class: adv
+clicks: 3
+takeaway: Stressor 加壓程式、Control programs 對照程式、sensitivity 敏感度、CI 信賴區間
+---
+
+# 評估 - 正確答案用加壓實驗量
+
+<AdvStress />
+
+---
 layout: textbook
-chapter: Example · S1 miniFE
+chapter: Evaluation · 情境
 class: adv
 ---
 
-# 實例 S1 miniFE - 四個類別的判斷
+# 四個情境
+
+| 名稱 | 每台 NUMA node | 每台 rank | 基準設定 | 程式 |
+| --- | ---: | ---: | --- | ---: |
+| 試點 | 8 個 | 16 個 | 固定規則 | 8 個 |
+| 塞滿節點 | 8 個 | 96 個 | 預設不綁 | 5 個 |
+| 雙 NUMA 節點 | 2 個 | 16 個 | 預設不綁 | 7 個 |
+| 已綁錯核 | 8 個 | 16 個 | `--cpu-bind=cores` | 8 個 |
+
+::note::
+每個情境用 4 台。
+
+固定規則：`map_ldom` 平均分散到每個 NUMA node。
+
+已綁錯核在停下前沒有跑。
+
+---
+layout: textbook
+chapter: Example · miniFE
+class: adv
+---
+
+# 實例 miniFE - 四個類別的判斷
 
 | 類別 | 證據 | 結果 |
 | --- | --- | --- |
@@ -354,15 +388,15 @@ class: adv
 | 網路 | 關鍵 rank 通訊 0.7 %，連結忙碌 0.1 % | 沒觸發 |
 | CPU | 計算 99.3 %，但有頻寬的證據 | 不判 |
 
-<p class="after">384 rank，4 台 × 96，預設不綁，區段跳過 13 s、取 16 s。綁在原地的區間 −4.0 到 −1.6 %。工具判斷：記憶體頻寬。</p>
+<p class="after">塞滿節點：384 rank，4 台 × 96，預設不綁，區段跳過 13 s、取 16 s。綁在原地的區間 −4.0 到 −1.6 %。工具判斷：記憶體頻寬。</p>
 
 ---
 layout: textbook
-chapter: Example · S1 miniFE
+chapter: Example · miniFE
 class: adv
 ---
 
-# 實例 S1 miniFE - 頻寬探測的四種組合
+# 實例 miniFE - 頻寬探測的四種組合
 
 <div class="plain">
 
@@ -384,11 +418,11 @@ c：關鍵 rank 的通訊比例，各 3 次 traced run 的最小與最大。
 
 ---
 layout: textbook
-chapter: Example · S1 miniFE
+chapter: Example · miniFE
 class: adv
 ---
 
-# 實例 S1 miniFE - 提出的候選
+# 實例 miniFE - 提出的候選
 
 | 候選 | 指令 | 為什麼提 |
 | --- | --- | --- |
@@ -400,11 +434,11 @@ class: adv
 
 ---
 layout: textbook
-chapter: Example · S1 miniFE
+chapter: Example · miniFE
 class: adv
 ---
 
-# 實例 S1 miniFE - 驗證、確認與第三批
+# 實例 miniFE - 驗證、確認與第三批
 
 | 批次 | 候選 | 收益 | 95 % 區間 | 結果 |
 | --- | --- | ---: | ---: | --- |
@@ -421,11 +455,11 @@ Holm：單側檢定收益 > 3 %，α ＝ 0.025。
 
 ---
 layout: textbook
-chapter: Example · S1 miniFE
+chapter: Example · miniFE
 class: adv
 ---
 
-# 實例 S1 miniFE - 和正確答案比
+# 實例 miniFE - 和正確答案比
 
 | 項目 | 結果 |
 | --- | --- |
@@ -433,7 +467,7 @@ class: adv
 | 記憶體放到遠端 | 跨 CPU 慢 347.8 %，遠端頁約 18 %，暴露約 64 % |
 | 正確答案 | 記憶體位置、記憶體頻寬 |
 | 工具的第一類別 | 記憶體頻寬，分類對 |
-| 建議 | 就是 R1，收益 +8.9 %，打平 |
+| 建議 | 就是固定規則，收益 +8.9 %，打平 |
 
 ::note::
 程式怕遠端記憶體，但綁在原地的探測量不到反應。
@@ -441,24 +475,12 @@ class: adv
 掃描裡最好的是綁在原地，+9.2 %。
 
 ---
-layout: figure
-chapter: Evaluation · 方法
-class: adv
-clicks: 3
-takeaway: Stressor 加壓程式、Control programs 對照程式、sensitivity 敏感度、CI 信賴區間
----
-
-# 評估 - 正確答案用加壓實驗量
-
-<AdvStress />
-
----
 layout: textbook
-chapter: Evidence · P
+chapter: Evidence · 試點
 class: adv
 ---
 
-# P 的逐程式證據 - 規則 /4
+# 試點的逐程式證據 - 修正前的規則
 
 <table class="dense">
   <thead><tr><th>程式</th><th>通訊</th><th>頻寬探測</th><th>工具</th><th>STREAM</th><th>網卡大訊息</th><th>正確答案</th></tr></thead>
@@ -478,11 +500,11 @@ class: adv
 
 ---
 layout: textbook
-chapter: Evidence · S2
+chapter: Evidence · 雙 NUMA 節點
 class: adv
 ---
 
-# S2 的逐程式證據 - 規則 /4
+# 雙 NUMA 節點的逐程式證據 - 修正前的規則
 
 <table class="dense">
   <thead><tr><th>程式</th><th>通訊</th><th>位置探測</th><th>頻寬探測</th><th>工具</th><th>STREAM</th><th>正確答案</th></tr></thead>
@@ -497,15 +519,15 @@ class: adv
   </tbody>
 </table>
 
-<p class="after">位置探測：綁在原地的收益。/4 沒有遠端頁條件，所以 FT、IS、miniFE 的位置類觸發並排第一。</p>
+<p class="after">位置探測：綁在原地的收益。修正前的規則沒有遠端頁條件，所以 FT、IS、miniFE 的位置類觸發並排第一。</p>
 
 ---
 layout: textbook
-chapter: Evidence · S1
+chapter: Evidence · 塞滿節點
 class: adv
 ---
 
-# S1 的兩個程式 - 規則 /5
+# 塞滿節點的兩個程式 - 修正後的規則
 
 <table class="dense">
   <thead><tr><th>程式</th><th>通訊</th><th>位置探測</th><th>遠端頁</th><th>頻寬探測</th><th>工具</th><th>正確答案</th></tr></thead>
@@ -523,10 +545,10 @@ chapter: Evaluation · 結果
 class: adv
 ---
 
-# 結果 - 三個 scenario 都是分類差
+# 結果 - 三個情境都是分類差
 
 <table class="tight">
-  <thead><tr><th>程式</th><th>P</th><th>S2</th><th>S1</th></tr></thead>
+  <thead><tr><th>程式</th><th>試點</th><th>雙 NUMA 節點</th><th>塞滿節點</th></tr></thead>
   <tbody>
     <tr><td>EP</td><td>放棄</td><td>量不出來</td><td>沒有送</td></tr>
     <tr><td>CG</td><td>對</td><td>對</td><td>不跑</td></tr>
@@ -541,9 +563,9 @@ class: adv
 </table>
 
 ::note::
-P、S2 用 /4 評估，S1 用 /5。
+試點、雙 NUMA 節點用修正前的規則評估，塞滿節點用修正後的規則。
 
-簡單基準：P 6/8，S2 2/4。
+簡單基準：試點 6/8，雙 NUMA 節點 2/4。
 
 好的門檻：≥ 80 % 而且高於基準。
 
@@ -554,24 +576,24 @@ class: adv
 items:
   - label: 位置
     title: 探測量到綁核收益
-    text: S2 綁在原地快 4.8–6.7 %，遠端記憶體只占 0.7–1.4 %。修正：加上遠端頁 ≥ 7.5 %。
+    text: 雙 NUMA 節點上綁在原地快 4.8–6.7 %，遠端記憶體只占 0.7–1.4 %。修正：加上遠端頁 ≥ 7.5 %。
   - label: 排序
     title: 位置固定排第一
     text: 修正：兩個記憶體類別中，探測收益大的排第一。
   - label: 網路
     title: 50 % 從未觸發
-    text: 15 個程式最高 27 %，P 的 GROMACS 網卡加壓卻慢 25.3 %。沒有修改。
+    text: 15 個程式最高 27 %，試點的 GROMACS 網卡加壓卻慢 25.3 %。沒有修改。
   - label: 評估
     title: cache 對照被拖慢
-    text: S2 在 STREAM 下慢 166–171 %。修正：工作集縮到 L2 以內。
+    text: 雙 NUMA 節點上 cache 對照在 STREAM 下慢 166–171 %。修正：工作集縮到 L2 以內。
 ---
 
 # 錯在哪裡與修正
 
 ::note::
-P、S2 用修正後的規則離線重算，仍是分類差。
+試點、雙 NUMA 節點用修正後的規則離線重算，仍是分類差。
 
-S1 重評：LAMMPS 的位置探測沒有資料而放棄，照規則停下。
+塞滿節點重評：LAMMPS 的位置探測沒有資料而放棄，照規則停下。
 
 ---
 layout: rows
@@ -580,16 +602,16 @@ class: adv
 items:
   - label: 線索 1
     title: 正確答案常是集合
-    text: P 的 CG、FT、HPCG、miniFE 是頻寬加網路，S1 的 miniFE 是位置加頻寬。
+    text: 試點的 CG、FT、HPCG、miniFE 是頻寬加網路，塞滿節點的 miniFE 是位置加頻寬。
   - label: 線索 2
     title: 打平可能是轉移
-    text: P 已套 R1，剩下多卡在頻寬，每台 rank 減半在 15 個程式都有害。
+    text: 試點已套固定規則，剩下多卡在頻寬，每台 rank 減半在 15 個程式都有害。
   - label: 線索 3
     title: 降頻耦合
-    text: S1 滿載時核心頻率從 2.98 降到 2.79 GHz，每個時脈的工作量不變。
+    text: 節點塞滿時核心頻率從 2.98 降到 2.79 GHz，每個時脈的工作量不變。
   - label: 先備
     title: 修前修後各量一次
-    text: 定義敏感度向量，先修好加壓與對照，用已知有效的修法當試點。
+    text: 定義敏感度向量，先修好加壓與對照，用已知有效的修法先試。
 ---
 
 # 下一步 - 修掉一個瓶頸之後，下一個是誰
@@ -599,4 +621,4 @@ items:
 
 線索 2 是推論。
 
-試點：S1 miniFE、E1 MG、S2 FT 與 miniFE。
+先試的程式：塞滿節點的 miniFE、前一個實驗的 MG、雙 NUMA 節點的 FT 與 miniFE。

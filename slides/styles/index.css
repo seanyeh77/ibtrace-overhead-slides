@@ -221,7 +221,7 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 /* advise slide 3: two findings, stacked in one column; each ends in the design rule it leads to */
 .adv .fd-wrap { width: 1760px; align-self: flex-start; }
 .adv .fd-setup { font-size: 30px !important; line-height: 1.5; color: var(--tb-mut); }
-.adv .fd { border-top: 1.5px solid var(--tb-rule); padding-top: 22px; margin-top: 22px; }
+.adv .fd { border-top: 1.5px solid var(--tb-rule); padding-top: 30px; margin-top: 30px; }
 .adv .fd-title { font-family: var(--tb-serif); font-size: 46px; font-weight: 600; line-height: 1.4; color: var(--tb-ink); }
 .adv .fd-tag { font-family: var(--tb-sans); font-size: 26px; font-weight: 700; letter-spacing: 0.08em; color: var(--tb-teal); margin-right: 24px; vertical-align: 6px; }
 .adv .fd p { font-size: 36px; line-height: 1.5; margin: 4px 0 0; }
@@ -233,5 +233,5 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .adv .fd-track i { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
 .adv .fd.good .fd-track i { background: var(--tb-teal); }
 .adv .fd.bad .fd-track i { background: #9a4d00; }
-.adv .fd p.fd-so { margin-top: 20px; padding: 10px 28px; background: #e3f2ef; border-left: 6px solid var(--tb-teal); font-weight: 600; color: var(--tb-ink); }
+.adv .fd p.fd-so { margin-top: 14px; font-weight: 600; color: var(--tb-ink); }
 .adv .fd-so span { font-size: 26px; font-weight: 700; letter-spacing: 0.08em; color: var(--tb-teal); margin-right: 28px; vertical-align: 3px; }

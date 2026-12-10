@@ -89,7 +89,7 @@ class: adv
 | --- | --- |
 | 哪個執行緒 | 送最多 `ucp_tag_send_nbx` 的主執行緒 |
 | 算進去的時間 | 最上層的 UCX、verbs 呼叫，裁到區段內 |
-| 閒置 progress | 折進下一筆 `ucp_worker_progress`，只算一定落在區段內的部分 |
+| 閒置 progress | 折進下一筆 `ucp_worker_progress`，<br>只算一定落在區段內的部分 |
 | 結果 | 嚴格的下界，位置不確定的時間不算 |
 | 每個 rank 都要量到 | 少一個就量不到，因為關鍵 rank 可能就是它 |
 

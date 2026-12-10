@@ -32,26 +32,21 @@ class: adv
 5. 評估：逐程式的證據與結果
 
 ---
-layout: rows
+layout: cols
 chapter: Motivation · 前一個實驗
 class: adv
-items:
+cards:
   - label: 發現 1
     title: 固定規則很接近最好
-    text: 分散到 8 個 node 比預設快 3.4–60.0 %，比綁在原地好或打平。
+    text: '<div class="fd-num good">快 3.4–60.0 %</div>分散到 8 個 node，比預設不綁核<br>比綁在原地好或打平<div class="fd-so">所以：先判斷類別，只提那一類的修法</div>'
   - label: 發現 2
     title: 沒驗證的建議有害
-    text: 擠到網卡旁慢 5.0–65.4 %，<code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %。
+    text: '<div class="fd-num bad">慢 5.0–65.4 %</div>擠到網卡旁，比預設不綁核<br><code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %<div class="fd-so">所以：實際跑過、確認比較快才建議</div>'
 ---
 
 # 前一個實驗的兩個發現
 
-::note::
-前一個實驗：4 台、每台 16 rank，預設不綁核。
-
-分散到 8 個 node：`map_ldom` 平均分配，稱為固定規則。
-
-所以要先判斷類別，而且驗證後才建議。
+<p class="fd-setup">4 台、每台 16 rank，預設不綁核。固定規則：用 <code>map_ldom</code> 把 rank 平均分到 8 個 node。</p>
 
 ---
 layout: figure

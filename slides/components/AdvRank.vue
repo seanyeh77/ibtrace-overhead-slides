@@ -1,14 +1,14 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Illustration (not measured data): how advise reads one traced run.
 // Step 0: every rank's timeline; the window is a segment fixed in advance, after a skip from the
 //         rank's first record (detect/thresholds.py SEGMENT_MS in seanyeh77/ibtrace).
 // Step 1: time inside UCX / verbs calls; comm share = that time / segment length.
 // Step 2: the critical rank is the one with the lowest comm share: the others wait for it.
-const { $clicks } = useSlideContext()
+const clk = useClicks('AdvRank')
 const N = 2
-const c = () => Math.min($clicks.value, N)
+const c = () => Math.min(clk.value, N)
 const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 
 const X0 = 170, X1 = 1740, XS = 480        // timeline start, end, segment start

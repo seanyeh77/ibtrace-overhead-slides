@@ -1,5 +1,5 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // ibtrace advise pipeline (docs/plan/ADVISE_DESIGN.md §1, §5–§7 of seanyeh77/ibtrace).
 // Step 0: run the program once with the tracer.
@@ -7,9 +7,9 @@ import { useSlideContext } from '@slidev/client'
 // Step 2: 2-3 candidates inside that class only.
 // Step 3: A/B on the same nodes, then an independent confirm run.
 // Step 4: only confirmed candidates are reported as a suggestion.
-const { $clicks } = useSlideContext()
+const clk = useClicks('AdvFlow')
 const N = 4
-const c = () => Math.min($clicks.value, N)
+const c = () => Math.min(clk.value, N)
 const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 const hot = (k) => (c() === k ? 'var(--tb-teal)' : '#1a1a1a')
 const hw = (k) => (c() === k ? 4 : 2)

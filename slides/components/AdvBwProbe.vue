@@ -1,14 +1,14 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // The memory bandwidth probe (docs/plan/ADVISE_THRESHOLDS.md §2, /5, of seanyeh77/ibtrace).
 // Step 0: same total ranks, different ranks per host (P: 4 hosts x 16 vs 2 hosts x 32).
 // Step 1: compute time C = wall time x (1 - critical rank's comm share), per setting.
 // Step 2: gain = 1 - C(fewer per host) / C(more per host); the comm share is taken at the min and
 //         max of each setting's traced runs and all 4 combinations must clear 3 %.
-const { $clicks } = useSlideContext()
+const clk = useClicks('AdvBwProbe')
 const N = 2
-const c = () => Math.min($clicks.value, N)
+const c = () => Math.min(clk.value, N)
 const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 const hot = (k) => (c() === k ? 'var(--tb-teal)' : '#1a1a1a')
 const hw = (k) => (c() === k ? 4 : 2)

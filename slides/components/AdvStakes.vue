@@ -1,5 +1,5 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // advise slide 3: the two E1 findings as runtime relative to the default (no binding) = 1.
 // gain = 1 - T(row) / T(default), from summary.json in seanyeh77/ibtrace:
@@ -7,8 +7,8 @@ import { useSlideContext } from '@slidev/client'
 //   crowd next to the NIC:          logs/e1/e1-freeze-20261126c/<program>/2083258 (first part, A2 vs A0)
 // Step 0: every program at 1 (default). Step 1: the fixed rule moves left. Step 2: so, classify.
 // Step 3: crowding moves right. Step 4: so, verify.
-const { $clicks } = useSlideContext()
-const c = () => $clicks.value
+const clk = useClicks('AdvStakes')
+const c = () => clk.value
 
 const progs = [
   { name: 'LU', fix: 0.034, crowd: -0.04986 },

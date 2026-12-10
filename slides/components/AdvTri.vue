@@ -1,12 +1,12 @@
 <script setup>
-import { useSlideContext } from '@slidev/client'
+import { useClicks } from '../utils/clicks.js'
 
 // Illustration (not measured data): every probe gives a gain with a 95 % interval, and the result
 // is one of three, by where the interval sits against 3 % (docs/plan/ADVISE_THRESHOLDS.md §2).
 // Click k reveals row k.
-const { $clicks } = useSlideContext()
+const clk = useClicks('AdvTri')
 const N = 3
-const c = () => Math.min($clicks.value, N)
+const c = () => Math.min(clk.value, N)
 const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 
 const AX0 = 420, AX1 = 1500, V0 = -4, V1 = 10

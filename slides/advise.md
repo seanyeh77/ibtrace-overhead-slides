@@ -78,7 +78,7 @@ class: adv
 | --- | --- |
 | 哪個執行緒 | 送最多 `ucp_tag_send_nbx` 的主執行緒 |
 | 算進去的時間 | 最上層的 UCX、verbs 呼叫，裁到區段內 |
-| 閒置 progress | 折進下一筆 `ucp_worker_progress`，<br>只算一定落在區段內的部分 |
+| 閒置 progress | 摺進下一筆有進展的 `ucp_worker_progress`，<br>前後兩筆都在區段內的才算 |
 | 結果 | 嚴格的下界，位置不確定的時間不算 |
 | 每個 rank 都要量到 | 少一個就量不到，因為關鍵 rank 可能就是它 |
 
@@ -86,6 +86,17 @@ class: adv
 包含同機共享記憶體的複製與等其他 rank 的時間。
 
 區段內完全沒有呼叫的 rank，通訊時間記為 0，例如 EP。
+
+---
+layout: textbook
+chapter: Classify · 通訊時間比例
+class: adv
+clicks: 5
+---
+
+# 閒置 progress - 位置不確定就不算
+
+<AdvIdle />
 
 ---
 layout: textbook

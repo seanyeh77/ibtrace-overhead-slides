@@ -32,21 +32,28 @@ class: adv
 5. 評估：逐程式的證據與結果
 
 ---
-layout: cols
+layout: textbook
 chapter: Motivation · 前一個實驗
 class: adv
-cards:
-  - label: 發現 1
-    title: 固定規則很接近最好
-    text: '<div class="fd-num good">快 3.4–60.0 %</div>分散到 8 個 node，比預設不綁核<br>比綁在原地好或打平<div class="fd-so">所以：先判斷類別，只提那一類的修法</div>'
-  - label: 發現 2
-    title: 沒驗證的建議有害
-    text: '<div class="fd-num bad">慢 5.0–65.4 %</div>擠到網卡旁，比預設不綁核<br><code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %<div class="fd-so">所以：實際跑過、確認比較快才建議</div>'
 ---
 
 # 前一個實驗的兩個發現
 
+<div class="fd-wrap">
 <p class="fd-setup">4 台、每台 16 rank，預設不綁核。固定規則：用 <code>map_ldom</code> 把 rank 平均分到 8 個 node。</p>
+
+<div class="fd">
+<div class="fd-title">發現 1：固定規則很接近最好</div>
+<p>分散到 8 個 node 比預設不綁核<b class="good">快 3.4–60.0 %</b>，比綁在原地好或打平。</p>
+<p class="fd-so">所以：先判斷類別，只提那一類的修法</p>
+</div>
+
+<div class="fd">
+<div class="fd-title">發現 2：沒驗證的建議有害</div>
+<p>擠到網卡旁比預設不綁核<b class="bad">慢 5.0–65.4 %</b>，<code>--cpu-bind=cores</code> 比綁在原地差 1.5–64.9 %。</p>
+<p class="fd-so">所以：實際跑過、確認比較快才建議</p>
+</div>
+</div>
 
 ---
 layout: figure

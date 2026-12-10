@@ -218,11 +218,15 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .adv .tb-main .plain td:first-child { font-weight: 400; }
 .adv .tb-main td:last-child { white-space: nowrap; }
 
-/* advise slide 3: two findings side by side */
-.adv.tb-cols .col-card { max-width: none; }
-.adv.tb-cols .cols-grid { width: 1720px; }
-.adv .fd-setup { font-size: 30px; color: var(--tb-mut); }
-.adv .fd-num { font-size: 76px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
-.adv .fd-num.good { color: var(--tb-teal); }
-.adv .fd-num.bad { color: #9a4d00; }
-.adv .fd-so { margin-top: 36px; padding-top: 24px; border-top: 1.5px solid var(--tb-rule); font-weight: 600; color: var(--tb-ink); }
+/* advise slide 3: two findings, stacked in one column */
+.adv .fd-setup { font-size: 30px !important; color: var(--tb-mut); }
+.adv .fd { border-top: 1.5px solid var(--tb-rule); padding-top: 32px; margin-top: 28px; }
+.adv .fd-title { font-family: var(--tb-serif); font-size: 46px; font-weight: 600; color: var(--tb-ink); margin-bottom: 14px; }
+.adv .fd p { font-size: 36px; margin: 8px 0; }
+.adv .fd b { font-size: 52px; font-variant-numeric: tabular-nums; margin-left: 12px; }
+.adv .fd b.good { color: var(--tb-teal); }
+.adv .fd b.bad { color: #9a4d00; }
+.adv .fd p.fd-so { font-weight: 600; color: var(--tb-ink); }
+.adv .fd-wrap { width: 1760px; align-self: flex-start; }
+.adv .fd p, .adv .fd-title { line-height: 1.6; }
+.adv .fd b { line-height: 1.3; }

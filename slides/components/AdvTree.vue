@@ -7,7 +7,9 @@ import { useClicks } from '../utils/clicks.js'
 // analysis/ibtrace/advise/classify.py (c_placement, c_bandwidth, c_network, c_cpu, classify) and
 // analysis/ibtrace/advise/thresholds.py (3 %, 7.5 %, 50 %, MAX_CANDIDATES = 3, CLASS_ORDER).
 // Each column: the checks on the path to "triggered", top to bottom ("是" goes down); beside each
-// check, where the other answers lead.  A part's full text shows only while the camera is on it (in
+// check, where the other answers lead.  The probes (bind in place, bandwidth) are runs the user makes and
+// hands to advise; they are not a check on the program, so a missing probe is one more exit of the
+// check that uses it, not a box of its own.  A part's full text shows only while the camera is on it (in
 // the overview it would be too small to read, and a neighbour's text would be cut at the edge); the
 // overview shows a short keyword per box in large text instead.
 const clk = useClicks('AdvTree')
@@ -30,14 +32,12 @@ const W = PAD * 2 + 4 * CW + 3 * CG
 
 const cols = [
   { name: '記憶體位置', checks: [
-    { k: '換過 node', t: '沒綁核且換過 node', out: ['否：不觸發', '沒有讀數：無法判定'] },
-    { k: '綁核探測', t: '有綁在原地的探測', out: ['沒有：無法判定'] },
-    { k: '收益 > 3 %', t: '收益下界 > 3 %', out: ['上界 < 3 %：不觸發', '跨過 3 %：無法判定'] },
+    { k: '換過 node', t: 'trace：沒綁核且換過 node', out: ['否：不觸發', '沒有 CPU 讀數：無法判定'] },
+    { k: '綁核收益 > 3 %', t: '綁核 A/B：下界 > 3 %', out: ['上界 < 3 %：不觸發', '跨過 3 %：無法判定', '沒跑這組 A/B：無法判定'] },
     { k: '遠端頁 ≥ 7.5 %', t: '遠端頁 ≥ 7.5 %', out: ['否：不觸發，綁核仍列為候選', '量不到：無法判定'] },
   ] },
   { name: '記憶體頻寬', checks: [
-    { k: '頻寬探測', t: '有頻寬探測', out: ['沒有：無法判定'] },
-    { k: '四種組合 > 3 %', t: '四種組合下界都 > 3 %', out: ['四種上界都 < 3 %：不觸發', '其他：無法判定'] },
+    { k: '四種組合 > 3 %', t: '四種組合下界都 > 3 %', out: ['四種上界都 < 3 %：不觸發', '其他：無法判定', '沒跑頻寬探測：無法判定'] },
   ] },
   { name: '網路', checks: [
     { k: '量得到', t: '通訊比例量得到', out: ['否：無法判定'] },
@@ -53,7 +53,7 @@ const cols = [
 const chkY = (k) => CHK_Y + k * PITCH
 const hitY = (col) => chkY(col.checks.length)
 const HIT_W = 160
-const COL_BOTTOM = chkY(4) + BH                                    // the deepest column's "triggered"
+const COL_BOTTOM = chkY(Math.max(...cols.map((col) => col.checks.length))) + BH   // the deepest column's "triggered"
 const BUS_Y = COL_BOTTOM + 60
 const SUM_Y = BUS_Y + 60, SUM_W = 380
 const SUM_X = (W - SUM_W) / 2 - 360
@@ -103,8 +103,8 @@ const sumMid = SUM_X + SUM_W / 2
 const steps = ['Overview', 'Memory placement', 'Memory bandwidth', 'Network', 'CPU', 'Summary', 'Overview']
 const captions = [
   '整棵樹：三個類別各自判斷，CPU 等兩個記憶體類別的結果，最後匯總。',
-  '記憶體位置：四關都過才觸發。探測過了但遠端頁不夠，不算這一類，綁核只列為候選。',
-  '記憶體頻寬：只看探測。四種組合的區間都落在 3 % 的同一邊，才有結論。',
+  '記憶體位置：trace 看 rank 有沒有被搬過；綁核 A/B 由使用者另外跑好交給 advise。',
+  '記憶體頻寬：只看使用者另外跑的探測。四種組合都在 3 % 同一邊才有結論。',
   '網路：關鍵 rank 通訊過半是必要條件，再加上網卡忙或擴展探測其中一個。',
   'CPU：剩下的類別。通訊以外過半，而且兩個記憶體類別都確定沒觸發，才判 CPU。',
   '觸發的類別依序排，只用第一個的候選。負載不均另外回報，不參與分類。',

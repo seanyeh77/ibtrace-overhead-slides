@@ -167,6 +167,7 @@
 .adv .tb-main table.tight td { padding: 12px 32px; }
 .adv .tb-main table.tight th { padding: 12px 32px; }
 .adv .tb-main .after { font-size: 34px; line-height: 1.5; color: var(--tb-ink); }
+.adv .tb-main .after p { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
 .adv .tb-note-label { font-size: 22px; }
 .adv .rows-mark { font-size: 22px; }
 
@@ -218,3 +219,8 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .adv .tb-main .plain td:first-child { font-weight: 400; }
 .adv .tb-main td:last-child { white-space: nowrap; }
 
+
+/* advise: LaTeX ($...$, KaTeX) at the size of the text around it, never broken across lines, and
+   words inside \text{} in the deck's sans like the rest of the slide */
+.adv .katex { font-size: 1em; white-space: nowrap; }
+.adv .katex .text { font-family: var(--tb-sans); }

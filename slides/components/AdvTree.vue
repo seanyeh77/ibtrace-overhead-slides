@@ -1,5 +1,6 @@
 <script setup>
 import { useClicks } from '../utils/clicks.js'
+import { tex } from '../utils/tex.js'
 
 // The whole classification of `ibtrace advise` as one tree on a large canvas; the camera starts on
 // the whole tree, zooms into each class in turn, pans across, zooms to the summary, and zooms out.
@@ -33,20 +34,20 @@ const W = PAD * 2 + 4 * CW + 3 * CG
 const cols = [
   { name: '記憶體位置', checks: [
     { k: '換過 node', t: 'trace：沒綁核且換過 node', out: ['否：不觸發', '沒有 CPU 讀數：無法判定'] },
-    { k: '綁核收益 > 3 %', t: '綁核 A/B：下界 > 3 %', out: ['上界 < 3 %：不觸發', '跨過 3 %：無法判定', '沒跑這組 A/B：無法判定'] },
-    { k: '遠端頁 ≥ 7.5 %', t: '遠端頁 ≥ 7.5 %', out: ['否：不觸發，綁核仍列為候選', '量不到：無法判定'] },
+    { k: '綁核收益 $> 3\\,\\%$', t: '綁核 A/B：下界 $> 3\\,\\%$', out: ['上界 $< 3\\,\\%$：不觸發', '跨過 3 %：無法判定', '沒跑這組 A/B：無法判定'] },
+    { k: '遠端頁 $\\ge 7.5\\,\\%$', t: '遠端頁 $\\ge 7.5\\,\\%$', out: ['否：不觸發，綁核仍列為候選', '量不到：無法判定'] },
   ] },
   { name: '記憶體頻寬', checks: [
-    { k: '四種組合 > 3 %', t: '四種組合下界都 > 3 %', out: ['四種上界都 < 3 %：不觸發', '其他：無法判定', '沒跑頻寬探測：無法判定'] },
+    { k: '四種組合 $> 3\\,\\%$', t: '四種組合下界都 $> 3\\,\\%$', out: ['四種上界都 $< 3\\,\\%$：不觸發', '其他：無法判定', '沒跑頻寬探測：無法判定'] },
   ] },
   { name: '網路', checks: [
     { k: '量得到', t: '通訊比例量得到', out: ['否：無法判定'] },
-    { k: '通訊 ≥ 50 %', t: '關鍵 rank ≥ 50 %', out: ['否：不觸發'] },
-    { k: '網卡或擴展', t: '網卡 ≥ 50 % 或擴展 > 3 %', out: ['都量不到：無法判定', '量到都沒過：不觸發'] },
+    { k: '通訊 $\\ge 50\\,\\%$', t: '關鍵 rank $\\ge 50\\,\\%$', out: ['否：不觸發'] },
+    { k: '網卡或擴展', t: '網卡 $\\ge 50\\,\\%$ 或擴展 $> 3\\,\\%$', out: ['都量不到：無法判定', '量到都沒過：不觸發'] },
   ] },
   { name: 'CPU', checks: [
     { k: '量得到', t: '通訊比例量得到', out: ['否：無法判定'] },
-    { k: '計算 > 50 %', t: '1 − 通訊比例 > 50 %', out: ['否：不觸發'] },
+    { k: '計算 $> 50\\,\\%$', t: '$1 - \\text{通訊比例} > 50\\,\\%$', out: ['否：不觸發'] },
     { k: '記憶體沒觸發', t: '兩個記憶體類都不觸發', out: ['有觸發：不觸發', '有無法判定：無法判定'] },
   ], note: '只回報，不提候選' },
 ]
@@ -136,13 +137,13 @@ const captions = [
 
           <g v-for="(k, ki) in col.checks" :key="ki">
             <rect :x="colX(ci)" :y="chkY(ki)" :width="BW" :height="BH" class="chk" />
-            <text :x="headMid(ci)" :y="chkY(ki) + BH / 2 + 11" text-anchor="middle" class="bt fade" :style="detail(ci + 1)">{{ k.t }}</text>
-            <text :x="headMid(ci)" :y="chkY(ki) + BH / 2 + 16" text-anchor="middle" class="kw fade" :style="brief()">{{ k.k }}</text>
+            <foreignObject :x="colX(ci)" :y="chkY(ki)" :width="BW" :height="BH" class="fade" :style="detail(ci + 1)"><div class="fo bt"><span v-html="tex(k.t)" /></div></foreignObject>
+            <foreignObject :x="colX(ci) - 40" :y="chkY(ki) - 10" :width="BW + 80" :height="BH + 20" class="fade" :style="brief()"><div class="fo kw"><span v-html="tex(k.k)" /></div></foreignObject>
             <line :x1="headMid(ci)" :x2="headMid(ci)" :y1="chkY(ki) + BH" :y2="chkY(ki + 1) - 2" class="ln" marker-end="url(#advtree-arrow)" />
             <text :x="headMid(ci) + 12" :y="(chkY(ki) + BH + chkY(ki + 1)) / 2 + 10" class="ex fade" :style="detail(ci + 1)">是</text>
             <line :x1="colX(ci) + BW" :x2="colX(ci) + BW + XL" :y1="chkY(ki) + BH / 2" :y2="chkY(ki) + BH / 2" class="ln" />
-            <text v-for="(o, oi) in k.out" :key="oi" :x="colX(ci) + BW + XL + 10" :y="chkY(ki) + BH / 2 + 10 + oi * LINE"
-              class="ex fade" :style="detail(ci + 1)">{{ o }}</text>
+            <foreignObject v-for="(o, oi) in k.out" :key="oi" :x="colX(ci) + BW + XL + 10" :y="chkY(ki) + BH / 2 - LINE / 2 + oi * LINE"
+              :width="CW - BW - XL - 10" :height="LINE" class="fade" :style="detail(ci + 1)"><div class="fo left ex"><span v-html="tex(o)" /></div></foreignObject>
           </g>
           <rect :x="headMid(ci) - HIT_W / 2" :y="hitY(col)" :width="HIT_W" :height="BH" class="hit" />
           <text :x="headMid(ci)" :y="hitY(col) + BH / 2 + 11" text-anchor="middle" class="bt fade" :style="detail(ci + 1)">觸發</text>
@@ -179,6 +180,8 @@ const captions = [
 .kw { font-size: 44px; font-weight: 600; }
 .ex { font-size: 28px; }
 .fade { transition: opacity 0.5s; }
+.fo { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--tb-ink); white-space: nowrap; line-height: 1; }
+.fo.left { justify-content: flex-start; }
 .root { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; }
 .hbox { fill: #aeacac; stroke: #1a1a1a; stroke-width: 2; }
 .chk { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 2; }

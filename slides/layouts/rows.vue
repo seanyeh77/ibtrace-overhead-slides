@@ -1,5 +1,6 @@
 <script setup>
 import { useSlideContext } from '@slidev/client'
+import { texHtml } from '../utils/tex.js'
 
 // A vertical list: one full-width row per item, read top to bottom.
 // items: [{ label?, title, text }]. text is one short sentence, or a list of short sentences,
@@ -9,7 +10,7 @@ import { useSlideContext } from '@slidev/client'
 defineProps({ chapter: String, items: Array, numbered: Boolean, reveal: Boolean, noteLabel: { type: String, default: 'NOTE' } })
 const { $clicks } = useSlideContext()
 const mark = (it, i, numbered) => (numbered ? String(i + 1).padStart(2, '0') : it.label)
-const lines = (t) => (Array.isArray(t) ? t : [t])
+const lines = (t) => (Array.isArray(t) ? t : [t]).map(texHtml)   // $...$ in an item's text is LaTeX
 </script>
 
 <template>

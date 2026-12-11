@@ -5,7 +5,9 @@ import { useClicks } from '../utils/clicks.js'
 // Step 0: every rank's timeline; the window is a segment fixed in advance, after a skip from the
 //         rank's first record (detect/thresholds.py SEGMENT_MS in seanyeh77/ibtrace).
 // Step 1: time inside UCX / verbs calls; comm share = that time / segment length.
-// Step 2: the critical rank is the one with the lowest comm share: the others wait for it.
+// Step 2: the critical rank is the one with the lowest comm share. Every rank's comm block ends at
+//         the same sync point each period (the blocks are drawn that way), so the dashed sync
+//         lines show that the others reach it first and wait for the critical rank there.
 const clk = useClicks('AdvRank')
 const N = 2
 const c = () => Math.min(clk.value, N)
@@ -30,6 +32,8 @@ const blocks = (share) => {
 }
 const SEG_END = XS + Math.floor((X1 - 120 - XS) / PERIOD) * PERIOD
 const steps = ['Segment', 'Comm share', 'Critical rank']
+const syncs = (() => { const out = []; for (let x = XS + PERIOD; x <= SEG_END; x += PERIOD) out.push(x); return out })()
+const SYNC_TOP = Y0 - 18, SYNC_BOT = y(3) + BH + 18
 </script>
 
 <template>
@@ -50,7 +54,8 @@ const steps = ['Segment', 'Comm share', 'Critical rank']
     </g>
     <g class="step" :style="on(2)">
       <rect :x="X0 - 150" :y="y(CRIT) - 10" :width="SEG_END - X0 + 290" :height="BH + 20" fill="none" stroke="var(--tb-teal)" stroke-width="4" />
-      <text :x="XS" :y="y(3) + BH + 64" class="zt crit">critical rank: lowest comm share, the others wait for it</text>
+      <line v-for="x in syncs" :key="'s' + x" :x1="x" :x2="x" :y1="SYNC_TOP" :y2="SYNC_BOT" class="sync" />
+      <text :x="syncs[0]" :y="SYNC_TOP - 10" text-anchor="middle" class="zs">sync</text>
     </g>
     <text x="1760" y="584" text-anchor="end" class="zs step-label">Step {{ c() + 1 }} of {{ N + 1 }}  {{ steps[c()] }}</text>
   </svg>
@@ -58,5 +63,5 @@ const steps = ['Segment', 'Comm share', 'Critical rank']
 
 <style scoped>
 .step-label { fill: var(--tb-mut); }
-.crit { fill: var(--tb-teal); }
+.sync { stroke: #333333; stroke-width: 2; stroke-dasharray: 6 6; }
 </style>

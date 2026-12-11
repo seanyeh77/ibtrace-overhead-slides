@@ -59,7 +59,7 @@ layout: figure
 chapter: Classify · 共同的量
 class: adv
 clicks: 2
-takeaway: 示意圖。segment 區段、skip 跳過啟動、comm share 通訊比例、critical rank 關鍵 rank：比例最小，其他都等它
+takeaway: 示意圖。skip 跳過的啟動、segment 區段、sync 同步點
 ---
 
 # 共同的量 - 關鍵 rank 的通訊時間比例

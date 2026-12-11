@@ -233,6 +233,17 @@ class: adv
 trace 分不出計算與等記憶體，所以先排除記憶體類別。
 
 ---
+layout: textbook
+chapter: Classify · 完整流程
+class: adv
+clicks: 6
+---
+
+# 分類的完整流程
+
+<AdvTree />
+
+---
 layout: rows
 chapter: Classify · 門檻
 class: adv

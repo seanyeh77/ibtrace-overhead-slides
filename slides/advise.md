@@ -180,6 +180,17 @@ h ＝ t × se，t 是 95 % 的 t 分位數。
 
 ---
 layout: textbook
+chapter: Classify · 記憶體頻寬
+class: adv
+clicks: 5
+---
+
+# 頻寬探測 - 區間怎麼算
+
+<WelchSvg />
+
+---
+layout: textbook
 chapter: Classify · 網路
 class: adv
 ---

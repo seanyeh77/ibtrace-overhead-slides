@@ -7,8 +7,9 @@ import { useClicks } from '../utils/clicks.js'
 // analysis/ibtrace/advise/classify.py (c_placement, c_bandwidth, c_network, c_cpu, classify) and
 // analysis/ibtrace/advise/thresholds.py (3 %, 7.5 %, 50 %, MAX_CANDIDATES = 3, CLASS_ORDER).
 // Each column: the checks on the path to "triggered", top to bottom ("是" goes down); beside each
-// check, where the other answers lead.  A part's text shows only while the camera is on it: in the
-// overview it would be too small to read, and a neighbour's text would be cut at the edge.
+// check, where the other answers lead.  A part's full text shows only while the camera is on it (in
+// the overview it would be too small to read, and a neighbour's text would be cut at the edge); the
+// overview shows a short keyword per box in large text instead.
 const clk = useClicks('AdvTree')
 const N = 6
 const c = () => Math.min(clk.value, N)
@@ -29,24 +30,24 @@ const W = PAD * 2 + 4 * CW + 3 * CG
 
 const cols = [
   { name: '記憶體位置', checks: [
-    { t: '沒綁核且換過 node', out: ['否：不觸發', '沒有讀數：無法判定'] },
-    { t: '有綁在原地的探測', out: ['沒有：無法判定'] },
-    { t: '收益下界 > 3 %', out: ['上界 < 3 %：不觸發', '跨過 3 %：無法判定'] },
-    { t: '遠端頁 ≥ 7.5 %', out: ['否：不觸發，綁核仍列為候選', '量不到：無法判定'] },
+    { k: '換過 node', t: '沒綁核且換過 node', out: ['否：不觸發', '沒有讀數：無法判定'] },
+    { k: '綁核探測', t: '有綁在原地的探測', out: ['沒有：無法判定'] },
+    { k: '收益 > 3 %', t: '收益下界 > 3 %', out: ['上界 < 3 %：不觸發', '跨過 3 %：無法判定'] },
+    { k: '遠端頁 ≥ 7.5 %', t: '遠端頁 ≥ 7.5 %', out: ['否：不觸發，綁核仍列為候選', '量不到：無法判定'] },
   ] },
   { name: '記憶體頻寬', checks: [
-    { t: '有頻寬探測', out: ['沒有：無法判定'] },
-    { t: '四種組合下界都 > 3 %', out: ['四種上界都 < 3 %：不觸發', '其他：無法判定'] },
+    { k: '頻寬探測', t: '有頻寬探測', out: ['沒有：無法判定'] },
+    { k: '四種組合 > 3 %', t: '四種組合下界都 > 3 %', out: ['四種上界都 < 3 %：不觸發', '其他：無法判定'] },
   ] },
   { name: '網路', checks: [
-    { t: '通訊比例量得到', out: ['否：無法判定'] },
-    { t: '關鍵 rank ≥ 50 %', out: ['否：不觸發'] },
-    { t: '網卡 ≥ 50 % 或擴展 > 3 %', out: ['都量不到：無法判定', '量到都沒過：不觸發'] },
+    { k: '量得到', t: '通訊比例量得到', out: ['否：無法判定'] },
+    { k: '通訊 ≥ 50 %', t: '關鍵 rank ≥ 50 %', out: ['否：不觸發'] },
+    { k: '網卡或擴展', t: '網卡 ≥ 50 % 或擴展 > 3 %', out: ['都量不到：無法判定', '量到都沒過：不觸發'] },
   ] },
   { name: 'CPU', checks: [
-    { t: '通訊比例量得到', out: ['否：無法判定'] },
-    { t: '1 − 通訊比例 > 50 %', out: ['否：不觸發'] },
-    { t: '兩個記憶體類都不觸發', out: ['有觸發：不觸發', '有無法判定：無法判定'] },
+    { k: '量得到', t: '通訊比例量得到', out: ['否：無法判定'] },
+    { k: '計算 > 50 %', t: '1 − 通訊比例 > 50 %', out: ['否：不觸發'] },
+    { k: '記憶體沒觸發', t: '兩個記憶體類都不觸發', out: ['有觸發：不觸發', '有無法判定：無法判定'] },
   ], note: '只回報，不提候選' },
 ]
 const chkY = (k) => CHK_Y + k * PITCH
@@ -89,6 +90,9 @@ const cam = () => {
 }
 // a part's text shows only while the camera is on it (step k shows part k: columns 1-4, summary 5)
 const detail = (k) => ({ opacity: c() === k ? 1 : 0 })
+// in the overview (first and last step) each box shows a short keyword in large text instead
+const overview = () => c() === 0 || c() === N
+const brief = () => ({ opacity: overview() ? 1 : 0 })
 
 // elbow lines: root to the four heads, each "triggered" to the summary
 const rootX = W / 2
@@ -133,6 +137,7 @@ const captions = [
           <g v-for="(k, ki) in col.checks" :key="ki">
             <rect :x="colX(ci)" :y="chkY(ki)" :width="BW" :height="BH" class="chk" />
             <text :x="headMid(ci)" :y="chkY(ki) + BH / 2 + 11" text-anchor="middle" class="bt fade" :style="detail(ci + 1)">{{ k.t }}</text>
+            <text :x="headMid(ci)" :y="chkY(ki) + BH / 2 + 16" text-anchor="middle" class="kw fade" :style="brief()">{{ k.k }}</text>
             <line :x1="headMid(ci)" :x2="headMid(ci)" :y1="chkY(ki) + BH" :y2="chkY(ki + 1) - 2" class="ln" marker-end="url(#advtree-arrow)" />
             <text :x="headMid(ci) + 12" :y="(chkY(ki) + BH + chkY(ki + 1)) / 2 + 10" class="ex fade" :style="detail(ci + 1)">是</text>
             <line :x1="colX(ci) + BW" :x2="colX(ci) + BW + XL" :y1="chkY(ki) + BH / 2" :y2="chkY(ki) + BH / 2" class="ln" />
@@ -141,6 +146,7 @@ const captions = [
           </g>
           <rect :x="headMid(ci) - HIT_W / 2" :y="hitY(col)" :width="HIT_W" :height="BH" class="hit" />
           <text :x="headMid(ci)" :y="hitY(col) + BH / 2 + 11" text-anchor="middle" class="bt fade" :style="detail(ci + 1)">觸發</text>
+          <text :x="headMid(ci)" :y="hitY(col) + BH / 2 + 16" text-anchor="middle" class="kw fade" :style="brief()">觸發</text>
           <text v-if="col.note" :x="headMid(ci) + HIT_W / 2 + 16" :y="hitY(col) + BH / 2 + 10" class="ex fade" :style="detail(ci + 1)">{{ col.note }}</text>
           <line :x1="headMid(ci)" :x2="headMid(ci)" :y1="hitY(col) + BH" :y2="BUS_Y" class="ln" />
         </g>
@@ -170,6 +176,7 @@ const captions = [
 .big { font-size: 48px; font-weight: 700; }
 .head { font-size: 48px; font-weight: 700; }
 .bt { font-size: 30px; }
+.kw { font-size: 44px; font-weight: 600; }
 .ex { font-size: 28px; }
 .fade { transition: opacity 0.5s; }
 .root { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; }

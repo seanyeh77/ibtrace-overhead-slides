@@ -12,6 +12,7 @@ ibtrace 的報告簡報，都採 Textbook 版型，放在同一個 Slidev 專案
 | 事後分析 | `posthoc.md` | 第 9 階段在九個階段中的位置，以及 v6 的 LU 網卡組為什麼沒有預測（模型的 IndexError、重播校準的截斷、修法），用逐步動畫解釋為什麼切單位、模型怎麼找單位、兩個錯誤，以及為什麼要演練通訊來量網卡、演練實際怎麼做、錨點怎麼設定、第 95 圈怎麼選、順序差一格與四種修法（同一頁 24 步連續動畫），共 15 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/posthoc/ |
 | E1 實驗 | `e1.md` | 真實預設下的瓶頸：實驗設計、NUMA 與比較的綁法、兩段的結果（綁核、固定規則、網卡與擠、長時間執行、偵測器與估計）、初步判讀與待討論的問題；講稿在 `SCRIPT-e1.md`，共 15 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/e1/ |
 | advise | `advise.md` | 依瓶頸分類的參數建議（分類規則 /5）：E1 的兩個發現、advise 的流程、關鍵 rank 與通訊時間比例的算法、閒置 progress 為什麼讓通訊比例成為下界、四個類別的觸發條件與頻寬探測的算式、頻寬探測區間的逐步動畫（點滑到平均、區間展開）、三種結果、CPU 與無法判定、分類的完整流程（決策樹，鏡頭放大與平移的動畫）、門檻的定法、候選、驗證與確認、以 S1 miniFE 為例走完整個流程、P／S2／S1 逐程式的證據、結果與修正；頁與頁之間用 View Transitions 轉場（標題與內容在原位置變換，內容依前進或後退方向滑入）；講稿在 `SCRIPT-advise.md`，共 33 張；不用代號，情境寫成試點、塞滿節點、雙 NUMA 節點、已綁錯核 | https://seanyeh77.github.io/ibtrace-overhead-slides/advise/ |
+| MPI 層與逐段計數器 | `mpi.md` | ibtrace 新加的 MPI 層與逐段計數器：MPI 呼叫的邊界原本看不到、C 與 Fortran 兩條攔截路徑（逐步動畫）、每筆記錄的六個值、在進出 MPI 的地方讀計數器（兩個 rank 的時間軸，逐步動畫，數字是 job 2128153 的量測值）、六個事件與三種狀態、計算與在 MPI 裡等計數器分不開的實例、已知答案的驗證、成本與單一窗口的偏差、下一步；講稿在 `SCRIPT-mpi.md`，共 10 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/mpi/ |
 
 Tracer Overhead 簡報中的 overhead 數字（0.7–4.5 µs、降至 18–43 %）含有 ring 的 page fault；預先配置 ring 之後的數字見 Counterfactual Attribution 第 36 張。
 
@@ -28,6 +29,7 @@ npx slidev validation.md         # 本機預覽 驗證細節
 npx slidev posthoc.md            # 本機預覽 事後分析
 npx slidev e1.md                 # 本機預覽 E1 實驗
 npx slidev advise.md             # 本機預覽 advise
+npx slidev mpi.md                # 本機預覽 MPI 層與逐段計數器
 npm run build                    # 輸出靜態網頁到 slides/dist
 ```
 

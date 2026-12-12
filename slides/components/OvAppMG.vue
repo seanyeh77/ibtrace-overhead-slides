@@ -25,10 +25,14 @@ const short = []
 for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) short.push([tx(c) + T, ty(r) + T / 2, tx(c + 1), ty(r) + T / 2])
 for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) short.push([tx(c) + T / 2, ty(r) + T, tx(c) + T / 2, ty(r + 1)])
 const long = [
-  `M ${tx(0) + T / 2} ${ty(0)} Q ${tx(1) + T / 2} ${ty(0) - 56} ${tx(2) + T / 2} ${ty(0)}`,
-  `M ${tx(0) + T / 2} ${ty(2) + T} Q ${tx(1) + T / 2} ${ty(3) + T + 56} ${tx(2) + T / 2} ${ty(2) + T}`,
-  `M ${tx(0)} ${ty(0) + T / 2} Q ${tx(0) - 56} ${ty(1) + T / 2} ${tx(0)} ${ty(2) + T / 2}`,
-  `M ${tx(2) + T} ${ty(0) + T / 2} Q ${tx(3) + T + 56} ${ty(1) + T / 2} ${tx(2) + T} ${ty(2) + T / 2}`,
+  `M ${tx(0) + T / 2} ${ty(0)} Q ${tx(1) + T / 2} ${ty(0) - 70} ${tx(2) + T / 2} ${ty(0)}`,
+  `M ${tx(1) + T / 2} ${ty(3) + T} Q ${tx(2) + T / 2} ${ty(3) + T + 70} ${tx(3) + T / 2} ${ty(3) + T}`,
+  `M ${tx(0)} ${ty(0) + T / 2} Q ${tx(0) - 70} ${ty(1) + T / 2} ${tx(0)} ${ty(2) + T / 2}`,
+  `M ${tx(3) + T} ${ty(1) + T / 2} Q ${tx(3) + T + 70} ${ty(2) + T / 2} ${tx(3) + T} ${ty(3) + T / 2}`,
+]
+const farEnds = [
+  [tx(0) + T / 2, ty(0)], [tx(2) + T / 2, ty(0)], [tx(1) + T / 2, ty(3) + T], [tx(3) + T / 2, ty(3) + T],
+  [tx(0), ty(0) + T / 2], [tx(0), ty(2) + T / 2], [tx(3) + T, ty(1) + T / 2], [tx(3) + T, ty(3) + T / 2],
 ]
 const tileCls = (t) => {
   if (s.value >= 1) return 'act'
@@ -56,6 +60,7 @@ const tileCls = (t) => {
     </g>
     <g :style="{ opacity: s === 2 ? 1 : 0 }" class="fade">
       <path v-for="(d, i) in long" :key="'l' + i" :d="d" class="far" />
+      <circle v-for="(e, i) in farEnds" :key="'e' + i" :cx="e[0]" :cy="e[1]" r="8" class="farend" />
     </g>
     <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }">fine level: neighbours</text>
     <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 2 ? 1 : 0 }">coarse level: farther partners</text>
@@ -76,5 +81,6 @@ const tileCls = (t) => {
 .tile.idle { fill: #ffffff; }
 .xch { stroke: var(--tb-teal); stroke-width: 5; }
 .far { fill: none; stroke: var(--tb-teal); stroke-width: 4; stroke-dasharray: 10 6; }
+.farend { fill: var(--tb-teal); }
 .fade { transition: opacity 0.5s; }
 </style>

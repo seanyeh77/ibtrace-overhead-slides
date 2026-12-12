@@ -42,17 +42,17 @@ chapter: Background · 程式
 class: adv ov
 ---
 
-# 後面用到的五個程式
+# 實驗使用的測試程式
 
 LU、BT、MG 來自 NASA 平行測試程式集（NPB），模仿流體力學程式的計算與資料搬移。allreduce、alltoall 來自 OSU，只量 MPI 通訊。
 
-| 程式 | 在算什麼 | 通訊的樣子 |
+| 程式 | 做什麼 | 通訊的樣子 |
 | --- | --- | --- |
-| MG | 多重網格法解三維 Poisson 方程 | 近與遠的交換，記憶體密集 |
-| LU | 用 SSOR 解流體方程的方程組 | 大量 40 bytes 的小訊息 |
-| BT | 解 5×5 區塊三對角方程組 | 少量的大訊息 |
-| allreduce | 向量加總，結果給每個 rank | 所有 rank 一起通訊 |
-| alltoall | 每個 rank 給每個 rank 一塊資料 | 每一對 rank 都通訊 |
+| MG | 求三維空間中的穩態分布（例如溫度），在細網格與粗網格之間反覆修正 | 近與遠的交換，記憶體密集 |
+| LU | 模擬三維流體，每個時間步依固定的先後順序逐點更新 | 大量 40 bytes 的小訊息 |
+| BT | 模擬三維流體，把問題拆成沿 x、y、z 的許多條線分別解 | 少量的大訊息 |
+| allreduce | 把每個 rank 的一串數字逐項相加，結果發給每個 rank | 所有 rank 一起通訊 |
+| alltoall | 每個 rank 把資料切成幾塊，分別送給每個 rank | 每一對 rank 都通訊 |
 
 ---
 layout: textbook
@@ -61,7 +61,26 @@ class: adv ov
 clicks: 3
 ---
 
-# MG：在細網格與粗網格之間來回
+# MG 的計算：以多重網格法求解 Poisson 方程
+
+<OvCalcMG />
+
+::note::
+<Note :notes="[
+  ['示意圖，用一維的誤差曲線表示。', 'Poisson 方程描述一個量在空間中的穩態分布，例如給定熱源之後的溫度分布。', 'MG 從一個猜測出發反覆修正，圖中畫的是猜測與正解的差（誤差）。'],
+  ['在細網格上，每個點和鄰居取平均（平滑），誤差中起伏快的部分很快消失。', '起伏慢的部分，平滑很多次也消不掉。'],
+  ['把問題搬到粗網格：點少，算得便宜，起伏慢的誤差在這裡很快修掉。'],
+  ['把粗網格得到的修正加回細網格，誤差接近 0。', '這是一次 V 形循環，下一張看它的通訊。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# MG 的通訊：近距離與遠距離交換
 
 <OvAppMG />
 
@@ -80,7 +99,26 @@ class: adv ov
 clicks: 3
 ---
 
-# LU：沿對角線往前推，送很多小訊息
+# LU 的計算：SSOR 的更新順序形成波前
+
+<OvCalcLU />
+
+::note::
+<Note :notes="[
+  ['示意圖，只畫網格的一個切面。', 'LU 模擬三維的可壓縮流體，每個時間步要解一個很大的方程組。'],
+  ['用 SSOR 解：一個點更新時，用的是這一輪已經更新過的左邊與上面的鄰居，右邊與下面還是舊值。', '用新值收斂比較快，但也帶來先後順序。'],
+  ['所以同一條對角線上的點可以一起算，下一條要等這一條算完。', '下一張的通訊也照這個順序。'],
+  ['再從對角反方向掃一次，SSOR 每一步都有這兩次掃描。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# LU 的通訊：波前推進與大量小訊息
 
 <OvAppLU />
 
@@ -99,7 +137,26 @@ class: adv ov
 clicks: 3
 ---
 
-# BT：沿三個方向解，每個 rank 都有事做
+# BT 的計算：沿 x、y、z 逐線求解區塊三對角方程組
+
+<OvCalcBT />
+
+::note::
+<Note :notes="[
+  ['示意圖，只畫網格的一個切面。', 'BT 也模擬三維流體，每個網格點有 5 個未知數：密度、三個方向的動量、能量。'],
+  ['近似分解把三維的問題拆成很多條一維的線，每條線可以單獨解。', '一條線上每個點只和左右兩個鄰居有關，寫成矩陣是三對角，每一格是 5×5 的區塊。'],
+  ['x 方向的線都解完，再解 y 方向的線。'],
+  ['最後解 z 方向，一個時間步結束。', '下一張看這些線怎麼分給 rank。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# BT 的通訊：多區塊分割與少量大訊息
 
 <OvAppBT />
 
@@ -118,7 +175,7 @@ class: adv ov
 clicks: 3
 ---
 
-# allreduce：每個 rank 的向量加總，再發給每個 rank
+# allreduce：集體歸約通訊
 
 <OvAppColl kind="allreduce" />
 
@@ -137,7 +194,7 @@ class: adv ov
 clicks: 3
 ---
 
-# alltoall：每個 rank 給每個 rank 一塊資料
+# alltoall：所有 rank 兩兩交換資料
 
 <OvAppColl kind="alltoall" />
 

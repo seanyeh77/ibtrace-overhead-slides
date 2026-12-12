@@ -224,3 +224,10 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
    words inside \text{} in the deck's sans like the rest of the slide */
 .adv .katex { font-size: 1em; white-space: nowrap; }
 .adv .katex .text { font-family: var(--tb-sans); }
+
+/* overview deck: no bar beside the statement, and small labels at the house minimum size */
+.ov .st-body { border-left: none; padding-left: 0; }
+.ov .sec-q span { font-size: 24px; }
+.ov .end-lab { font-size: 24px; }
+.ov svg.dg[viewBox="0 0 1140 470"] { width: 100%; height: auto; max-height: 690px; }
+.ov svg.arch { height: 730px; width: auto; max-width: 100%; }

@@ -72,12 +72,12 @@ const caps = [
         <text :x="GX + 75" :y="ri * 110 + 74" text-anchor="middle" class="t" style="fill: #c0392b">沒有</text>
       </g>
       <path v-if="ptr(r) !== null" :transform="`translate(${ptr(r)},${ri * 110 + 22})`" d="M -12 -18 L 12 -18 L 0 0 Z"
-        :fill="k === 3 && r.u < 3 && miss ? '#c0392b' : '#0f766e'" />
+        :fill="k === 3 && r.u < 3 && miss ? '#c0392b' : 'var(--accent)'" />
     </g>
     <g :style="{ opacity: c >= 5 ? seg(p, 0, 0.5) : 0 }">
-      <line :x1="GX + 10" :x2="GX + 10" y1="30" y2="320" stroke="#0f766e" stroke-width="3" />
-      <text :x="GX + 26" y="160" class="t" style="fill: #0f766e">三個 rank</text>
-      <text :x="GX + 26" y="196" class="t" style="fill: #0f766e">比第 1 圈</text>
+      <line :x1="GX + 10" :x2="GX + 10" y1="30" y2="320" stroke="var(--accent)" stroke-width="3" />
+      <text :x="GX + 26" y="160" class="t" style="fill: var(--accent-text)">三個 rank</text>
+      <text :x="GX + 26" y="196" class="t" style="fill: var(--accent-text)">比第 1 圈</text>
     </g>
     <text x="0" y="520" class="l" :style="{ fill: c === 3 ? '#c0392b' : '#1a1a1a' }">{{ caps[Math.min(c, 5)] }}</text>
     <text x="0" y="566" class="s m">Step {{ Math.min(c, 5) + 1 }} / 6　示意：LU 實際有 16 個 rank</text>

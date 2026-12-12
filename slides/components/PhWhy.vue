@@ -46,8 +46,8 @@ const caps = [
     </g>
     <line v-if="tau < X0 + total" :x1="tau" :x2="tau" y1="-6" y2="310" stroke="#c0392b" stroke-width="3" />
     <g class="step" :style="{ opacity: c >= 1 ? 1 : 0 }">
-      <line v-for="u in 3" :key="u" :x1="start[u]" :x2="start[u]" y1="-6" y2="306" stroke="#0f766e" stroke-width="3" />
-      <text v-for="u in 3" :key="'t' + u" :x="start[u]" y="336" text-anchor="middle" class="s" style="fill: #0f766e">交換 {{ u }}</text>
+      <line v-for="u in 3" :key="u" :x1="start[u]" :x2="start[u]" y1="-6" y2="306" stroke="var(--accent)" stroke-width="3" />
+      <text v-for="u in 3" :key="'t' + u" :x="start[u]" y="336" text-anchor="middle" class="s" style="fill: var(--accent-text)">交換 {{ u }}</text>
     </g>
     <g class="step" :style="{ opacity: c >= 3 ? 1 : 0 }">
       <text v-for="u in 3" :key="'l' + u" :x="start[u - 1] + len[u - 1] / 2" y="380" text-anchor="middle" class="t">{{ len[u - 1] }}</text>

@@ -38,7 +38,7 @@ const ticks = computed(() => {
       <text :x="M.l + 56" y="42" class="c-lg">Measured overhead, 95 % CI</text>
     </g>
     <g :style="{ opacity: $clicks >= 1 ? 1 : 0.15 }" class="c-bar">
-      <rect :x="M.l + 530" y="20" width="24" height="24" fill="#fff" stroke="#0f766e" stroke-width="4" />
+      <rect :x="M.l + 530" y="20" width="24" height="24" fill="#fff" stroke="var(--accent)" stroke-width="4" />
       <text :x="M.l + 570" y="42" class="c-lg">Predicted: non-idle calls x 39.8 ns</text>
     </g>
     <text x="0" :y="M.t - 18" class="c-unit">{{ unit }}</text>
@@ -55,7 +55,7 @@ const ticks = computed(() => {
       <line :x1="cx(i) - 38" :x2="cx(i) - 14" :y1="y(measured[i].hi)" :y2="y(measured[i].hi)" stroke="#1a1a1a" stroke-width="2" />
       <rect :x="cx(i) - 37" :y="y(measured[i].v) - 11" width="22" height="22" fill="#6eea9e" stroke="#1a1a1a" stroke-width="2" />
       <g class="c-bar" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">
-        <rect :x="cx(i) + 14" :y="y(predicted[i]) - 12" width="24" height="24" fill="#fff" stroke="#0f766e" stroke-width="4" />
+        <rect :x="cx(i) + 14" :y="y(predicted[i]) - 12" width="24" height="24" fill="#fff" stroke="var(--accent)" stroke-width="4" />
         <text :x="cx(i) + 48" :y="y(predicted[i]) + 8" class="c-val">{{ predicted[i].toFixed(2) }}</text>
       </g>
     </g>

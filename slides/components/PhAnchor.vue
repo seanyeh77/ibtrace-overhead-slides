@@ -47,14 +47,14 @@ const caps = [
     </g>
 
     <g v-if="win">
-      <rect :x="x(0) - 6" :y="Y2 - 10" :width="win.L * CW - 2" height="76" fill="none" :stroke="win.ok ? '#0f766e' : '#c0392b'" stroke-width="3" />
-      <rect :x="x(win.L) - 6" :y="Y2 - 10" :width="win.L * CW - 2" height="76" fill="none" :stroke="win.ok ? '#0f766e' : '#c0392b'" stroke-width="3" stroke-dasharray="8 6" />
-      <text :x="x(0)" :y="Y2 + 100" class="t" :style="{ fill: win.ok ? '#0f766e' : '#c0392b' }">
+      <rect :x="x(0) - 6" :y="Y2 - 10" :width="win.L * CW - 2" height="76" fill="none" :stroke="win.ok ? 'var(--accent)' : '#c0392b'" stroke-width="3" />
+      <rect :x="x(win.L) - 6" :y="Y2 - 10" :width="win.L * CW - 2" height="76" fill="none" :stroke="win.ok ? 'var(--accent)' : '#c0392b'" stroke-width="3" stroke-dasharray="8 6" />
+      <text :x="x(0)" :y="Y2 + 100" class="t" :style="{ fill: win.ok ? 'var(--accent-text)' : '#c0392b' }">
         長度 {{ win.L }}：{{ win.ok ? '下一段一樣，重複成立' : '下一段不一樣' }}
       </text>
     </g>
     <g v-if="per && c < 4">
-      <line v-for="k in 4" :key="'pl' + k" :x1="x((k - 1) * 3) - 6" :x2="x((k - 1) * 3) - 6" :y1="Y2 - 14" :y2="Y2 + 70" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5" />
+      <line v-for="k in 4" :key="'pl' + k" :x1="x((k - 1) * 3) - 6" :x2="x((k - 1) * 3) - 6" :y1="Y2 - 14" :y2="Y2 + 70" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" />
     </g>
 
     <g v-for="(t, i) in seq.slice(0, 3)" :key="'b' + i" :style="{ opacity: c >= 2 && c < 4 ? 1 : 0 }">
@@ -63,9 +63,9 @@ const caps = [
     </g>
 
     <g v-for="k in 4" :key="'a' + k" :style="{ opacity: anchorsShown >= k ? 1 : 0, transition: 'opacity 0.3s' }">
-      <path :d="`M ${x((k - 1) * 3) + 47 - 14} ${Y2 - 34} L ${x((k - 1) * 3) + 47 + 14} ${Y2 - 34} L ${x((k - 1) * 3) + 47} ${Y2 - 12} Z`" fill="#0f766e" />
-      <line v-if="c >= 4" :x1="x((k - 1) * 3) - 6" :x2="x((k - 1) * 3) - 6" :y1="Y2 - 12" :y2="Y2 + 70" stroke="#0f766e" stroke-width="3" />
-      <text v-if="c >= 4 && k < 4" :x="x((k - 1) * 3) + 1.5 * CW - 6" :y="Y2 + 82" text-anchor="middle" class="s" style="fill: #0f766e">第 {{ 93 + k }} 圈</text>
+      <path :d="`M ${x((k - 1) * 3) + 47 - 14} ${Y2 - 34} L ${x((k - 1) * 3) + 47 + 14} ${Y2 - 34} L ${x((k - 1) * 3) + 47} ${Y2 - 12} Z`" fill="var(--accent)" />
+      <line v-if="c >= 4" :x1="x((k - 1) * 3) - 6" :x2="x((k - 1) * 3) - 6" :y1="Y2 - 12" :y2="Y2 + 70" stroke="var(--accent)" stroke-width="3" />
+      <text v-if="c >= 4 && k < 4" :x="x((k - 1) * 3) + 1.5 * CW - 6" :y="Y2 + 82" text-anchor="middle" class="s" style="fill: var(--accent-text)">第 {{ 93 + k }} 圈</text>
     </g>
 
     <g :style="{ opacity: c >= 5 ? seg(p, 0, 0.5) : 0 }" :transform="`translate(0,${c >= 5 ? (1 - seg(p, 0, 0.5)) * 80 : 80})`">
@@ -75,8 +75,8 @@ const caps = [
         <text :x="x3(i) + (CW - 10) / 2" :y="Y3 + 36" text-anchor="middle" class="t">{{ t }}</text>
       </g>
       <g v-for="k in 4" :key="'a3' + k" :style="{ opacity: c >= 5 && p > 0.4 + k * 0.12 ? 1 : 0 }">
-        <path :d="`M ${x3((k - 1) * 3 + 1) + 47 - 14} ${Y3 - 34} L ${x3((k - 1) * 3 + 1) + 47 + 14} ${Y3 - 34} L ${x3((k - 1) * 3 + 1) + 47} ${Y3 - 12} Z`" fill="#0f766e" />
-        <line :x1="x3((k - 1) * 3 + 1) - 6" :x2="x3((k - 1) * 3 + 1) - 6" :y1="Y3 - 12" :y2="Y3 + 70" stroke="#0f766e" stroke-width="3" />
+        <path :d="`M ${x3((k - 1) * 3 + 1) + 47 - 14} ${Y3 - 34} L ${x3((k - 1) * 3 + 1) + 47 + 14} ${Y3 - 34} L ${x3((k - 1) * 3 + 1) + 47} ${Y3 - 12} Z`" fill="var(--accent)" />
+        <line :x1="x3((k - 1) * 3 + 1) - 6" :x2="x3((k - 1) * 3 + 1) - 6" :y1="Y3 - 12" :y2="Y3 + 70" stroke="var(--accent)" stroke-width="3" />
       </g>
       <text :x="x3(1)" :y="Y3 + 96" class="s m">D 是 rank 3 一圈裡送最多的呼叫</text>
     </g>

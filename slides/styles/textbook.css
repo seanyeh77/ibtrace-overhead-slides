@@ -58,7 +58,7 @@
 .slidev-layout.quote{height:100%;display:grid}
 .slidev-layout.quote h1+p{margin-top:.5rem}
 .slidev-layout.section h1{font-size:3.75rem;font-weight:500;line-height:5rem}
-:root{--tb-ink:#20262e;--tb-mut:#66707c;--tb-teal:#0f766e;--tb-rule:#e2e5e9;--tb-code:#f5f8f8;--tb-green:#6eea9e;--tb-svc:#adf0c7;--tb-node:#e7e7e7;--tb-outer:#aeacac;--tb-serif:"Literata", "Noto Sans TC", serif;--tb-sans:"Source Sans 3", "Iansui", sans-serif;--tb-mono:"IBM Plex Mono", "Iansui", monospace}
+:root{--tb-ink:#20262e;--tb-mut:#66707c;--tb-teal:var(--accent,#027874);--tb-teal-soft:var(--accent-soft,#e1efee);--tb-teal-text:var(--accent-text,#027874);--tb-rule:#e2e5e9;--tb-code:#f5f8f8;--tb-green:#6eea9e;--tb-svc:#adf0c7;--tb-node:#e7e7e7;--tb-outer:#aeacac;--tb-serif:"Literata", "Noto Sans TC", serif;--tb-sans:"Source Sans 3", "Iansui", sans-serif;--tb-mono:"IBM Plex Mono", "Iansui", monospace}
 .slidev-layout{font-family:var(--tb-sans);color:var(--tb-ink);background:#fff}
 .slidev-layout code,.slidev-layout pre{font-family:var(--tb-mono)}
 .tb-progress{z-index:20;pointer-events:none;background:#eef1f2;height:7px;position:absolute;top:0;left:0;right:0}
@@ -364,3 +364,7 @@
 .tb-title>h1,.slidev-layout.tb-obj.near .tb-group>ol,.slidev-layout.tb-obj.near .tb-group>h1{margin:0!important}
 .tb-quiz.near .qz-body{gap:26px}
 .slidev-layout.tb-2col,.slidev-layout.tb-compare,.slidev-layout.tb-cols,.slidev-layout.tb-steps,.slidev-layout.tb-obj,.slidev-layout.tb-quiz{justify-content:safe center}
+
+/* the accent picker (custom-nav-controls.vue) reads the design system's token names;
+   map them onto this deck's own, danger = the 紅 swatch of utils/accent.ts */
+:root{--ink:var(--tb-ink);--ink-muted:var(--tb-mut);--line:var(--tb-rule);--line-strong:var(--tb-ink);--surface:#fff;--font-sans:var(--tb-sans);--font-mono:var(--tb-mono);--danger:#c53228;--danger-text:#c53228}

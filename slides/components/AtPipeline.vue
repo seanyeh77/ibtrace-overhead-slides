@@ -24,7 +24,7 @@ const ry = (i) => 6 + i * 84 + (i >= 2 ? 40 : 0) + (i >= 6 ? 30 : 0)
         <path d="M0,0 L10,5 L0,10 z" fill="#333333" />
       </marker>
     </defs>
-    <rect x="-4" :y="ry(2) - 16" width="1268" :height="84 * 3 + 58 + 32" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="8 6" class="step" :style="on(1)" />
+    <rect x="-4" :y="ry(2) - 16" width="1268" :height="84 * 3 + 58 + 32" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 6" class="step" :style="on(1)" />
     <text x="1250" :y="ry(2) - 24" text-anchor="end" class="s m step" :style="on(1)">inside one Slurm job</text>
     <g v-for="(r, i) in rows" :key="i" class="step" :style="on(r.k)">
       <rect x="0" :y="ry(i)" width="440" height="58" :fill="r.fill" stroke="#1a1a1a" stroke-width="2" />

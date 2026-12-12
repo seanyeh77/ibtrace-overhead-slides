@@ -65,24 +65,24 @@ const caps = [
       <text x="372" y="276" class="s m">D 是 rank 3 一圈裡送最多的呼叫</text>
     </g>
     <g v-for="(x0, i) in a2" :key="'a2' + i" :style="{ opacity: i < 4 ? 1 : z }">
-      <path :d="`M ${x0 + 53 - 14} ${R2 - 44} L ${x0 + 53 + 14} ${R2 - 44} L ${x0 + 53} ${R2 - 22} Z`" fill="#0f766e" />
-      <line :x1="x0" :x2="x0" :y1="R2 - 22" :y2="R2 + 60" stroke="#0f766e" stroke-width="3" />
+      <path :d="`M ${x0 + 53 - 14} ${R2 - 44} L ${x0 + 53 + 14} ${R2 - 44} L ${x0 + 53} ${R2 - 22} Z`" fill="var(--accent)" />
+      <line :x1="x0" :x2="x0" :y1="R2 - 22" :y2="R2 + 60" stroke="var(--accent)" stroke-width="3" />
     </g>
     <g v-for="(x0, i) in a3" :key="'a3' + i" :style="{ opacity: i < 4 ? 1 : z }">
-      <path :d="`M ${x0 + 53 - 14} ${R3 - 44} L ${x0 + 53 + 14} ${R3 - 44} L ${x0 + 53} ${R3 - 22} Z`" fill="#0f766e" />
-      <line :x1="x0" :x2="x0" :y1="R3 - 22" :y2="R3 + 60" stroke="#0f766e" stroke-width="3" />
+      <path :d="`M ${x0 + 53 - 14} ${R3 - 44} L ${x0 + 53 + 14} ${R3 - 44} L ${x0 + 53} ${R3 - 22} Z`" fill="var(--accent)" />
+      <line :x1="x0" :x2="x0" :y1="R3 - 22" :y2="R3 + 60" stroke="var(--accent)" stroke-width="3" />
     </g>
-    <text v-for="i in 4" :key="'n2' + i" :x="a2[i - 1] + LW / 2" :y="R2 + 72" text-anchor="middle" class="s" style="fill: #0f766e"
+    <text v-for="i in 4" :key="'n2' + i" :x="a2[i - 1] + LW / 2" :y="R2 + 72" text-anchor="middle" class="s" style="fill: var(--accent-text)"
       :style="{ opacity: i < 4 ? 1 : (c === 0 ? 0 : cut) }">第 {{ passNo(i - 1) }} 圈</text>
-    <text v-for="i in 4" :key="'n3' + i" :x="a3[i - 1] + LW / 2" :y="R3 + 72" text-anchor="middle" class="s" style="fill: #0f766e"
+    <text v-for="i in 4" :key="'n3' + i" :x="a3[i - 1] + LW / 2" :y="R3 + 72" text-anchor="middle" class="s" style="fill: var(--accent-text)"
       :style="{ opacity: c === 0 ? 0 : cut }">第 {{ passNo(i - 1) }} 圈</text>
 
     <g :style="{ opacity: c >= 4 ? 1 : 0 }">
-      <rect :x="a2[P]" :y="R2 - 30" :width="LW" height="120" fill="#6eea9e" fill-opacity="0.35" stroke="#0f766e" stroke-width="3" />
-      <rect :x="a3[P]" :y="R3 - 30" :width="LW" height="120" fill="#6eea9e" fill-opacity="0.35" stroke="#0f766e" stroke-width="3" />
+      <rect :x="a2[P]" :y="R2 - 30" :width="LW" height="120" fill="#6eea9e" fill-opacity="0.35" stroke="var(--accent)" stroke-width="3" />
+      <rect :x="a3[P]" :y="R3 - 30" :width="LW" height="120" fill="#6eea9e" fill-opacity="0.35" stroke="var(--accent)" stroke-width="3" />
       <rect :x="a3[P] - 34" :y="R3" width="22" height="36" fill="#6eea9e" stroke="#c0392b" stroke-width="3" />
       <text :x="a3[P] - 150" :y="R3 + 100" class="s" style="fill: #c0392b">提前開的接收</text>
-      <text :x="a3[P] + 12" :y="R3 + 100" class="s" style="fill: #0f766e">比 rank 2 晚 48.9 µs 開始</text>
+      <text :x="a3[P] + 12" :y="R3 + 100" class="s" style="fill: var(--accent-text)">比 rank 2 晚 48.9 µs 開始</text>
     </g>
 
     <g :style="{ opacity: c >= 2 && c <= 3 ? 1 : 0 }">
@@ -90,14 +90,14 @@ const caps = [
       <text x="0" y="400" class="s m">最慢 rank 的時間</text>
       <g v-for="(v, i) in vals" :key="'b' + i">
         <rect :x="bx(i)" :y="460 - v" width="26" :height="v"
-          :fill="!keep(i) ? '#ffffff' : sortP > 0.95 && i === mid ? '#0f766e' : '#adf0c7'"
+          :fill="!keep(i) ? '#ffffff' : sortP > 0.95 && i === mid ? 'var(--accent)' : '#adf0c7'"
           :stroke="keep(i) ? '#1a1a1a' : '#bbbbbb'" stroke-width="2" :stroke-dasharray="keep(i) ? '' : '5 4'" />
       </g>
       <text :x="BX" y="490" class="s m">第 1 圈</text>
       <text :x="BX + N * BW" y="490" text-anchor="end" class="s m">第 254 圈</text>
       <g :style="{ opacity: sortP > 0.95 ? 1 : 0 }">
-        <text :x="bx(mid) + 13" y="290" text-anchor="middle" class="t" style="fill: #0f766e">中位數：第 95 圈</text>
-        <line :x1="bx(mid) + 13" :x2="bx(mid) + 13" y1="300" :y2="452 - vals[mid]" stroke="#0f766e" stroke-width="2" />
+        <text :x="bx(mid) + 13" y="290" text-anchor="middle" class="t" style="fill: var(--accent-text)">中位數：第 95 圈</text>
+        <line :x1="bx(mid) + 13" :x2="bx(mid) + 13" y1="300" :y2="452 - vals[mid]" stroke="var(--accent)" stroke-width="2" />
       </g>
     </g>
     <text x="0" y="610" class="l" :style="{ fill: c >= 4 ? '#c0392b' : '#1a1a1a' }">{{ caps[Math.min(c, 4)] }}</text>

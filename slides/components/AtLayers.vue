@@ -43,7 +43,7 @@ const legend = [
       <text x="0" :y="ry(i) + 36" class="l">{{ l.name }}</text>
       <line x1="0" x2="1240" :y1="ry(i) + 72" :y2="ry(i) + 72" stroke="#e2e5e9" stroke-width="1.5" />
       <g v-for="(b, j) in boxes[i]" :key="j">
-        <rect :x="b.x" :y="ry(i)" :width="b.w" height="56" :fill="fill(b)" :stroke="b.next && $clicks >= 2 ? '#0f766e' : '#1a1a1a'"
+        <rect :x="b.x" :y="ry(i)" :width="b.w" height="56" :fill="fill(b)" :stroke="b.next && $clicks >= 2 ? 'var(--accent)' : '#1a1a1a'"
           :stroke-width="b.next && $clicks >= 2 ? 5 : 2" :stroke-dasharray="dash(b)" />
         <text :x="b.x + b.w / 2" :y="ry(i) + 36" text-anchor="middle" class="s" :style="{ fill: ink(b) }">{{ b.label }}</text>
       </g>
@@ -53,7 +53,7 @@ const legend = [
       <text :x="g.x + 42" y="589" class="s">{{ g.label }}</text>
     </g>
     <g class="step" :style="{ opacity: $clicks >= 2 ? 1 : 0 }">
-      <rect x="950" y="566" width="30" height="30" fill="#ffffff" stroke="#0f766e" stroke-width="5" />
+      <rect x="950" y="566" width="30" height="30" fill="#ffffff" stroke="var(--accent)" stroke-width="5" />
       <text x="992" y="589" class="s">next candidates</text>
     </g>
   </svg>

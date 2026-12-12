@@ -59,8 +59,8 @@ const pairOk = computed(() => fix.value === 0)
     <text x="0" :y="RY + 26" class="l">rank 3 收</text>
     <line x1="200" x2="1500" :y1="SY + 18" :y2="SY + 18" stroke="#aeacac" stroke-width="2" />
     <line x1="200" x2="1500" :y1="RY + 18" :y2="RY + 18" stroke="#aeacac" stroke-width="2" />
-    <rect x="420" :y="SY - 30" width="800" height="96" fill="#adf0c7" fill-opacity="0.5" stroke="#0f766e" stroke-width="2" stroke-dasharray="8 6" />
-    <rect :x="win3.x" :y="RY - 30" :width="win3.w" height="96" fill="#adf0c7" fill-opacity="0.5" stroke="#0f766e" stroke-width="2" stroke-dasharray="8 6" />
+    <rect x="420" :y="SY - 30" width="800" height="96" fill="#adf0c7" fill-opacity="0.5" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 6" />
+    <rect :x="win3.x" :y="RY - 30" :width="win3.w" height="96" fill="#adf0c7" fill-opacity="0.5" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 6" />
     <g v-for="(s, i) in sends" :key="'s' + i">
       <rect :x="s.x" :y="SY" :width="bw(s.big)" height="36" :fill="s.big ? '#6eea9e' : '#e7e7e7'" stroke="#1a1a1a" stroke-width="2" />
       <text :x="s.x + bw(s.big) / 2" :y="SY + 26" text-anchor="middle" class="s">{{ s.big ? '大' : '小' }}</text>
@@ -70,8 +70,8 @@ const pairOk = computed(() => fix.value === 0)
       <text :x="r.x + bw(r.big) / 2" :y="RY + 26" text-anchor="middle" class="s">{{ r.big ? '大' : '小' }}</text>
     </g>
 
-    <text x="0" y="365" class="l" style="fill: #0f766e">{{ titles[fix] }}</text>
-    <text x="1180" y="365" class="t" :style="{ fill: fix < 2 ? '#0f766e' : '#c0392b', opacity: second ? q : 0 }">{{ verdicts[fix] }}</text>
+    <text x="0" y="365" class="l" style="fill: var(--accent-text)">{{ titles[fix] }}</text>
+    <text x="1180" y="365" class="t" :style="{ fill: fix < 2 ? 'var(--accent-text)' : '#c0392b', opacity: second ? q : 0 }">{{ verdicts[fix] }}</text>
 
     <text x="0" :y="LY1 + 31" class="l">rank 2</text>
     <text x="0" :y="LY2 + 31" class="l">rank 3</text>
@@ -81,22 +81,22 @@ const pairOk = computed(() => fix.value === 0)
         :stroke="!pairOk && j === 2 && (fix === 1 || fix === 2) && second ? '#c0392b' : '#1a1a1a'"
         :stroke-width="!pairOk && j === 2 && (fix === 1 || fix === 2) && second ? 3 : 2" />
       <text :x="lx(slot(j - 1)) + gx(j - 1) + (j === 2 ? 110 * grow : 0) + 55" :y="recvY(j - 1) + 31" text-anchor="middle" class="t">{{ recvs[j - 1].big ? '大' : '小' }}</text>
-      <text v-if="fix === 2 && j > 1" :x="lx(slot(j - 1)) + 55" :y="LY2 + 72" text-anchor="middle" class="s" :style="{ fill: '#0f766e', opacity: c === 4 ? q : 1 }">tag 2</text>
+      <text v-if="fix === 2 && j > 1" :x="lx(slot(j - 1)) + 55" :y="LY2 + 72" text-anchor="middle" class="s" :style="{ fill: 'var(--accent-text)', opacity: c === 4 ? q : 1 }">tag 2</text>
     </g>
 
     <g v-for="i in 4" :key="'ls' + i" :transform="`translate(0,${fix === 3 && i === 1 ? drop4 * 70 : 0})`">
       <rect :x="lx(i - 1)" :y="LY1" width="110" height="46" :fill="i === 1 ? '#6eea9e' : '#e7e7e7'" stroke="#1a1a1a" stroke-width="2" />
       <text :x="lx(i - 1) + 55" :y="LY1 + 31" text-anchor="middle" class="t">{{ i === 1 ? '大' : '小' }}</text>
-      <text v-if="fix === 2" :x="lx(i - 1) + 55" :y="LY1 - 8" text-anchor="middle" class="s" :style="{ fill: '#0f766e', opacity: c === 4 ? q : 1 }">tag 1</text>
+      <text v-if="fix === 2" :x="lx(i - 1) + 55" :y="LY1 - 8" text-anchor="middle" class="s" :style="{ fill: 'var(--accent-text)', opacity: c === 4 ? q : 1 }">tag 1</text>
     </g>
     <g v-if="fix === 0 && second">
       <g v-for="i in 4" :key="'ok' + i" :style="{ opacity: seg(p, (i - 1) * 0.15, (i - 1) * 0.15 + 0.3) }">
-        <line :x1="lx(i - 1) + 55" :x2="lx(i - 1) + 55" :y1="LY1 + 48" :y2="LY2 - 2" stroke="#0f766e" stroke-width="4" />
-        <text :x="lx(i - 1) + 92" :y="LY1 + 64" class="t" style="fill: #0f766e">✓</text>
+        <line :x1="lx(i - 1) + 55" :x2="lx(i - 1) + 55" :y1="LY1 + 48" :y2="LY2 - 2" stroke="var(--accent)" stroke-width="4" />
+        <text :x="lx(i - 1) + 92" :y="LY1 + 64" class="t" style="fill: var(--accent-text)">✓</text>
       </g>
     </g>
     <g v-if="fix === 1">
-      <rect :x="lx(0) - 8" :y="LY1 - 8" width="126" height="132" fill="none" stroke="#0f766e" stroke-width="3"
+      <rect :x="lx(0) - 8" :y="LY1 - 8" width="126" height="132" fill="none" stroke="var(--accent)" stroke-width="3"
         :style="{ opacity: c === 2 ? q : 1 }" />
       <g v-if="second" :style="{ opacity: q }">
         <rect x="940" y="410" width="600" height="100" fill="#ffffff" stroke="#c0392b" stroke-width="3" />

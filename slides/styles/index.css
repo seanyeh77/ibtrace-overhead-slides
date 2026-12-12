@@ -100,7 +100,7 @@
 
 /* Syntax colors for Terminal, diff, annotated command and layer diagram */
 .t-sheb, .t-eq, .t-cmt { color: #8a939c; }
-.t-dir { color: #0f766e; font-weight: 500; }
+.t-dir { color: var(--accent-text); font-weight: 500; }
 .t-opt, .t-key { color: #9a4d00; }
 .t-val { color: #1f5fa8; }
 .t-cmd { color: #20262e; font-weight: 500; }

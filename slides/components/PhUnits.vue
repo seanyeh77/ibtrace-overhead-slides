@@ -28,7 +28,7 @@ const ticks = (i) => Array.from({ length: per[i % 3] }, (_, j) => cx(i) + 20 + j
 
     <g class="step" :style="on(1)">
       <g v-for="(t, i) in seq" :key="'c' + i">
-        <rect :x="cx(i) + 6" y="96" :width="CW - 12" height="60" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5" />
+        <rect :x="cx(i) + 6" y="96" :width="CW - 12" height="60" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" />
         <text :x="cx(i) + CW / 2" y="190" text-anchor="middle" class="t">呼叫 {{ t }}</text>
       </g>
     </g>

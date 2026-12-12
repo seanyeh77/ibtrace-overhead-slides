@@ -1,6 +1,12 @@
 <script setup>
 import { useClicks } from '../utils/clicks.js'
 
+const props = defineProps({
+  fixLabel: { type: String, default: '分散到 8 個 node（固定規則）' },
+  crowdLabel: { type: String, default: '擠到網卡旁（偵測器舊版的建議）' },
+  cond: { type: String, default: '4 台、每台 16 rank；各和同一段的預設不綁核比' },
+})
+
 // advise slide 3: the two E1 findings as runtime relative to the default (no binding) = 1.
 // gain = 1 - T(row) / T(default), from summary.json in seanyeh77/ibtrace:
 //   spread to 8 nodes (fixed rule): logs/e1p2/e1p2-freeze-20261127/<program>/2084235 (second part)
@@ -63,9 +69,9 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
     </svg>
 
     <div class="leg">
-      <span class="fix fade" :style="on(1)"><i />分散到 8 個 node（固定規則）</span>
-      <span class="crowd fade" :style="on(3)"><i />擠到網卡旁（偵測器舊版的建議）</span>
-      <span class="cond">4 台、每台 16 rank；各和同一段的預設不綁核比</span>
+      <span class="fix fade" :style="on(1)"><i />{{ props.fixLabel }}</span>
+      <span class="crowd fade" :style="on(3)"><i />{{ props.crowdLabel }}</span>
+      <span class="cond">{{ props.cond }}</span>
     </div>
 
     <div class="so-row fade" :style="on(2)">

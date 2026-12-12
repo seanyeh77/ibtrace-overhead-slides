@@ -18,14 +18,25 @@ subtitle: 叢集上的平行程式，時間花在哪裡，改哪裡會變快
 # ibtrace：從量測到建議
 
 ---
-layout: statement
+layout: textbook
 chapter: Motivation · 情境
 class: adv ov
 ---
 
-# 同一個程式只改執行方式，時間就差很多
+# 同一個程式只改 rank 的擺放，時間就差很多
 
-MG 在 4 台節點、每台 16 個 rank：平均分散綁核，時間少 60.0 %。全部擠到網卡旁，時間多 55.2 %。
+MG 是 NASA 平行測試程式集（NPB）裡的一個程式，用多重網格法解三維 Poisson 方程。這裡用 4 台節點跑，每台 16 個行程，稱為 rank。每台節點的 CPU 與記憶體分成 8 個 NUMA node，跨 node 讀記憶體比較慢。
+
+| 擺放方式 | 做法 | 執行時間 |
+| --- | --- | --- |
+| 預設（比較基準） | Slurm 的預設，不把 rank 固定在 CPU 上，由作業系統排程 | 基準 |
+| 平均分散 | 每台的 16 個 rank 固定在 8 個 NUMA node，每個 node 2 個 | 比基準少 60.0 % |
+| 集中在網卡旁 | 16 個 rank 中 14 個固定在網卡所在的那個 NUMA node | 比基準多 55.2 % |
+
+程式碼完全沒改，而直覺上應該比較快的「靠近網卡」反而最慢。
+
+::note::
+兩種擺放來自兩個不同的實驗，各自和同一個實驗裡的預設比。
 
 ---
 layout: textbook
@@ -281,7 +292,11 @@ clicks: 4
 
 # 真實預設下的兩個發現
 
-<AdvStakes />
+<AdvStakes fix-label="平均分散到 8 個 NUMA node（固定規則）" crowd-label="集中在網卡旁（舊版的建議）" cond="4 台、每台 16 rank，各和預設（不綁核）比" />
+
+
+::note::
+LU、BT、MG 是 NPB 的三個程式，allreduce、alltoall 是 OSU 測試程式集裡只做 MPI 集體通訊的程式。
 
 ---
 layout: figure

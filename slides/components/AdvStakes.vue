@@ -5,6 +5,10 @@ const props = defineProps({
   fixLabel: { type: String, default: '分散到 8 個 node（固定規則）' },
   crowdLabel: { type: String, default: '擠到網卡旁（偵測器舊版的建議）' },
   cond: { type: String, default: '4 台、每台 16 rank；各和同一段的預設不綁核比' },
+  only: { type: Array, default: null }, // program names to show; all when null
+  so: { type: Boolean, default: true }, // show the two 「所以」 rows
+  crowdAt: { type: Number, default: 3 }, // click at which the crowding dots move
+  width: { type: Number, default: 1760 },
 })
 
 // advise slide 3: the two E1 findings as runtime relative to the default (no binding) = 1.
@@ -13,17 +17,20 @@ const props = defineProps({
 //   crowd next to the NIC:          logs/e1/e1-freeze-20261126c/<program>/2083258 (first part, A2 vs A0)
 // Step 0: every program at 1 (default). Step 1: the fixed rule moves left. Step 2: so, classify.
 // Step 3: crowding moves right. Step 4: so, verify.
-const clk = useClicks('AdvStakes')
+const clk = useClicks('AdvStakes:' + (props.only || []).join(','))
 const c = () => clk.value
 
-const progs = [
+const allProgs = [
   { name: 'LU', fix: 0.034, crowd: -0.04986 },
   { name: 'BT', fix: 0.186, crowd: -0.24158 },
   { name: 'MG', fix: 0.600, crowd: -0.5523 },
   { name: 'allreduce', fix: 0.502, crowd: -0.65444 },
   { name: 'alltoall', fix: 0.121, crowd: -0.14318 },
 ]
-const D0 = 0.3, D1 = 1.8, X0 = 230, X1 = 1720
+const progs = props.only ? allProgs.filter((p) => props.only.includes(p.name)) : allProgs
+const N = progs.length
+const W = props.width
+const D0 = 0.3, D1 = 1.8, X0 = N > 1 ? 230 : 150, X1 = W - 40
 const x = (t) => X0 + ((t - D0) / (D1 - D0)) * (X1 - X0)
 const XB = x(1)
 const ROW = 72, Y0 = 92
@@ -32,7 +39,8 @@ const pct = (g) => (Math.abs(g) * 100).toFixed(1)
 
 const lane = (i, k) => y(i) + (k === 'fix' ? -11 : 11)
 const end = (p, k) => (k === 'fix' ? 1 - p.fix : 1 - p.crowd)
-const shown = (k) => (k === 'fix' ? c() >= 1 : c() >= 3)
+const shown = (k) => (k === 'fix' ? c() >= 1 : c() >= props.crowdAt)
+const H = Y0 + (N - 1) * ROW + 90
 const dotX = (p, k) => (shown(k) ? x(end(p, k)) : XB)
 const bar = (p, k) => {
   const xe = dotX(p, k)
@@ -43,19 +51,20 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 </script>
 
 <template>
-  <div class="stk">
-    <svg viewBox="0 0 1760 470" width="1760" height="470">
+  <div class="stk" :style="{ width: `${W}px` }">
+    <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H">
       <text :x="XB" y="22" text-anchor="middle" class="ax">預設不綁核 = 1</text>
-      <line :x1="XB" :x2="XB" y1="40" :y2="y(4) + 40" class="base" />
+      <line :x1="XB" :x2="XB" y1="40" :y2="y(N - 1) + 40" class="base" />
       <g v-for="t in [0.5, 1.5]" :key="t">
-        <line :x1="x(t)" :x2="x(t)" y1="40" :y2="y(4) + 40" class="grid" />
+        <line :x1="x(t)" :x2="x(t)" y1="40" :y2="y(N - 1) + 40" class="grid" />
       </g>
-      <text v-for="t in [0.5, 1, 1.5]" :key="'l' + t" :x="x(t)" :y="y(4) + 74" text-anchor="middle" class="ax">{{ t }}×</text>
-      <text :x="X0" :y="y(4) + 74" class="ax">較快</text>
-      <text :x="X1" :y="y(4) + 74" text-anchor="end" class="ax">較慢</text>
+      <text v-for="t in [0.5, 1, 1.5]" :key="'l' + t" :x="x(t)" :y="y(N - 1) + 74" text-anchor="middle" class="ax">{{ t }}×</text>
+      <text :x="X0" :y="y(N - 1) + 74" class="ax">較快</text>
+      <text :x="X1" :y="y(N - 1) + 74" text-anchor="end" class="ax">較慢</text>
 
       <g v-for="(p, i) in progs" :key="p.name">
-        <text :x="X0 - 36" :y="y(i) + 10" text-anchor="end" class="name">{{ p.name }}</text>
+        <text v-if="N > 1" :x="X0 - 36" :y="y(i) + 10" text-anchor="end" class="name">{{ p.name }}</text>
+        <text v-else x="0" y="26" class="name">{{ p.name }}</text>
         <g v-for="k in ['fix', 'crowd']" :key="k" :class="k">
           <rect class="bar mv" :y="lane(i, k) - 5" height="10" rx="5" :style="{ ...bar(p, k), ...delay(i) }" />
           <g class="mv" :style="{ transform: `translateX(${dotX(p, k)}px)`, ...delay(i), opacity: shown(k) ? 1 : 0 }">
@@ -68,12 +77,13 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
       <circle v-for="(p, i) in progs" :key="'d' + i" class="dflt" r="9" :cx="XB" :cy="y(i)" :style="{ opacity: c() >= 1 ? 0 : 1 }" />
     </svg>
 
-    <div class="leg">
+    <div class="leg" :style="{ marginLeft: `${X0}px` }">
       <span class="fix fade" :style="on(1)"><i />{{ props.fixLabel }}</span>
-      <span class="crowd fade" :style="on(3)"><i />{{ props.crowdLabel }}</span>
+      <span class="crowd fade" :style="on(props.crowdAt)"><i />{{ props.crowdLabel }}</span>
       <span class="cond">{{ props.cond }}</span>
     </div>
 
+    <template v-if="props.so">
     <div class="so-row fade" :style="on(2)">
       <div class="why">一條對準瓶頸的簡單規則，就接近最好</div>
       <div class="so"><em>所以</em>先判斷類別，只提那一類的修法</div>
@@ -82,11 +92,12 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
       <div class="why">沒跑過的建議，實際跑反而變慢</div>
       <div class="so"><em>所以</em>實際跑過、確認比較快才建議</div>
     </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.stk { width: 1760px; font-family: "Noto Sans TC", sans-serif; }
+.stk { font-family: "Noto Sans TC", sans-serif; }
 svg { display: block; font-family: "Noto Sans TC", sans-serif; overflow: visible; }
 .ax { font-size: 24px; fill: var(--tb-mut); }
 .name { font-size: 30px; font-weight: 600; fill: var(--tb-ink); }

@@ -21,22 +21,133 @@ subtitle: 叢集上的平行程式，時間花在哪裡，改哪裡會變快
 layout: textbook
 chapter: Motivation · 情境
 class: adv ov
+clicks: 2
 ---
 
 # 同一個程式只改 rank 的擺放，時間就差很多
 
-MG 是 NASA 平行測試程式集（NPB）裡的一個程式，用多重網格法解三維 Poisson 方程。這裡用 4 台節點跑，每台 16 個行程，稱為 rank。每台節點的 CPU 與記憶體分成 8 個 NUMA node，跨 node 讀記憶體比較慢。
+<OvPlacement :bars="false" />
 
-| 擺放方式 | 做法 | 執行時間 |
-| --- | --- | --- |
-| 預設（比較基準） | Slurm 的預設，不把 rank 固定在 CPU 上，由作業系統排程 | 基準 |
-| 平均分散 | 每台的 16 個 rank 固定在 8 個 NUMA node，每個 node 2 個 | 比基準少 60.0 % |
-| 集中在網卡旁 | 16 個 rank 中 14 個固定在網卡所在的那個 NUMA node | 比基準多 55.2 % |
-
-程式碼完全沒改，而直覺上應該比較快的「靠近網卡」反而最慢。
+<AdvStakes :only="['MG']" :so="false" :crowd-at="2" :width="1264" fix-label="平均分散" crowd-label="集中在網卡旁" cond="" />
 
 ::note::
-兩種擺放來自兩個不同的實驗，各自和同一個實驗裡的預設比。
+<Note :notes="[
+  ['MG：NASA 平行測試程式集（NPB）裡的程式，用多重網格法解三維 Poisson 方程。', '4 台節點，每台 16 個行程，稱為 rank。', '預設：Slurm 不把 rank 固定在核心上，由作業系統排程。'],
+  ['平均分散：每台的 16 個 rank 固定在 8 個 NUMA node，每個 node 2 個。', '時間少 60.0 %。'],
+  ['集中在網卡旁：14 個 rank 固定在網卡所在的 NUMA node。', '直覺上靠近網卡應該較快，實際上時間多 55.2 %。', '兩種擺放來自兩個不同的實驗，各自和同一個實驗裡的預設比。'],
+]" />
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+---
+
+# 後面用到的五個程式
+
+LU、BT、MG 來自 NASA 平行測試程式集（NPB），模仿流體力學程式的計算與資料搬移。allreduce、alltoall 來自 OSU，只量 MPI 通訊。
+
+| 程式 | 在算什麼 | 通訊的樣子 |
+| --- | --- | --- |
+| MG | 多重網格法解三維 Poisson 方程 | 近與遠的交換，記憶體密集 |
+| LU | 用 SSOR 解流體方程的方程組 | 大量 40 bytes 的小訊息 |
+| BT | 解 5×5 區塊三對角方程組 | 少量的大訊息 |
+| allreduce | 向量加總，結果給每個 rank | 所有 rank 一起通訊 |
+| alltoall | 每個 rank 給每個 rank 一塊資料 | 每一對 rank 都通訊 |
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# MG：在細網格與粗網格之間來回
+
+<OvAppMG />
+
+::note::
+<Note :notes="[
+  ['示意圖。', 'MG 用多重網格法解三維 Poisson 方程。', '每一圈沿 V 形往下到最粗的網格，再回到最細的網格。'],
+  ['在最細的網格上，每個 rank 和上下左右的鄰居交換邊界。', '網格點最多，每個 rank 要讀寫大量記憶體。'],
+  ['往下每層網格點變少。', 'NPB 說 MG 有近距離也有遠距離的通訊，圖用離得較遠的交換表示。'],
+  ['再把修正量插值回細網格，一圈結束。', 'NPB 的說明：記憶體密集。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# LU：沿對角線往前推，送很多小訊息
+
+<OvAppLU />
+
+::note::
+<Note :notes="[
+  ['示意圖。', 'LU 把網格的前兩個維度切給 rank，每個 rank 負責一根直立的柱子。'],
+  ['往前掃：從一角開始，一條對角線算完，才把邊界送給右邊與下面的 rank。', '後面的 rank 要等前面的做完，這叫波前。'],
+  ['往回掃：從對角反方向再推一次。'],
+  ['每則訊息只有 5 個數，40 bytes，所以訊息數量很多。', 'NPB 的報告說它是整套裡唯一送大量極小訊息的程式。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# BT：沿三個方向解，每個 rank 都有事做
+
+<OvAppBT />
+
+::note::
+<Note :notes="[
+  ['示意圖，只畫一個切面與 3 個 rank。', 'BT 每一步依序沿 x、y、z 解區塊三對角方程組。', '網格切成很多小格，每個 rank 分到幾格，排成每一列、每一行都有每個 rank。'],
+  ['沿 x 方向解：每一列都有 3 個 rank 的格子，大家同時有事做。', '一格的部分解完，才把整個面送給下一格。'],
+  ['沿 y 方向再解一次，排法讓每一行也都有 3 個 rank。'],
+  ['最後沿 z，然後進入下一個時間步。', '每則訊息是一整個面，訊息少而大。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# allreduce：每個 rank 的向量加總，再發給每個 rank
+
+<OvAppColl kind="allreduce" />
+
+::note::
+<Note :notes="[
+  ['示意圖，只畫 4 個 rank。', 'osu_allreduce 反覆呼叫 MPI_Allreduce，量它花多少時間。'],
+  ['每個 rank 的向量加總起來。', '實際的演算法由 MPI 函式庫決定，圖只畫結果。'],
+  ['每個 rank 都拿到同一個總和。'],
+  ['E1 用的大小：每次 4 MB，重複 200 次。', '程式本身幾乎只有通訊。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
+clicks: 3
+---
+
+# alltoall：每個 rank 給每個 rank 一塊資料
+
+<OvAppColl kind="alltoall" />
+
+::note::
+<Note :notes="[
+  ['示意圖，只畫 4 個 rank。', 'osu_alltoall 反覆呼叫 MPI_Alltoall，量它花多少時間。', '「0 to 2」是 rank 0 要給 rank 2 的那一塊。'],
+  ['每一塊送到它的目的地，整體像矩陣轉置。'],
+  ['每個 rank 都拿到每個 rank 給它的一塊。', '每一對 rank 之間都有通訊。'],
+  ['E1 用的大小：1 MiB，重複 200 次。'],
+]" />
 
 ---
 layout: textbook
@@ -100,12 +211,12 @@ layout: figure
 chapter: Part 1 · 架構
 class: adv ov
 clicks: 2
-takeaway: Compute node 計算節點、intercept 攔截、ring 共享記憶體的環狀緩衝區、ibmon 讀取與網卡取樣的行程
+takeaway: MPI library MPI 函式庫、intercept 攔截、ring 共享記憶體的環狀緩衝區、ibmon 讀取記錄與取樣網卡的行程
 ---
 
 # ibtrace 的架構
 
-<ArchDiagram />
+<OvArch />
 
 ---
 layout: textbook
@@ -185,7 +296,7 @@ takeaway: 示意圖。critical path 關鍵路徑、call ends 這次呼叫結束�
 
 # 關鍵路徑：只有最慢的 rank 變快才省時間
 
-<AtCritical />
+<OvCritical />
 
 ---
 layout: rows

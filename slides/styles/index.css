@@ -231,3 +231,4 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .ov .end-lab { font-size: 24px; }
 .ov svg.dg[viewBox="0 0 1140 470"] { width: 100%; height: auto; max-height: 690px; }
 .ov svg.arch { height: 730px; width: auto; max-width: 100%; }
+.ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }

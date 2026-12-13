@@ -41,19 +41,20 @@ clicks: 2
 layout: textbook
 chapter: Background · 程式
 class: adv ov
+clicks: 2
 ---
 
 # 實驗使用的測試程式
 
 LU、BT、MG 來自 NASA 的 NAS Parallel Benchmarks（NPB），allreduce、alltoall 來自俄亥俄州立大學的 OSU Micro-Benchmarks。
 
-| 程式 | 全名 | 做什麼 | 通訊 |
-| --- | --- | --- | --- |
-| MG | MultiGrid | 求三維空間中的穩態分布（例如溫度） | 近與遠的交換 |
-| LU | Lower-Upper Gauss-Seidel solver | 模擬三維流體，依固定順序逐點更新 | 大量小訊息 |
-| BT | Block Tri-diagonal solver | 模擬三維流體，沿 x、y、z 逐線求解 | 少量大訊息 |
-| allreduce | osu_allreduce | 各 rank 的數字逐項相加，發給每個 rank | 所有 rank 一起 |
-| alltoall | osu_alltoall | 每個 rank 送一塊資料給每個 rank | 每一對 rank |
+<ArchTable :head="['程式', '全名', '做什麼', '通訊']" :at="[1, 1, 1, 2, 2]" :rows="[
+  ['MG', 'MultiGrid', '求三維空間中的穩態分布（例如溫度）', '近與遠的交換'],
+  ['LU', 'Lower-Upper Gauss-Seidel solver', '模擬三維流體，依固定順序逐點更新', '大量小訊息'],
+  ['BT', 'Block Tri-diagonal solver', '模擬三維流體，沿 x、y、z 逐線求解', '少量大訊息'],
+  ['allreduce', 'osu_allreduce', '各 rank 的數字逐項相加，發給每個 rank', '所有 rank 一起'],
+  ['alltoall', 'osu_alltoall', '每個 rank 送一塊資料給每個 rank', '每一對 rank'],
+]" />
 
 ---
 layout: textbook
@@ -211,18 +212,24 @@ clicks: 3
 layout: textbook
 chapter: Motivation · 缺口
 class: adv ov
+clicks: 3
 ---
 
 # 現有工具回答時間花在哪，不回答改了會快多少
 
-| 做法 | 回答的問題 | 缺少的 |
-| --- | --- | --- |
-| 硬體計數器（`perf`） | CPU 在算還是在等 | 和設定的關係 |
-| MPI profiler | 每種通訊佔多少時間 | 改了能省多少 |
-| 每種設定都跑一次 | 哪個最快 | 組合太多，每次佔整台機器 |
+<ArchTable :head="['做法', '回答的問題', '缺少的']" hot :rows="[
+  ['硬體計數器（<code>perf</code>）', 'CPU 在算還是在等', '和設定的關係'],
+  ['MPI profiler', '每種通訊佔多少時間', '改了能省多少'],
+  ['每種設定都跑一次', '哪個最快', '組合太多，每次佔整台機器'],
+]" />
 
 ::note::
-這個專題的目標：只錄一次，指出要改哪個設定，並用實際執行確認。
+<Note :notes="[
+  ['三種現有做法。'],
+  ['計數器看得到 CPU 在算還是在等。'],
+  ['profiler 看得到時間花在哪種通訊。'],
+  ['這個專題的目標：只錄一次，指出要改哪個設定，並用實際執行確認。'],
+]" />
 
 ---
 layout: objectives
@@ -280,21 +287,25 @@ takeaway: tracer 在使用者空間攔截呼叫，寫進共享記憶體的環狀
 layout: textbook
 chapter: Part 1 · 代價
 class: adv ov
+clicks: 3
 ---
 
 # 量測的代價，以及它改不改變答案
 
-| 項目 | 實測 |
-| --- | --- |
-| 每個 MPI 呼叫：包裝、寫記錄 | 23 ns、48 ns |
-| 每個 MPI 呼叫：讀計數器 | 99 ns |
-| 整個執行：開 tracer 多出的時間 | 0–21 %，幾乎固定 |
-| 開與不開 tracer，瓶頸造成的變慢 | 比值中位數 1.02（32 對） |
+<ArchTable :head="['項目', '實測']" :at="[1, 1, 2, 3]" hot :rows="[
+  ['每個 MPI 呼叫：包裝、寫記錄', '23 ns、48 ns'],
+  ['每個 MPI 呼叫：讀計數器', '99 ns'],
+  ['整個執行：開 tracer 多出的時間', '0–21 %，幾乎固定'],
+  ['開與不開 tracer，瓶頸造成的變慢', '比值中位數 1.02（32 對）'],
+]" />
 
 ::note::
-比值接近 1：開 tracer 不改變瓶頸大小，例外是 NUMA 錯置（0.79）。
-
-前兩列是目前的版本，後兩列是預測模型評估時的版本與叢集。
+<Note :notes="[
+  ['前兩列是目前的版本，後兩列是預測模型評估時的版本與叢集。'],
+  ['每個 MPI 呼叫多花的時間。'],
+  ['整個執行多出的時間，幾乎固定。'],
+  ['比值接近 1：開 tracer 不改變瓶頸大小，例外是 NUMA 錯置（0.79）。'],
+]" />
 
 ---
 layout: textbook
@@ -319,6 +330,8 @@ layout: rows
 chapter: Part 1 · 評估方法
 class: adv ov
 numbered: true
+reveal: true
+clicks: 3
 items:
   - title: 事先寫定
     text: 規則、清單與分析程式在看到結果之前凍結，結果出來後不改。
@@ -359,6 +372,8 @@ layout: rows
 chapter: Part 2 · 做法
 class: adv ov
 numbered: true
+reveal: true
+clicks: 3
 items:
   - title: 切成一圈一圈
     text: 找出主迴圈，用第幾圈對齊各 rank。
@@ -481,16 +496,17 @@ takeaway: 先分類，只在那一類裡提候選，經過驗證與確認兩批�
 layout: textbook
 chapter: Part 3 · 類別
 class: adv ov
+clicks: 4
 ---
 
 # 四個類別與判斷依據
 
-| 類別 | 判斷依據 | 候選的改法 |
-| --- | --- | --- |
-| 記憶體位置 | 換過 NUMA node，遠端記憶體多，綁在原地較快 | 平均分散、綁在原地 |
-| 記憶體頻寬 | 每台 rank 數改變時，計算時間跟著變 | 平均分散、rank 減半、節點減半 |
-| 網路 | 通訊佔多數，網卡忙或通訊隨 rank 增加 | rank 減半、節點減半 |
-| CPU | 計算佔多數，兩個記憶體類別都不成立 | 只回報 |
+<ArchTable :head="['類別', '判斷依據', '候選的改法']" hot :rows="[
+  ['記憶體位置', '換過 NUMA node，遠端記憶體多，綁在原地較快', '平均分散、綁在原地'],
+  ['記憶體頻寬', '每台 rank 數改變時，計算時間跟著變', '平均分散、rank 減半、節點減半'],
+  ['網路', '通訊佔多數，網卡忙或通訊隨 rank 增加', 'rank 減半、節點減半'],
+  ['CPU', '計算佔多數，兩個記憶體類別都不成立', '只回報'],
+]" />
 
 ::note::
 通訊比例取所有 rank 中最小的，也就是計算最久的那一個。
@@ -499,20 +515,25 @@ class: adv ov
 layout: textbook
 chapter: Part 3 · 結果
 class: adv ov
+clicks: 2
 ---
 
 # 評估結果：分類比簡單基準差
 
-| 情境 | 程式數 | 分類正確 | 簡單基準 |
-| --- | ---: | ---: | ---: |
-| 試點：每台 16 rank | 8 | 5 | 6 |
-| 雙 NUMA 節點 | 4 | 1 | 2 |
-| 塞滿節點：每台 96 rank | 2 | 1 | — |
+<ArchCompare :min="0" :max="100" :base="0" :ticks="[50, 100]" tick-suffix=" %" :label-w="330"
+  :series="[{ name: '分類正確', at: 1 }, { name: '簡單基準', at: 2, color: 'muted' }]"
+  :rows="[
+    { label: '試點 · 8 個程式', values: [62.5, 75], text: ['5 / 8', '6 / 8'] },
+    { label: '雙 NUMA · 4 個程式', values: [25, 50], text: ['1 / 4', '2 / 4'] },
+    { label: '塞滿節點 · 2 個程式', values: [50, null], text: ['1 / 2', ''] },
+  ]" />
 
 ::note::
-簡單基準：一律回答「記憶體頻寬」。
-
-試點與雙 NUMA 節點用修正前的規則，塞滿節點用修正後的規則，只跑了 2 個程式。
+<Note :notes="[
+  ['三種情境，每個程式判斷一次類別。'],
+  ['分類正確的比例。'],
+  ['簡單基準：一律回答「記憶體頻寬」，兩種情境都比分類好。', '試點與雙 NUMA 節點用修正前的規則，塞滿節點用修正後的規則，只跑了 2 個程式，沒有基準。'],
+]" />
 
 ---
 layout: figure
@@ -540,39 +561,52 @@ question: 每個 rank 的時間，各花在 CPU、記憶體、網路、Disk 多�
 layout: textbook
 chapter: Part 4 · 計數器
 class: adv ov
+clicks: 2
 ---
 
 # 硬體計數器：能用與不能用的
 
-| 項目 | 結果 |
-| --- | --- |
-| 程式內讀與 `perf stat` 比 | 次數多的事件差 ≤ 0.01 % |
-| 遠端記憶體的比例 | 本地約 0，遠端 1.00，分得開 |
-| 調整 CPU 頻率 | 實測頻率和設定一致 |
-| 整台的 uncore 事件 | 權限不足，開不起來 |
-| VTune | 需要驅動程式或更高權限 |
-| 同時開的事件 | 加到 8 個一般事件就開始輪流計數 |
+<ArchTable :head="['項目', '結果']" :at="[1, 1, 1, 2, 2, 2]" :rows="[
+  ['程式內讀與 <code>perf stat</code> 比', '次數多的事件差 ≤ 0.01 %'],
+  ['遠端記憶體的比例', '本地約 0，遠端 1.00，分得開'],
+  ['調整 CPU 頻率', '實測頻率和設定一致'],
+  ['整台的 uncore 事件', '權限不足，開不起來'],
+  ['VTune', '需要驅動程式或更高權限'],
+  ['同時開的事件', '加到 8 個一般事件就開始輪流計數'],
+]" />
+
+::note::
+<Note :notes="[
+  ['硬體計數器在這個叢集上的測試。'],
+  ['前三項能用。'],
+  ['後三項不能用，或有限制。'],
+]" />
 
 ---
 layout: textbook
 chapter: Part 4 · 驗證
 class: adv ov
+clicks: 2
 ---
 
 # 已知答案的驗證：重疊越多，誤差越大
 
-| 情況 | 計數器 | 參考值 | 差 |
-| --- | ---: | ---: | ---: |
-| 只在等（L1D） | 95.90 ns | 98.70 ns | −2.8 % |
-| 只在等（L3） | 75.14 ns | 75.41 ns | −0.3 % |
-| 沒在等 | 1.308 s | 1.311 s | −0.2 % |
-| 邊算邊等，重疊少 | 21.26 ns | 21.13 ns | +0.6 % |
-| 邊算邊等，重疊多 | 56.90 ns | 53.25 ns | +6.9 % |
+<ArchCompare :min="0.95" :max="1.1" :label-w="300"
+  base-label="計數器 = 參考值" low-label="計數器偏低" high-label="計數器偏高"
+  :rows="[
+    { label: '只在等 · L1D', values: [0.9716], text: ['−2.8 %'], at: 1 },
+    { label: '只在等 · L3', values: [0.9964], text: ['−0.3 %'], at: 1 },
+    { label: '沒在等', values: [0.9977], text: ['−0.2 %'], at: 1 },
+    { label: '重疊少', values: [1.0062], text: ['+0.6 %'], at: 2 },
+    { label: '重疊多', values: [1.0685], text: ['+6.9 %'], at: 2 },
+  ]" />
 
 ::note::
-參考值：同一程式的另一種量法，例如每步的時間。
-
-只在等的四個程式，計數器與參考值的排序相同。
+<Note :notes="[
+  ['參考值：同一程式的另一種量法，例如每步的時間。'],
+  ['只在等或沒在等：差最多 2.8 %。', '只在等的四個程式，計數器與參考值的排序相同。'],
+  ['邊算邊等：重疊越多，計數器偏高越多。'],
+]" />
 
 ---
 layout: figure
@@ -659,6 +693,8 @@ layout: rows
 chapter: Summary · 下一步
 class: adv ov
 numbered: true
+reveal: true
+clicks: 3
 items:
   - title: 量時間組成
     text: 重疊單獨一格，找出「只在等」最多的部分。

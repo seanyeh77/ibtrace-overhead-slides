@@ -11,7 +11,7 @@ routerMode: hash
 drawings:
   enabled: false
 layout: cover
-subtitle: 四種可重用的動畫元件，加上每種版型各一張不帶任何 class 的基底頁
+subtitle: 五種可重用的動畫元件，加上每種版型各一張不帶任何 class 的基底頁
 ---
 
 # Archetypes
@@ -170,6 +170,23 @@ clicks: 3
   ['每個 rank 都拿到同一個總和。'],
   ['E1：每次 4 MB，重複 200 次。'],
 ]" />
+
+---
+layout: textbook
+chapter: Archetype E · ArchTable
+clicks: 2
+---
+
+# 條件與結果的表格：一列一列出現
+
+<ArchTable :head="['項目', '實測']" :at="[1, 1, 2]" hot :rows="[
+  ['每個 MPI 呼叫：包裝、寫記錄', '23 ns、48 ns'],
+  ['每個 MPI 呼叫：讀計數器', '99 ns'],
+  ['整個執行：開 tracer 多出的時間', '0–21 %，幾乎固定'],
+]" />
+
+::note::
+<Note :notes="[['表頭先出現。'], ['前兩列一起出現。'], ['最後一列。']]" />
 
 ---
 layout: section

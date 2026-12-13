@@ -12,6 +12,7 @@ import { useClicks } from '../utils/clicks.js'
 //              text: the value label (default: the value with `digits` and `suffix`);
 //              at: click from which this row's values show (default 0);
 //              hot: steps at which the row is drawn in the accent (bar mode)
+//              a value of null leaves that series out of the row (nothing drawn, e.g. not measured)
 //   series     [{ name, at, color: 'accent' | 'muted' }]: a series moves on click `at`;
 //              the name is shown in the legend row above the chart from that click on
 //   mode       'dot' (dot on a thin bar, default) or 'bar' (thick bar, label at its end)
@@ -64,7 +65,7 @@ const H = yEnd + (hasAxis ? 48 : 0)
 const lane = (i, k) => y(i) + (NS > 1 && !bar ? (k - (NS - 1) / 2) * 32 : 0)
 const BH = bar ? 44 : 10
 
-const shown = (r, k) => s() >= Math.max(props.series[k].at ?? 1, r.at ?? 0)
+const shown = (r, k) => r.values[k] != null && s() >= Math.max(props.series[k].at ?? 1, r.at ?? 0)
 const anyShown = (r) => props.series.some((_, k) => shown(r, k))
 const vx = (r, k) => (shown(r, k) ? x(r.values[k]) : XB)
 const label = (r, k) => (r.text && r.text[k] != null ? r.text[k] : `${Number(r.values[k]).toFixed(props.digits)}${props.suffix}`)

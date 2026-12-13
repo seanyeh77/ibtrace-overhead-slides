@@ -611,12 +611,12 @@ layout: figure
 chapter: Part 4 · 讀法
 class: adv ov
 clicks: 3
-takeaway: 上半是示意圖，下半是實測。gap 空隙、interrupt 中斷、by clock／by counters 依時鐘／依計數器切出的窗口、largest window error 最大的窗口偏差
+takeaway: 舊讀法的空隙會算錯窗口。新讀法同一刻讀，每次 99 ns，最大偏差 364 ns。
 ---
 
 # 時鐘與計數器在同一刻讀
 
-<OvSample />
+<OvSample gloss />
 
 ---
 layout: rows

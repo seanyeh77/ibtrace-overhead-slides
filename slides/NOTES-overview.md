@@ -22,6 +22,7 @@
 | ΔT | 做了某個改變之後，執行時間少了多少。正值代表變快 |
 | 關鍵路徑 | 每次同步都要等最慢的 rank，所以總時間由最慢的那條決定 |
 | 硬體計數器 | CPU 內建的計數器，例如 cycles、停住的週期、cache miss 的次數，用 `perf_event_open` 開 |
+| rdtsc、rdpmc | x86 的兩個指令。rdtsc 讀 CPU 的時間戳記計數器（TSC），當作時鐘。rdpmc 讀硬體計數器。兩者都在使用者空間直接執行，不必進 kernel。rdpmc 要 perf 開放使用者讀取（perf 頁上的 `cap_user_rdpmc` 為 1） |
 | 95 % 區間 | 這裡用的是 log(T) 的 Welch t 區間，重複執行 5–10 次 |
 | NPB | NAS Parallel Benchmarks，NASA 的 NAS 部門開發的平行測試程式集，包含 MG（MultiGrid）、LU（Lower-Upper Gauss-Seidel solver）、BT（Block Tri-diagonal solver）、CG、FT、IS、EP 等 |
 | OSU | OSU Micro-Benchmarks，俄亥俄州立大學 MVAPICH 計畫的 MPI 通訊測試程式集，`osu_allreduce`、`osu_alltoall` 是 MPI_Allreduce、MPI_Alltoall 的延遲測試 |
@@ -752,6 +753,7 @@ C 程式呼叫 `MPI_Send` 直接進 Open MPI，而 Fortran 程式呼叫 `mpi_sen
 ### 詳細說明
 
 - 舊讀法：`clock_gettime` 之後呼叫 `read()` 讀整組計數器。兩次讀之間如果剛好有中斷或 page fault，那段時間在時鐘看來屬於下一個窗口，在計數器看來屬於上一個窗口。
+- 圖中 rdtsc、rdpmc 旁標「x86 instructions: read clock and counters, no system call」，名詞解釋見開頭的表。
 - 新讀法：perf 把每個事件的狀態放在一頁 mmap 的記憶體裡（含換算 TSC 用的係數與 seqlock），程式自己用 `rdtsc` 讀時鐘、`rdpmc` 讀計數器，不進 kernel。前面加一個 `lfence`，讓 `rdtsc` 不會比前面的指令先執行。
 - 在 CPU 上的時間改用 perf 頁上的 enabled time（執行緒在 CPU 上時才增加），取代原本的 task-clock 事件。
 - 用不了時（非 x86、時鐘不是 TSC、頁上沒有 user rdpmc）自動退回舊讀法，但把時鐘移到 `read()` 之後。

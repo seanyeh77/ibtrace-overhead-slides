@@ -114,7 +114,7 @@ const H = props.part === 'method' ? 470 : props.part === 'measured' ? top0 + pit
         <text :x="(T2 + X1) / 2" :y="NY + 41" text-anchor="middle" class="lb">MPI_Send</text>
         <line :x1="T1" :x2="T1" :y1="NY - 14" :y2="NY + LH + 10" class="mark nmark" :class="{ hi: c() === 2 }" />
         <text :x="T1 - 10" :y="NY - 18" text-anchor="end" class="lb nlab" :class="{ hi: c() === 2 }">rdtsc + rdpmc</text>
-        <text :x="T1 + 10" :y="NY - 18" class="lb">{{ gloss ? 'one instant 同一刻讀，no system call 不進 kernel' : (W < 1500 ? 'one instant, no system call' : 'one instant, user space, no system call') }}</text>
+        <text :x="T1 + 10" :y="NY - 18" class="lb">{{ gloss ? 'one instant 同一刻讀，no system call 不進 kernel' : (W < 1500 ? 'x86 instructions, no system call' : 'x86 instructions: read clock and counters, no system call') }}</text>
       </g>
     </template>
 

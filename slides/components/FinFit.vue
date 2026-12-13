@@ -3,10 +3,10 @@
 // Real numbers: job 616425, osu_reduce_scatter, 242 passes, medians of 3.
 const S = 0.62 // px per ms
 const rows = [
-  { name: '目前（全部 8 张）', a: 1317.07, F: 1625.36, y: 150 },
+  { name: '目前 · 全部 8 張', a: 1317.07, F: 1625.36, y: 150 },
   { name: '同側 4 張', a: 1153.48, F: 1108.65, y: 330 },
 ]
-rows[0].name = '目前（全部 8 張）'
+rows[0].name = '目前 · 全部 8 張'
 const loop = (r) => (r.a * 242) / 1000
 const X = 300
 </script>
@@ -14,7 +14,7 @@ const X = 300
 <template>
   <svg class="dg" viewBox="-8 -8 1616 636" width="1616" height="636" overflow="visible">
     <text x="0" y="36" class="zt">每個設定只跑一次：242 圈，約 0.3 s 的迴圈，取 3 次中位數</text>
-    <text x="0" y="80" class="zs">① osu 自己印出「平均每圈多久」　② 外面量總時間　③ 固定 = 總時間 − 每圈 × 242</text>
+    <text x="0" y="80" class="zs">osu 自己印出「平均每圈多久」，外面量總時間，固定 = 總時間 − 每圈 × 242</text>
 
     <g v-for="r in rows" :key="r.name">
       <text x="0" :y="r.y + 45" class="zt">{{ r.name }}</text>
@@ -27,6 +27,6 @@ const X = 300
 
     <text x="0" y="500" class="zg">每圈的差 = 1,317 − 1,153 ≈ 164 µs</text>
     <text x="0" y="545" class="zg">固定的差 = 1,625 − 1,109 ≈ 517 ms</text>
-    <text x="0" y="610" class="zs">只用一種長度。用兩種圈數畫線的，是事後驗證（下一頁的「實測」欄）。</text>
+    <text x="0" y="610" class="zs">只用一種長度。用兩種圈數畫線的，是事後驗證，見下一頁的「實測」欄。</text>
   </svg>
 </template>

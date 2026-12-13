@@ -39,7 +39,7 @@ const grow = computed(() => (fix.value === 3 ? (c.value === 6 ? q.value : 1) : 0
 const drop4 = computed(() => (fix.value === 3 ? (c.value === 6 ? seg(p.value, 0.4, 1) : 1) : 0))
 
 const titles = ['修法 1：以 rank 2 的第 95 圈為準', '修法 2：產生計畫時逐則比對大小', '修法 3：保留 tag', '修法 4：放大接收緩衝']
-const verdicts = ['建議', '建議（保險）', '修不好', '只是掩蓋']
+const verdicts = ['建議', '建議 · 保險', '修不好', '只是掩蓋']
 const caps = [
   'rank 3 不再自己切圈：跟著 rank 2，取這一對的同一批 4 則接收',
   '兩邊都是「大 小 小 小」，大配大、小配小；BT 的計畫完全不變',
@@ -92,7 +92,7 @@ const pairOk = computed(() => fix.value === 0)
     <g v-if="fix === 0 && second">
       <g v-for="i in 4" :key="'ok' + i" :style="{ opacity: seg(p, (i - 1) * 0.15, (i - 1) * 0.15 + 0.3) }">
         <line :x1="lx(i - 1) + 55" :x2="lx(i - 1) + 55" :y1="LY1 + 48" :y2="LY2 - 2" stroke="var(--accent)" stroke-width="4" />
-        <text :x="lx(i - 1) + 92" :y="LY1 + 64" class="t" style="fill: var(--accent-text)">✓</text>
+        <text :x="lx(i - 1) + 92" :y="LY1 + 64" class="t" style="fill: var(--accent-text)">對上</text>
       </g>
     </g>
     <g v-if="fix === 1">

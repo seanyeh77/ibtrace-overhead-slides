@@ -47,6 +47,33 @@ jobs:
         with:
           path: slides/dist
 
+  # Runs the slide checker on every deck. It does not hold up the deploy; a red check means some deck
+  # breaks a house rule (the per-deck results are in the job log and the uploaded artifact).
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: slides
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: slides/package-lock.json
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: OUT=$RUNNER_TEMP/check PY=python scripts/check-all.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-check
+          path: ${{ runner.temp }}/check/*.txt
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

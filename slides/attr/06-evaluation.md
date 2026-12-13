@@ -229,7 +229,7 @@ chapter: Part 6 · Evaluation · 6.5 方向
 
 # 多開 rail 錯的那組：重跑後方向相反
 
-| alltoall 1 MiB，2 條 → 8 條 rail | 2 條 rail | 8 條 rail | 實測 ΔT |
+| alltoall 1 MiB，2 條改成 8 條 rail | 2 條 rail | 8 條 rail | 實測 ΔT |
 | --- | ---: | ---: | ---: |
 | 定版評估時（job 519817） | 268.7 ms | 317.7 ms | 慢 49.0 ms |
 | 重跑（job 603203） | 266.6 ms | 244.2 ms | 快 22.4 ms |

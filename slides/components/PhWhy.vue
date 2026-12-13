@@ -23,10 +23,10 @@ const done = (r, u) => clamp(tau.value - start.value[u], 0, work.value[r][u])
 const waited = (r, u) => clamp(tau.value - start.value[u] - work.value[r][u], 0, len.value[u] - work.value[r][u])
 const slow = (r, u) => work.value[r][u] === len.value[u]
 const caps = [
-  '每個 rank 一圈裡做三段計算（灰），每段之後要和鄰居交換資料',
+  '每個 rank 一圈裡做三段計算，灰色；每段之後要和鄰居交換資料',
   '交換的時候，資料要等對方算完才拿得到',
-  '所以算得快的 rank 只能停下來等（白色虛線）',
-  '每一段花多久，只由那一段最慢的 rank 決定（綠）',
+  '所以算得快的 rank 只能停下來等，白色虛線',
+  '每一段花多久，只由那一段最慢的 rank 決定，綠色',
   '如果 rank 1 的第 1 段快 130，這一段只快 80：rank 0 變成最慢的',
   '所以要在每次交換切開，逐段找最慢的人：每一段就是一個「單位」',
 ]

@@ -42,11 +42,11 @@ const drop = computed(() => {
 const hit = computed(() => c.value >= 4 && p.value > 0.35)
 const shake = computed(() => (hit.value ? Math.sin(p.value * 70) * 7 * clamp(1 - (p.value - 0.35) * 2, 0, 1) : 0))
 const caps = [
-  '每個 rank 用自己的時間切出「第 95 圈」（虛線）',
+  '每個 rank 用自己的時間切出「第 95 圈」，虛線',
   'rank 2 在第 95 圈先送 1 則大訊息，再送 3 則小訊息',
   'rank 3 很早就先準備好收大訊息：早到落在自己的第 94 圈',
   '各取第 95 圈：rank 2 是「大 小 小 小」，rank 3 是「小 小 小 大」',
-  '演練照順序配對：第 1 則大訊息配到第 1 個小緩衝，放不下（MPI_ERR_TRUNCATE）',
+  '演練照順序配對：第 1 則大訊息配到第 1 個小緩衝，放不下：MPI_ERR_TRUNCATE',
 ]
 </script>
 

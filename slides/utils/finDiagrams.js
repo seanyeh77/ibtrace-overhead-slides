@@ -31,7 +31,7 @@ const overview = {
   ],
   texts: [
     { x: 20, y: 40, t: '使用者的工具', c: 'zg', a: 'start' },
-    { x: 24, y: 340, t: '評估流程（研究用）', c: 'zg', a: 'start' },
+    { x: 24, y: 340, t: '評估流程 · 研究用', c: 'zg', a: 'start' },
     { x: 24, y: 400, t: '就地校準的結果', c: 'zs', a: 'start' },
     { x: 24, y: 435, t: '只有這條線會用到', c: 'zs', a: 'start' },
   ],
@@ -64,7 +64,7 @@ const record = {
     { x: 0, y: 270, w: 300, h: 120, t: 'srun … ibtrace', s: 'record -- ./prog', mono: true, f: 'a' },
     ...nA.nodes, ...nB.nodes,
     { x: 1260, y: 170, w: 330, h: 320, f: 'w', top: true,
-      L: ['runs/x（共用檔案系統）', 'rank<N>.csv  trace', 'rank<N>.json 設定', 'rank<N>.out  輸出', '網卡 counter', '校準的懲罰'] },
+      L: ['runs/x · 共用檔案系統', 'rank<N>.csv  trace', 'rank<N>.json 設定', 'rank<N>.out  輸出', '網卡 counter', '校準的懲罰'] },
   ],
   edges: [
     [302, 330, 330, 330, 330, 165, 356, 165],
@@ -83,7 +83,7 @@ const process = {
   w: 1600, h: 700,
   nodes: [
     ...stack.map((t, i) => ({ x: SX, y: 20 + i * 105, w: SW, h: 70, t, f: i >= 2 ? 'a' : 'g' })),
-    { x: SX, y: 600, w: 1100, h: 80, t: '網卡（port counter）', f: 'o' },
+    { x: SX, y: 600, w: 1100, h: 80, t: '網卡 · port counter', f: 'o' },
     { x: 470, y: 230, w: 300, h: 270, t: 'libibtrace', s: 'LD_PRELOAD', s2: '一次呼叫 = 1 個 span', f: 'b' },
     { x: 840, y: 300, w: 260, h: 130, t: 'ring', s: '共享記憶體 128 MiB', f: 'g' },
     { x: 1180, y: 300, w: 400, h: 130, t: 'ibmon', s: '讀出 span，寫成 csv', f: 'b' },
@@ -111,7 +111,7 @@ const process = {
 const span = {
   w: 1600, h: 520,
   nodes: [
-    { x: 160, y: 40, w: 760, h: 60, t: 'MPI_Allreduce（不攔截）', f: 'w', dash: true },
+    { x: 160, y: 40, w: 760, h: 60, t: 'MPI_Allreduce · 不攔截', f: 'w', dash: true },
     { x: 200, y: 140, w: 300, h: 60, t: 'UCP', f: 'a' },
     { x: 560, y: 140, w: 320, h: 60, t: 'UCP', f: 'a' },
     { x: 240, y: 240, w: 160, h: 60, t: 'UCT', f: 'a' },
@@ -120,7 +120,7 @@ const span = {
     { x: 270, y: 340, w: 100, h: 60, t: '', f: 'y' },
     { x: 620, y: 340, w: 70, h: 60, t: '', f: 'a' },
     { x: 1060, y: 60, w: 520, h: 340, f: 'w', top: true,
-      L: ['一筆記錄（128 B）', '函式、層、深度', '進入時間（ns）', '持續時間（ns）', '大小、tag（含來源 rank）', '回傳值、pid/tid、呼叫者'] },
+      L: ['一筆記錄 · 128 B', '函式、層、深度', '進入時間, ns', '持續時間, ns', '大小、tag、來源 rank', '回傳值、pid/tid、呼叫者'] },
   ],
   edges: [
     [100, 450, 940, 450],
@@ -131,7 +131,7 @@ const span = {
     { x: 90, y: 280, t: 'UCT', a: 'end', c: 'zc' },
     { x: 90, y: 380, t: 'verbs', a: 'end', c: 'zc' },
     { x: 320, y: 330, t: 'ibv_post_send', c: 'zc' },
-    { x: 520, y: 495, t: '時間（CLOCK_MONOTONIC）', c: 'zs' },
+    { x: 520, y: 495, t: '時間 · CLOCK_MONOTONIC', c: 'zs' },
     { x: 700, y: 415, t: '一個 span：進入時間 + 持續時間', c: 'zg', a: 'start' },
   ],
 }
@@ -153,7 +153,7 @@ const calib = {
       { L: ['條件', '外來流量 > 1 Gb/s', 'CPU 在網卡對側'] },
       { L: ['每種瓶頸', '受影響：原狀', '對照：去掉這個因素', '其他條件不變'] },
       { L: ['量法', 'ucx_perftest', '4 種大小 × 兩條路', '各 5 次取中位數'] },
-      { L: ['寫進執行目錄', '每則多幾 µs（依大小）', '評估腳本讀', 'suggest 不讀'] },
+      { L: ['寫進執行目錄', '每則多幾 µs，依大小', '評估腳本讀', 'suggest 不讀'] },
     ], 'w').map((n) => ({ ...n, top: true, dash: true })),
   ],
   edges: [...chain(X5, 280, 110), ...X5.map((x) => [x + 140, 172, x + 140, 236])],
@@ -272,7 +272,7 @@ const dtParts = {
   texts: [
     { x: 520, y: 140, t: '+', c: 'zt' }, { x: 1080, y: 140, t: '+', c: 'zt' },
     { x: 520, y: 400, t: '+', c: 'zt' }, { x: 1080, y: 400, t: '+', c: 'zt' },
-    { x: 20, y: 275, t: '例：osu_reduce_scatter，8 張 → 同側 4 張', c: 'zg', a: 'start' },
+    { x: 20, y: 275, t: '例：osu_reduce_scatter，8 張改成同側 4 張', c: 'zg', a: 'start' },
     { x: 800, y: 510, t: '預測 7,715 ms；實測 7,951 ms', c: 'zt' },
   ],
 }
@@ -332,7 +332,7 @@ const loop = {
     ...[0, 1, 2, 3].map((k) => ({ x: L0.ps + k * 250 + 110, y: 80, t: `第 ${k + 1} 圈`, c: 'zs' })),
     { x: 230, y: 420, t: '開頭與結尾', c: 'zg' },
     { x: 230, y: 452, t: '只做一次', c: 'zs' },
-    { x: 230, y: 484, t: '→ 迴圈外、固定成本', c: 'zs' },
+    { x: 230, y: 484, t: '算進迴圈外的固定成本', c: 'zs' },
     { x: 860, y: 420, t: '主迴圈：同一段呼叫序列一直重複', c: 'zg' },
     { x: 860, y: 452, t: '每圈的差 × 圈數', c: 'zs' },
     { x: 860, y: 484, t: '第 k 圈對第 k 圈，不用時鐘對齊', c: 'zs' },

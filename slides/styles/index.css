@@ -225,11 +225,7 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .adv .katex { font-size: 1em; white-space: nowrap; }
 .adv .katex .text { font-family: var(--tb-sans); }
 
-/* overview deck: no bar beside the statement, and small labels at the house minimum size */
-.ov .st-body { border-left: none; padding-left: 0; }
-.ov .sec-q span { font-size: 24px; }
-.ov .end-lab { font-size: 24px; }
-.ov svg.dg[viewBox="0 0 1140 470"] { width: 100%; height: auto; max-height: 690px; }
+/* overview deck: architecture diagrams at full height */
 .ov svg.arch { height: 730px; width: auto; max-width: 100%; }
 .ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }
 
@@ -252,3 +248,27 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 ::view-transition-new(*.ov-shared):only-child { animation: adv-in-right 280ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both; }
 html[data-nav-dir="back"]::view-transition-old(*.ov-shared):only-child { animation-name: adv-out-right; }
 html[data-nav-dir="back"]::view-transition-new(*.ov-shared):only-child { animation-name: adv-in-left; }
+
+/* ---------- House minimums for every deck (were only on .adv / .ov slides) ----------
+   Small labels are at least 22 px; table headers are the body size less at most a few px, neutral,
+   thin-ruled; "not yet" or "not chosen" is muted ink, never opacity (text keeps 4.5:1 contrast). */
+.tb-note-label, .rows-mark, .tile-label, .ltag, .diff-file, .cd-name, .def-ex-label, .def-kind, .fact-src, .col-label,
+  .tl-at, .tl-card span, .mx-x, .mx-y, .mx-y b, .mx-x b, .cd-core, .cd-clock, .lyr-size { font-size: 22px; }
+.sec-q span, .end-lab { font-size: 24px; }
+.tb-main th { font-size: 30px; letter-spacing: 0; text-transform: none; color: var(--tb-ink); font-weight: 700;
+  border-bottom: 1.5px solid var(--tb-rule); }
+.tb-ref th { font-size: 26px; letter-spacing: 0; text-transform: none; color: var(--tb-ink); border-bottom: 1.5px solid var(--tb-rule); }
+.rows-row.off, .col-card.off, .cmp-k.off, .cmp-v.off, .step.off { opacity: 1; }
+.rows-row.off, .rows-row.off *, .col-card.off, .col-card.off *, .cmp-k.off, .cmp-v.off, .step.off, .step.off * { color: var(--tb-mut) !important; }
+/* Wide 1140-unit diagrams fill the content width (they were drawn at 1140 px, under 70 % of the area). */
+svg.dg:is([viewBox="0 0 1140 400"], [viewBox="0 0 1140 420"], [viewBox="0 0 1140 430"], [viewBox="0 0 1140 450"],
+  [viewBox="0 0 1140 470"], [viewBox="0 0 1140 480"]) { width: 100%; height: auto; max-height: 690px; }
+/* Statement: the sentence sits on the page, no bar beside it. */
+.st-body { border-left: none; padding-left: 0; }
+/* Rows: a title stays on one line; its column takes the width the longest title needs. */
+.rows-title { white-space: nowrap; }
+.rows-list { grid-template-columns: 150px max-content 1fr; column-gap: 32px; }
+.rows-row, .tb-rows.has-note .rows-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.tile.hero .tile-value { font-size: 46px; }
+/* Compare layout: neutral column headers, like every other table header. */
+.cmp-h.a, .cmp-h.b { background: #eeecea; border-bottom: 1.5px solid var(--tb-rule) !important; }

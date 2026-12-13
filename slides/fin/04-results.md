@@ -42,7 +42,7 @@ chapter: Part 4 · Results · 4.2 與傳統做法比較
 
 # NPB BT：只有本研究預測得到網卡的收益
 
-| 全部 8 張 → | 實測 ΔT | 本研究 | counter 做法 | profiler 做法 |
+| 全部 8 張改成 | 實測 ΔT | 本研究 | counter 做法 | profiler 做法 |
 | --- | ---: | ---: | ---: | ---: |
 | 同側 4 張 | +626.4 ms | +501.5 ms | 0 ms | 0 ms |
 | 同側 2 張 | +760.9 ms | +615.8 ms | 0 ms | 0 ms |

@@ -69,7 +69,7 @@ layout: textbook
 chapter: Part 2 · Calibrate · 2.4 固定成本與每圈
 ---
 
-# 實例：8 張 → 同側 4 張，兩個差
+# 實例：8 張改成同側 4 張，兩個差
 
 | osu_reduce_scatter | 校準量到 | 實測 |
 | --- | ---: | ---: |

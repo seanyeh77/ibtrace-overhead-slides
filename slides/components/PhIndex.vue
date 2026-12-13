@@ -48,7 +48,7 @@ const caps = [
   'LU 的一圈：鄰居越少，交換越少，單位也越少',
   '網卡計算從第 1 個單位開始，每個 rank 都拿第 1 個',
   '第 2 個單位：三個 rank 都還有',
-  '第 3 個單位：rank 0 只有 2 個，拿不到，程式中止（IndexError）',
+  '第 3 個單位：rank 0 只有 2 個，拿不到，程式中止：IndexError',
   '修法第 1 步：把每個 rank 這一圈的單位加起來，變成一個「整圈」',
   '修法第 2 步：改成一圈一圈比；每個 rank 都有第 1 到第 254 圈，不會拿不到',
 ]
@@ -66,7 +66,7 @@ const caps = [
         <text :x="box(r, i - 1).x + box(r, i - 1).w / 2" :y="ri * 110 + 74 + box(r, i - 1).y" text-anchor="middle" class="t"
           :style="{ opacity: 1 - m }">單位 {{ i }}</text>
       </g>
-      <text :x="X0 + W / 2" :y="ri * 110 + 74" text-anchor="middle" class="t" :style="{ opacity: m }">第 1 圈合計（{{ r.u }} 個單位加起來）</text>
+      <text :x="X0 + W / 2" :y="ri * 110 + 74" text-anchor="middle" class="t" :style="{ opacity: m }">第 1 圈合計 · {{ r.u }} 個單位加起來</text>
       <g v-if="k === 3 && r.u < 3" :transform="`translate(${shake},0)`" :style="{ opacity: miss ? 1 : 0 }">
         <rect :x="GX" :y="ri * 110 + 30" width="150" height="70" fill="#ffffff" stroke="#c0392b" stroke-width="3" stroke-dasharray="8 6" />
         <text :x="GX + 75" :y="ri * 110 + 74" text-anchor="middle" class="t" style="fill: #c0392b">沒有</text>

@@ -26,7 +26,7 @@ const caps = [
 <template>
   <svg class="dg" viewBox="-8 -8 1556 620" width="1556" height="620" style="overflow: visible">
     <rect x="0" y="0" width="560" height="80" fill="#e7e7e7" stroke="#1a1a1a" stroke-width="2" />
-    <text x="280" y="34" text-anchor="middle" class="l">trace（8 張網卡時錄的）</text>
+    <text x="280" y="34" text-anchor="middle" class="l">trace · 8 張網卡時錄的</text>
     <text x="280" y="64" text-anchor="middle" class="s">每個 rank 送給誰、收誰的、多大</text>
 
     <g class="step" :style="on(1)">
@@ -46,7 +46,7 @@ const caps = [
         <rect x="860" :y="i * 70 + 12" :width="b.v * 6 * (c > 3 ? 1 : c === 3 ? seg(p, i * 0.15, 0.5 + i * 0.15) : 0)" height="40" :fill="i === 0 ? '#e7e7e7' : '#6eea9e'" stroke="#1a1a1a" stroke-width="2" />
         <text :x="870 + b.v * 6" :y="i * 70 + 40" class="s">{{ b.v }}</text>
       </g>
-      <text x="660" y="300" class="s m">每圈的通訊時間（示意，µs）</text>
+      <text x="660" y="300" class="s m">每圈的通訊時間, µs · 示意</text>
     </g>
     <g class="step" :style="on(4)">
       <rect x="660" y="330" width="840" height="70" fill="#6eea9e" stroke="#1a1a1a" stroke-width="2" />

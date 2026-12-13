@@ -37,7 +37,7 @@ const ticks = (i) => Array.from({ length: per[i % 3] }, (_, j) => cx(i) + 20 + j
         <line :x1="cx((k - 1) * 3) + 4" :x2="cx(k * 3) - 4" y1="232" y2="232" stroke="#1a1a1a" stroke-width="2" />
         <line :x1="cx((k - 1) * 3) + 4" :x2="cx((k - 1) * 3) + 4" y1="222" y2="242" stroke="#1a1a1a" stroke-width="2" />
         <line :x1="cx(k * 3) - 4" :x2="cx(k * 3) - 4" y1="222" y2="242" stroke="#1a1a1a" stroke-width="2" />
-        <text :x="cx((k - 1) * 3) + CW * 1.5" y="276" text-anchor="middle" class="l">第 {{ k }} 圈（週期）</text>
+        <text :x="cx((k - 1) * 3) + CW * 1.5" y="276" text-anchor="middle" class="l">第 {{ k }} 圈 · 週期</text>
       </g>
     </g>
     <g class="step" :style="on(3)">

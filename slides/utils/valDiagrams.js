@@ -39,7 +39,7 @@ const cell = (x, y, t) => ({ x, y, w: 300, h: 220, f: 'a', t, s: '自己那一�
 const grid = {
   w: 1600, h: 600,
   nodes: [
-    { x: 0, y: 0, w: 760, h: 580, f: 'o', L: ['整個模擬空間（例：64 × 64 × 64 格）'], top: true },
+    { x: 0, y: 0, w: 760, h: 580, f: 'o', L: ['整個模擬空間，例：64 × 64 × 64 格'], top: true },
     cell(40, 70, 'rank 0'), cell(420, 70, 'rank 1'),
     cell(40, 330, 'rank 2'), cell(420, 330, 'rank 3'),
     { x: 860, y: 170, w: 740, h: 290, f: 'w', top: true,

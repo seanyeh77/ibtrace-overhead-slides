@@ -24,7 +24,7 @@ const head = computed(() => ((t.value % LAP) / LAP) * lapW.value)
 const laps = computed(() => (Math.floor(t.value / LAP) % 300) + 1)
 const lines = ['送給 rank 3　81,920 B', '從 rank 1 收　600 B', '送給 rank 6　640 B', '從 rank 6 收　640 B']
 const caps = [
-  'LU 真正跑的時候：rank 2 一圈裡算一段（灰）、通訊一次（綠），重複好幾次',
+  'LU 真正跑的時候：rank 2 一圈裡算一段，灰色；通訊一次，綠色；重複好幾次',
   'trace 只記下通訊：第 95 圈裡，送給誰、從誰收、多大',
   '把這一圈的通訊寫成「計畫」，16 個 rank 各一份',
   '演練程式照計畫只做通訊：計算被拿掉，一圈變得很短',
@@ -45,7 +45,7 @@ const caps = [
         <line :x1="head" :x2="head" y1="-8" y2="64" stroke="#c0392b" stroke-width="3" />
         <text :x="lapW + 30" y="36" class="t">第 {{ laps }} 圈</text>
       </g>
-      <text v-if="c === 3" :x="lapW + 30" y="36" class="s m" :style="{ opacity: shrink }">← 只剩通訊，沒有計算</text>
+      <text v-if="c === 3" :x="lapW + 30" y="36" class="s m" :style="{ opacity: shrink }">只剩通訊，沒有計算</text>
     </g>
 
     <g :style="on(1)">
@@ -68,7 +68,7 @@ const caps = [
         <rect x="420" :y="342 + i * 34" :width="b[1] * 5 * (c >= 4 ? seg(p, 0.2 + i * 0.15, 0.6 + i * 0.1) : 0)" height="24"
           :fill="i === 0 ? '#e7e7e7' : '#6eea9e'" stroke="#1a1a1a" stroke-width="2" />
       </g>
-      <text x="960" y="400" class="s m">每圈時間（示意），各演練 3 次</text>
+      <text x="960" y="400" class="s m">每圈時間 · 示意，各演練 3 次</text>
     </g>
     <text x="0" y="560" class="l">{{ caps[Math.min(c, 4)] }}</text>
     <text x="0" y="606" class="s m">Step {{ Math.min(c, 4) + 1 }} / 5　計畫內容與時間是示意</text>

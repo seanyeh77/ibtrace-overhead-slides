@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
+import { tex } from '../utils/tex.js'
 
 // Overview, programs chapter: what MG computes. One two-grid cycle on a 2-D model problem, computed here.
 // A square plate, left edge held at 100, other edges at 0; each inner point = average of its four
@@ -64,6 +65,7 @@ const ink = (v) => (v > 55 ? 'light' : '')
 const C = 11, P = n * C, Y = 52, FX = 400, CX = 800, CC = P / m
 const SW = 44, SG = 4, sx = (j) => j * (SW + SG)
 const BASE = 612
+const ERR_TEX = tex('$\\text{error} = \\text{answer} - \\text{fine grid}$, middle row')
 // The fine grid shares a view-transition-name with the 16-rank grid on the next slide (OvAppMG), so the
 // page change morphs one into the other. An SVG child cannot be captured, so the grid sits in a
 // foreignObject with its own <svg>. Named only in the main slide view, never in previews.
@@ -116,7 +118,9 @@ const capt = [
       <text :x="sx(j) + SW / 2" y="452" text-anchor="middle" class="num" :class="ink(v)">{{ Math.round(v) }}</text>
     </g>
 
-    <text x="0" y="504" class="lab">error = answer − fine grid, middle row</text>
+    <foreignObject x="0" y="480" width="900" height="34">
+      <div class="fo"><span v-html="ERR_TEX" /></div>
+    </foreignObject>
     <text :x="sx(n - 1) + SW" y="504" text-anchor="end" class="cap">largest error on the plate: {{ maxErr }}</text>
     <line x1="0" :y1="BASE" :x2="sx(n - 1) + SW" :y2="BASE" class="axis" />
     <rect v-for="(e, j) in err" :key="'e' + j" :x="sx(j) + 6" :y="BASE - Math.max(0, e)" :width="SW - 12"
@@ -150,6 +154,7 @@ const capt = [
 .axis { stroke: #1a1a1a; stroke-width: 1.5; }
 .frame { fill: none; stroke: #1a1a1a; stroke-width: 1.5; }
 .row { fill: none; stroke: #1a1a1a; stroke-width: 2.5; stroke-dasharray: 6 4; }
+.fo { height: 100%; display: flex; align-items: center; font-size: 24px; font-weight: 600; color: var(--tb-ink); white-space: nowrap; }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
 .vt-fo, .vt-svg { overflow: visible; }
 .vt-box { width: 100%; height: 100%; }

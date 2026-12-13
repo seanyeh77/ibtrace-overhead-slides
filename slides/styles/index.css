@@ -48,7 +48,7 @@
 .qz-slido b { font-family: var(--tb-mono); font-weight: 500; font-size: 30px; color: var(--tb-teal); }
 
 /* ---------- Cards and compare rows that reveal on click ---------- */
-.col-card.off, .cmp-k.off, .cmp-v.off, .step.off { opacity: 0.18; }
+.col-card.off, .col-card.off *, .cmp-k.off, .cmp-v.off, .step.off, .step.off * { color: var(--tb-mut); }
 
 /* ---------- Terminal: larger variant for break screens ---------- */
 .term { width: 1400px; max-width: 100%; box-sizing: border-box; }
@@ -68,7 +68,7 @@
 .lyr-layer.base { background: var(--tb-green); }
 .lyr-layer.off { opacity: 0; }
 .lyr-layer.cur { outline: 4px solid var(--tb-teal); outline-offset: 2px; }
-.lyr-size { color: #1a1a1a; font-size: 20px; }
+.lyr-size { color: #1a1a1a; font-size: 22px; }
 
 /* ---------- Deflist inside a centered main area ---------- */
 .tb-main .deflist { width: 1400px; }
@@ -110,7 +110,7 @@
 .tb-main > p, .tb-main > ul, .tb-main > ol,
 .tb-group > p, .tb-group > ul, .fig-body > p { font-size: 40px; }
 .tb-note { font-size: 26px; }
-.tb-note-label { font-size: 20px; }
+.tb-note-label { font-size: 22px; }
 .deflist > div { grid-template-columns: 270px 1fr; font-size: 33px; }
 .deflist b { font-size: 31px; }
 .slidev-layout pre.slidev-code, .slidev-layout .slidev-code { font-size: 31px !important; }
@@ -143,7 +143,7 @@
 .tb-group .step-code { font-size: 24px; padding: 6px 12px; white-space: nowrap; }
 .def-ex p { font-size: 33px !important; }
 .def-ex p code { font-size: 29px; }
-.def-ex-label { font-size: 18px; }
+.def-ex-label { font-size: 22px; }
 .tb-steps .steps-row { width: 1700px; max-width: 1760px; }
 
 /* ---------- Short sentences: one per line, in notes, definitions and tiles ---------- */
@@ -153,34 +153,32 @@
 
 /* Section slides: the question the part answers, above its title. */
 .sec-q { font-size: 40px; line-height: 1.35; color: var(--tb-ink); margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1.5px solid var(--tb-rule); }
-.sec-q span { display: block; margin-bottom: 10px; font-size: 19px; font-weight: 600; letter-spacing: .08em; color: var(--tb-teal); }
+.sec-q span { display: block; margin-bottom: 10px; font-size: 24px; font-weight: 600; letter-spacing: .08em; color: var(--tb-teal); }
 
-/* ---------- advise deck: tables per the house table rules (only slides with class: adv) ---------- */
-.adv .tb-main table { border-collapse: collapse; border: 1.5px solid var(--tb-rule); font-size: 34px; line-height: 1.45; }
-.adv .tb-main th { background: #eeecea; color: var(--tb-ink); font-size: 30px; font-weight: 700; letter-spacing: 0; text-transform: none;
+/* ---------- Tables per the house table rules (every deck) ---------- */
+.tb-main table { border-collapse: collapse; border: 1.5px solid var(--tb-rule); font-size: 34px; line-height: 1.45; }
+.tb-main th { background: #eeecea; color: var(--tb-ink); font-size: 30px; font-weight: 700; letter-spacing: 0; text-transform: none;
   border: 1px solid var(--tb-rule); border-bottom: 1px solid var(--tb-rule); padding: 16px 32px; white-space: nowrap; text-align: left; vertical-align: top; }
-.adv .tb-main td { border: 1px solid var(--tb-rule); padding: 18px 32px; vertical-align: top; text-align: left; }
-.adv .tb-main tbody tr:nth-child(even) td { background: #f6f5f4; }
-.adv .tb-main td:first-child { font-weight: 600; color: var(--tb-ink); white-space: nowrap; }
-.adv .tb-main td.num, .adv .tb-main th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.adv .tb-main td code { font-size: 32px; }
-.adv .tb-main table.tight td { padding: 12px 32px; }
-.adv .tb-main table.tight th { padding: 12px 32px; }
-.adv .tb-main .after { font-size: 34px; line-height: 1.5; color: var(--tb-ink); }
-.adv .tb-main .after p { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
-.adv .tb-note-label { font-size: 22px; }
-.adv .rows-mark { font-size: 22px; }
+.tb-main td { border: 1px solid var(--tb-rule); padding: 18px 32px; vertical-align: top; text-align: left; }
+.tb-main tbody tr:nth-child(even) td { background: #f6f5f4; }
+.tb-main td:first-child { font-weight: 600; color: var(--tb-ink); white-space: nowrap; }
+.tb-main td.num, .tb-main th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tb-main td code { font-size: 32px; }
+.tb-main table.tight td { padding: 12px 32px; }
+.tb-main table.tight th { padding: 12px 32px; }
+.tb-main .after { font-size: 34px; line-height: 1.5; color: var(--tb-ink); }
+.tb-main .after p { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
 
 /* ---------- view transitions (advise deck, transition: view-transition) ----------
    Shared parts morph in place: the chapter label, title and note swap old-out then new-in (never two
    half-transparent copies), the main content slides out and in along the navigation direction, the progress bar grows.
    The page itself: the new page fades in over the opaque old one. */
-.adv.tb-cover h1, .adv .tb-head, .adv.tb-figure > h1, .adv.tb-rows > h1, .adv.tb-obj > h1 { view-transition-name: adv-title; }
-.adv .tb-chap { view-transition-name: adv-chap; }
-.adv .tb-main, .adv .tb-center, .adv .rows-list, .adv.tb-obj > ol { view-transition-name: adv-main; }
-.adv .tb-note { view-transition-name: adv-note; }
-.slidev-page:has(.adv) .tb-progress i { view-transition-name: adv-progress; }
-.slidev-page:has(.adv) .tb-foot { view-transition-name: adv-foot; }
+.tb-cover h1, .tb-head, .tb-figure > h1, .tb-rows > h1, .tb-obj > h1 { view-transition-name: adv-title; }
+.tb-chap { view-transition-name: adv-chap; }
+.tb-main, .tb-center, .rows-list, .tb-obj > ol { view-transition-name: adv-main; }
+.tb-note { view-transition-name: adv-note; }
+.slidev-page .tb-progress i { view-transition-name: adv-progress; }
+.slidev-page .tb-foot { view-transition-name: adv-foot; }
 
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: adv-in 300ms ease both; }
@@ -211,23 +209,23 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-.adv .tb-main table.dense { font-size: 30px; }
-.adv .tb-main table.dense th { font-size: 30px; padding: 12px 22px; }
-.adv .tb-main table.dense td { padding: 10px 22px; }
-.adv .tb-main table.dense td code { font-size: 28px; }
-.adv .tb-main td code { white-space: nowrap; }
-.adv .tb-main .plain td:first-child { font-weight: 400; }
-.adv .tb-main td:last-child { white-space: nowrap; }
+.tb-main table.dense { font-size: 30px; }
+.tb-main table.dense th { font-size: 30px; padding: 12px 22px; }
+.tb-main table.dense td { padding: 10px 22px; }
+.tb-main table.dense td code { font-size: 28px; }
+.adv .tb-main td code { white-space: nowrap; }  /* deck-only */
+.tb-main .plain td:first-child { font-weight: 400; }
+.adv .tb-main td:last-child { white-space: nowrap; }  /* deck-only */
 
 
 /* advise: LaTeX ($...$, KaTeX) at the size of the text around it, never broken across lines, and
    words inside \text{} in the deck's sans like the rest of the slide */
-.adv .katex { font-size: 1em; white-space: nowrap; }
-.adv .katex .text { font-family: var(--tb-sans); }
+.katex { font-size: 1em; white-space: nowrap; }
+.katex .text { font-family: var(--tb-sans); }
 
 /* overview deck: architecture diagrams at full height */
-.ov svg.arch { height: 730px; width: auto; max-width: 100%; }
-.ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }
+.ov svg.arch { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
+.ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
 
 /* Motion tokens shared by every animated component: movement (position, size, path), fades
    (opacity, fill) and the easing curve. Use var(--mo-move) etc. instead of literal durations. */
@@ -249,26 +247,18 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 html[data-nav-dir="back"]::view-transition-old(*.ov-shared):only-child { animation-name: adv-out-right; }
 html[data-nav-dir="back"]::view-transition-new(*.ov-shared):only-child { animation-name: adv-in-left; }
 
-/* ---------- House minimums for every deck (were only on .adv / .ov slides) ----------
-   Small labels are at least 22 px; table headers are the body size less at most a few px, neutral,
+/* ---------- House rules for every deck ----------
+   Base sizes are fixed in textbook.css itself (no label under 22 px); table headers are the body size less at most a few px, neutral,
    thin-ruled; "not yet" or "not chosen" is muted ink, never opacity (text keeps 4.5:1 contrast). */
-.tb-note-label, .rows-mark, .tile-label, .ltag, .diff-file, .cd-name, .def-ex-label, .def-kind, .fact-src, .col-label,
-  .tl-at, .tl-card span, .mx-x, .mx-y, .mx-y b, .mx-x b, .cd-core, .cd-clock, .lyr-size { font-size: 22px; }
-.sec-q span, .end-lab { font-size: 24px; }
-.tb-main th { font-size: 30px; letter-spacing: 0; text-transform: none; color: var(--tb-ink); font-weight: 700;
-  border-bottom: 1.5px solid var(--tb-rule); }
-.tb-ref th { font-size: 26px; letter-spacing: 0; text-transform: none; color: var(--tb-ink); border-bottom: 1.5px solid var(--tb-rule); }
-.rows-row.off, .col-card.off, .cmp-k.off, .cmp-v.off, .step.off { opacity: 1; }
-.rows-row.off, .rows-row.off *, .col-card.off, .col-card.off *, .cmp-k.off, .cmp-v.off, .step.off, .step.off * { color: var(--tb-mut) !important; }
 /* Wide 1140-unit diagrams fill the content width (they were drawn at 1140 px, under 70 % of the area). */
 svg.dg:is([viewBox="0 0 1140 400"], [viewBox="0 0 1140 420"], [viewBox="0 0 1140 430"], [viewBox="0 0 1140 450"],
   [viewBox="0 0 1140 470"], [viewBox="0 0 1140 480"]) { width: 100%; height: auto; max-height: 690px; }
-/* Statement: the sentence sits on the page, no bar beside it. */
-.st-body { border-left: none; padding-left: 0; }
+/* In the figure layout the wrapper shrinks to its content, so a percentage has nothing to fill: give them a width. */
+.tb-figure svg.dg:is([viewBox="0 0 1140 400"], [viewBox="0 0 1140 420"], [viewBox="0 0 1140 430"], [viewBox="0 0 1140 450"],
+  [viewBox="0 0 1140 470"], [viewBox="0 0 1140 480"]) { width: 1600px; max-width: 100%; }
 /* Rows: a title stays on one line; its column takes the width the longest title needs. */
 .rows-title { white-space: nowrap; }
 .rows-list { grid-template-columns: 150px max-content 1fr; column-gap: 32px; }
 .rows-row, .tb-rows.has-note .rows-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .tile.hero .tile-value { font-size: 46px; }
-/* Compare layout: neutral column headers, like every other table header. */
-.cmp-h.a, .cmp-h.b { background: #eeecea; border-bottom: 1.5px solid var(--tb-rule) !important; }
+

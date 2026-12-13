@@ -11,8 +11,7 @@ routerMode: hash
 drawings:
   enabled: false
 layout: cover
-class: adv ov
-subtitle: 四種可重用的投影片動畫元件：同一套尺寸、配色與動態
+subtitle: 四種可重用的動畫元件，加上每種版型各一張不帶任何 class 的基底頁
 ---
 
 # Archetypes
@@ -20,7 +19,6 @@ subtitle: 四種可重用的投影片動畫元件：同一套尺寸、配色與�
 ---
 layout: textbook
 chapter: Archetype A · ArchCells
-class: adv ov
 clicks: 3
 ---
 
@@ -49,7 +47,6 @@ clicks: 3
 ---
 layout: textbook
 chapter: Archetype B · ArchCompare
-class: adv ov
 clicks: 2
 ---
 
@@ -76,7 +73,6 @@ clicks: 2
 ---
 layout: textbook
 chapter: Archetype C · ArchFlow
-class: adv ov
 clicks: 4
 ---
 
@@ -113,7 +109,6 @@ clicks: 4
 ---
 layout: textbook
 chapter: Archetype D · ArchRanks
-class: adv ov
 clicks: 2
 ---
 
@@ -136,7 +131,6 @@ clicks: 2
 ---
 layout: textbook
 chapter: Replacement · ArchRanks
-class: adv ov
 clicks: 3
 ---
 
@@ -162,7 +156,6 @@ clicks: 3
 ---
 layout: textbook
 chapter: Replacement · 原版 OvAppColl
-class: adv ov
 clicks: 3
 ---
 
@@ -177,3 +170,142 @@ clicks: 3
   ['每個 rank 都拿到同一個總和。'],
   ['E1：每次 4 MB，重複 200 次。'],
 ]" />
+
+---
+layout: section
+number: 1
+chapter: Base · section
+question: 不帶任何 deck class，每種版型是否都合規？
+---
+
+# 基底版型
+
+- **1.1** 標題、表格與筆記欄
+- **1.2** 列、比較、定義
+- **1.3** 圖、摘要、結論、結尾
+
+---
+layout: objectives
+chapter: Base · objectives
+---
+
+# 這一節檢查什麼
+
+1. 每種版型不加 class 就通過檢查。
+2. 表格、筆記欄、標籤的字級都來自共用樣式。
+3. 還沒出現的內容用灰字，不用透明度。
+
+---
+layout: textbook
+chapter: Base · textbook
+ltag: Terminal
+---
+
+# 表格與筆記欄
+
+| 設定 | 總時間 | 判定 |
+|---|---|---|
+| 預設 | 549 ms | 基準 |
+| 保留暫存空間 | 304 ms | 加入 |
+| 多開 rail | 757 ms | 排除 |
+
+::note::
+<Note :notes="[['表頭與內文同級，不上色。']]" />
+
+---
+layout: textbook
+chapter: Base · textbook
+---
+
+# 名詞清單
+
+<div class="deflist wide-term">
+  <div><b>rail</b><span>一張網卡加上它的網路線。</span></div>
+  <div><b>rank</b><span>MPI 程式中的每一個行程。</span></div>
+</div>
+
+---
+layout: rows
+chapter: Base · rows
+reveal: true
+clicks: 2
+items:
+  - label: 做法 1
+    title: counter 做法
+    text: ['只看網卡的 counter 與設定。']
+  - label: 做法 2
+    title: profiler 做法
+    text: ['時間最多的那一類就是瓶頸。']
+  - label: 本研究
+    title: 反事實模型
+    text: ['逐次呼叫看最慢的 rank。']
+---
+
+# 列：還沒出現的列是灰字
+
+---
+layout: compare
+chapter: Base · compare
+left: 預設
+right: 保留暫存空間
+reveal: true
+clicks: 2
+rows:
+  - ['總時間', '549 ms', '304 ms']
+  - ['登記占比', '45.4 %', '17.9 %']
+---
+
+# 比較：表頭不上色
+
+---
+layout: definition
+chapter: Base · definition
+term: allreduce
+kind: MPI 的集體通訊
+---
+
+<AtAllreduce />
+
+每個 rank 都拿到全部的加總。
+
+---
+layout: figure
+chapter: Base · figure
+takeaway: 圖撐滿內容區。
+---
+
+# 圖
+
+<AtDelta />
+
+---
+layout: statement
+chapter: Base · statement
+---
+
+# 結論句直接放在頁面上
+
+不加卡片、陰影或色條。
+
+---
+layout: bento
+chapter: Base · bento
+big: true
+---
+
+# 摘要
+
+<Tile variant="hero" label="主要發現" value="使用率給出有害建議">counter 的建議：慢 38 %。</Tile>
+<Tile variant="accent" label="選對動作" value="93 %">在沒看過的程式上。</Tile>
+<Tile label="資料集" value="2,200 次執行">每一筆都實際執行。</Tile>
+<Tile label="限制" value="收益大小仍不夠準" wide>誤差與 counter 做法相當。</Tile>
+
+---
+layout: end
+chapter: Base · end
+next: 下一份簡報
+---
+
+# Q&A
+
+- `ΔT`

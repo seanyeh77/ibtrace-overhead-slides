@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fast slide lint before every commit that touches slides/ (enable once per clone: git config core.hooksPath .githooks).
+git diff --cached --name-only | grep -q '^slides/' || exit 0
+if command -v uv >/dev/null; then uv run --no-project python slides/scripts/lint.py; else python3 slides/scripts/lint.py; fi || {
+  echo 'slide lint failed: fix the lines above (or mark a rule that belongs to one deck with /* deck-only */).'; exit 1; }

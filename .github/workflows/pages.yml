@@ -47,7 +47,7 @@ jobs:
         with:
           path: slides/dist
 
-  # Runs the slide checker on every deck. It does not hold up the deploy; a red check means some deck
+  # Runs the fast lint and then the slide checker on every deck. It does not hold up the deploy; a red check means some deck
   # breaks a house rule (the per-deck results are in the job log and the uploaded artifact).
   check:
     runs-on: ubuntu-latest
@@ -62,6 +62,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: slides/package-lock.json
+      - run: python3 scripts/lint.py
       - run: npm ci
       - uses: actions/setup-python@v5
         with:

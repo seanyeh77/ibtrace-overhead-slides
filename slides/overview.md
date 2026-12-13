@@ -32,7 +32,7 @@ clicks: 2
 
 ::note::
 <Note :notes="[
-  ['MG：NASA 平行測試程式集（NPB）裡的程式，用多重網格法解三維 Poisson 方程。', '4 台節點，每台 16 個行程，稱為 rank。', '預設：Slurm 不把 rank 固定在核心上，由作業系統排程。'],
+  ['MG（MultiGrid）：NAS Parallel Benchmarks（NPB）裡的程式，用多重網格法解三維 Poisson 方程。', '4 台節點，每台 16 個行程，稱為 rank。', '預設：Slurm 不把 rank 固定在核心上，由作業系統排程。'],
   ['平均分散：每台的 16 個 rank 固定在 8 個 NUMA node，每個 node 2 個。', '時間少 60.0 %。'],
   ['集中在網卡旁：14 個 rank 固定在網卡所在的 NUMA node。', '直覺上靠近網卡應該較快，實際上時間多 55.2 %。', '兩種擺放來自兩個不同的實驗，各自和同一個實驗裡的預設比。'],
 ]" />
@@ -44,15 +44,15 @@ class: adv ov
 
 # 實驗使用的測試程式
 
-LU、BT、MG 來自 NASA 平行測試程式集（NPB），模仿流體力學程式的計算與資料搬移。allreduce、alltoall 來自 OSU，只量 MPI 通訊。
+LU、BT、MG 來自 NASA 的 NAS Parallel Benchmarks（NPB），allreduce、alltoall 來自俄亥俄州立大學的 OSU Micro-Benchmarks。
 
-| 程式 | 做什麼 | 通訊的樣子 |
-| --- | --- | --- |
-| MG | 求三維空間中的穩態分布（例如溫度），在細網格與粗網格之間反覆修正 | 近與遠的交換，記憶體密集 |
-| LU | 模擬三維流體，每個時間步依固定的先後順序逐點更新 | 大量 40 bytes 的小訊息 |
-| BT | 模擬三維流體，把問題拆成沿 x、y、z 的許多條線分別解 | 少量的大訊息 |
-| allreduce | 把每個 rank 的一串數字逐項相加，結果發給每個 rank | 所有 rank 一起通訊 |
-| alltoall | 每個 rank 把資料切成幾塊，分別送給每個 rank | 每一對 rank 都通訊 |
+| 程式 | 全名 | 做什麼 | 通訊 |
+| --- | --- | --- | --- |
+| MG | MultiGrid | 求三維空間中的穩態分布（例如溫度） | 近與遠的交換 |
+| LU | Lower-Upper Gauss-Seidel solver | 模擬三維流體，依固定順序逐點更新 | 大量小訊息 |
+| BT | Block Tri-diagonal solver | 模擬三維流體，沿 x、y、z 逐線求解 | 少量大訊息 |
+| allreduce | osu_allreduce | 各 rank 的數字逐項相加，發給每個 rank | 所有 rank 一起 |
+| alltoall | osu_alltoall | 每個 rank 送一塊資料給每個 rank | 每一對 rank |
 
 ---
 layout: textbook
@@ -61,7 +61,7 @@ class: adv ov
 clicks: 3
 ---
 
-# MG 的計算：以多重網格法求解 Poisson 方程
+# MG（MultiGrid）的計算：求解 Poisson 方程
 
 <OvCalcMG />
 
@@ -80,7 +80,7 @@ class: adv ov
 clicks: 3
 ---
 
-# MG 的通訊：近距離與遠距離交換
+# MG（MultiGrid）的通訊：近距離與遠距離交換
 
 <OvAppMG />
 
@@ -99,7 +99,7 @@ class: adv ov
 clicks: 3
 ---
 
-# LU 的計算：SSOR 的更新順序形成波前
+# LU（Lower-Upper Gauss-Seidel solver）的計算
 
 <OvCalcLU />
 
@@ -118,7 +118,7 @@ class: adv ov
 clicks: 3
 ---
 
-# LU 的通訊：波前推進與大量小訊息
+# LU（Lower-Upper Gauss-Seidel solver）的通訊
 
 <OvAppLU />
 
@@ -137,7 +137,7 @@ class: adv ov
 clicks: 3
 ---
 
-# BT 的計算：沿 x、y、z 逐線求解區塊三對角方程組
+# BT（Block Tri-diagonal solver）的計算
 
 <OvCalcBT />
 
@@ -156,7 +156,7 @@ class: adv ov
 clicks: 3
 ---
 
-# BT 的通訊：多區塊分割與少量大訊息
+# BT（Block Tri-diagonal solver）的通訊
 
 <OvAppBT />
 
@@ -175,7 +175,7 @@ class: adv ov
 clicks: 3
 ---
 
-# allreduce：集體歸約通訊
+# allreduce（osu_allreduce）：集體歸約通訊
 
 <OvAppColl kind="allreduce" />
 
@@ -194,7 +194,7 @@ class: adv ov
 clicks: 3
 ---
 
-# alltoall：所有 rank 兩兩交換資料
+# alltoall（osu_alltoall）：所有 rank 兩兩交換資料
 
 <OvAppColl kind="alltoall" />
 

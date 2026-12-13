@@ -23,7 +23,8 @@
 | 關鍵路徑 | 每次同步都要等最慢的 rank，所以總時間由最慢的那條決定 |
 | 硬體計數器 | CPU 內建的計數器，例如 cycles、停住的週期、cache miss 的次數，用 `perf_event_open` 開 |
 | 95 % 區間 | 這裡用的是 log(T) 的 Welch t 區間，重複執行 5–10 次 |
-| NPB | NASA Parallel Benchmarks，MG、LU、BT、CG、FT、IS、EP 等標準測試程式 |
+| NPB | NAS Parallel Benchmarks，NASA 的 NAS 部門開發的平行測試程式集，包含 MG（MultiGrid）、LU（Lower-Upper Gauss-Seidel solver）、BT（Block Tri-diagonal solver）、CG、FT、IS、EP 等 |
+| OSU | OSU Micro-Benchmarks，俄亥俄州立大學 MVAPICH 計畫的 MPI 通訊測試程式集，`osu_allreduce`、`osu_alltoall` 是 MPI_Allreduce、MPI_Alltoall 的延遲測試 |
 
 ## 第 1 張：封面
 
@@ -98,7 +99,7 @@
 - 問：為什麼不用真實的應用程式？答：advise 的評估有用 LAMMPS 與 miniFE 等，但這份報告的數字主要來自這五個。真實應用只在第 3 部分出現，而且 LAMMPS 在塞滿節點的情境放棄了（第 31 張）。
 - 問：NPB 很舊了，還有代表性嗎？答：它是 HPC 社群常用的標準測試，好處是行為已知、別人能重現。代表性有限，這也列在限制裡。
 
-## 第 4 張：MG 的計算：以多重網格法求解 Poisson 方程
+## 第 4 張：MG（MultiGrid）的計算：求解 Poisson 方程
 
 ### 要帶走的
 
@@ -119,7 +120,7 @@ MG 反覆修正一個猜測，在細網格上消掉起伏快的誤差，到粗�
 
 - 問：為什麼記憶體密集？答：每次平滑都要把整個細網格讀一遍、寫一遍，每個點的計算量很少，所以時間主要花在搬資料。這是推論，NPB 官網只寫「memory intensive」。
 
-## 第 5 張：MG 的通訊：近距離與遠距離交換
+## 第 5 張：MG（MultiGrid）的通訊：近距離與遠距離交換
 
 ### 要帶走的
 
@@ -140,7 +141,7 @@ NPB 報告的切法：網格依序在三個維度對半切，直到分給所有�
 
 - 問：為什麼 MG 對擺放這麼敏感？答：推論是它記憶體密集，rank 被作業系統搬到別的 NUMA node 後，資料留在原本的 node，變成跨區讀取。E1 第二段顯示收益來自每一次迭代（第 2 張的備答）。
 
-## 第 6 張：LU 的計算：SSOR 的更新順序形成波前
+## 第 6 張：LU（Lower-Upper Gauss-Seidel solver）的計算
 
 ### 要帶走的
 
@@ -155,7 +156,7 @@ LU 的每個點更新時要用鄰居剛算好的新值，所以計算有先後�
 2. 所以同一條對角線上的點可以同時算，下一條要等這一條，數字是更新的順序。NPB 報告寫的「沿對角線，從平面的一角掃到對角」（第 2.3.3 節）就是這個順序。
 3. 再從對角反方向掃一次。SSOR 是對稱的，每一步有下三角與上三角兩次掃描。
 
-## 第 7 張：LU 的通訊：波前推進與大量小訊息
+## 第 7 張：LU（Lower-Upper Gauss-Seidel solver）的通訊
 
 ### 要帶走的
 
@@ -172,7 +173,7 @@ LU 沿對角線一條一條往前推，後面的 rank 要等前面的做完，�
 
 NPB 報告：「a relatively large number of small communications of 5 words each」，而且是整套裡唯一送大量極小（40 byte）訊息的程式，對 MPI 的小訊息效能很敏感（NAS-95-020 第 2.3.3 節）。
 
-## 第 8 張：BT 的計算：沿 x、y、z 逐線求解區塊三對角方程組
+## 第 8 張：BT（Block Tri-diagonal solver）的計算
 
 ### 要帶走的
 
@@ -191,7 +192,7 @@ BT 把三維的問題拆成很多條一維的線，每條線單獨解，依序�
 
 - 問：和 LU 有什麼不同？答：兩者都模擬三維流體，但離散與解法不同。LU 用 SSOR，點與點之間有先後順序；BT 拆成一條條互相獨立的線，同一個方向的線可以同時解。
 
-## 第 9 張：BT 的通訊：多區塊分割與少量大訊息
+## 第 9 張：BT（Block Tri-diagonal solver）的通訊
 
 ### 要帶走的
 
@@ -208,7 +209,7 @@ BT 沿 x、y、z 三個方向解方程組，資料的排法讓每個 rank 一直
 
 NPB 報告：選 multi-partition 是因為「it provides good load balance and uses coarse grained communication」，行程數要是平方數（NAS-95-020 第 2.3.4 節）。64 是平方數。
 
-## 第 10 張：allreduce：集體歸約通訊
+## 第 10 張：allreduce（osu_allreduce）：集體歸約通訊
 
 ### 要帶走的
 
@@ -223,7 +224,7 @@ allreduce 把所有 rank 的向量加總，再把結果給每個 rank，程式�
 2. 每個 rank 都拿到同一個總和。
 3. E1 用的大小：每次 4 MB，重複 200 次。
 
-## 第 11 張：alltoall：所有 rank 兩兩交換資料
+## 第 11 張：alltoall（osu_alltoall）：所有 rank 兩兩交換資料
 
 ### 要帶走的
 

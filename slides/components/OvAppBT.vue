@@ -13,7 +13,7 @@ import { useClicks } from '../utils/clicks.js'
 const clk = useClicks('OvAppBT')
 const s = computed(() => clk.value)
 
-const C = 140, G = 40, X0 = 420, Y0 = 50
+const C = 130, G = 64, X0 = 420, Y0 = 40
 const cx = (j) => X0 + j * (C + G)
 const cy = (i) => Y0 + i * (C + G)
 // The 9-cell slice shares a view-transition-name with the grid slice on the previous slide (OvCalcBT),
@@ -25,15 +25,15 @@ const GW = 3 * C + 2 * G
 const cells = []
 for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cells.push({ i, j, r: (j - i + 3) % 3 })
 const xArrows = [], yArrows = []
-for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) xArrows.push({ x1: cx(j) + C + 4, y: cy(i) + C / 2, x2: cx(j + 1) - 6, d: j })
-for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) yArrows.push({ x: cx(j) + C / 2, y1: cy(i) + C + 4, y2: cy(i + 1) - 6, d: i })
+for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) xArrows.push({ x1: cx(j) + C + 6, y: cy(i) + C / 2, x2: cx(j + 1) - 8, d: j })
+for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) yArrows.push({ x: cx(j) + C / 2, y1: cy(i) + C + 6, y2: cy(i + 1) - 8, d: i })
 const cellCls = (c) => (s.value === 1 || s.value === 2 ? 'act' : '')
 </script>
 
 <template>
   <svg class="dg ovapp" viewBox="-10 -10 1274 600" width="1264" height="590">
     <defs>
-      <marker id="ovbt-arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto">
+      <marker id="ovbt-arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto">
         <path d="M0 0 L10 5 L0 10 z" fill="var(--tb-teal)" />
       </marker>
     </defs>
@@ -72,7 +72,7 @@ const cellCls = (c) => (s.value === 1 || s.value === 2 ? 'act' : '')
 .own { font-size: 26px; fill: var(--tb-ink); }
 .cell { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
 .cell.act { fill: #6eea9e; }
-.big { stroke: var(--tb-teal); stroke-width: 12; }
+.big { stroke: var(--tb-teal); stroke-width: 6; }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
 .vt-fo, .vt-svg { overflow: visible; }
 .vt-box { width: 100%; height: 100%; }

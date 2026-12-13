@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
 // Overview, programs chapter: NPB MG, illustration only (no measured values).
@@ -19,6 +20,12 @@ const done = computed(() => (s.value >= 3 ? 1 : s.value >= 2 ? 0.5 : 0))
 const T = 64, G = 14, X0 = 490, Y0 = 310
 const tx = (c) => X0 + c * (T + G)
 const ty = (r) => Y0 + r * (T + G)
+// The 16-rank grid shares a view-transition-name with the fine grid on the previous slide
+// (OvCalcMGcycle), so the page change morphs one into the other; the exchange lines and far arcs ride
+// along (drawn outside the box where needed). Named only in the main slide view, never in previews.
+const { $renderContext } = useSlideContext()
+const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-mg-grid; view-transition-class: ov-shared' : ''))
+const GW = 4 * T + 3 * G
 const tiles = []
 for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ r, c })
 const short = []
@@ -54,14 +61,20 @@ const tileCls = (t) => {
     <text x="970" y="70" class="cap" text-anchor="middle">interpolate</text>
 
     <text x="0" :y="Y0 + 40" class="lab">16 ranks</text>
-    <rect v-for="(t, i) in tiles" :key="'t' + i" :x="tx(t.c)" :y="ty(t.r)" :width="T" :height="T" class="tile" :class="tileCls(t)" />
-    <g :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }" class="fade">
-      <line v-for="(l, i) in short" :key="'s' + i" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" class="xch" />
-    </g>
-    <g :style="{ opacity: s === 2 ? 1 : 0 }" class="fade">
-      <path v-for="(d, i) in long" :key="'l' + i" :d="d" class="far" />
-      <circle v-for="(e, i) in farEnds" :key="'e' + i" :cx="e[0]" :cy="e[1]" r="8" class="farend" />
-    </g>
+    <foreignObject :x="X0" :y="Y0" :width="GW" :height="GW" class="vt-fo">
+      <div class="vt-box" :style="vt">
+        <svg :viewBox="`${X0} ${Y0} ${GW} ${GW}`" :width="GW" :height="GW" class="vt-svg">
+          <rect v-for="(t, i) in tiles" :key="'t' + i" :x="tx(t.c)" :y="ty(t.r)" :width="T" :height="T" class="tile" :class="tileCls(t)" />
+          <g :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }" class="fade">
+            <line v-for="(l, i) in short" :key="'s' + i" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" class="xch" />
+          </g>
+          <g :style="{ opacity: s === 2 ? 1 : 0 }" class="fade">
+            <path v-for="(d, i) in long" :key="'l' + i" :d="d" class="far" />
+            <circle v-for="(e, i) in farEnds" :key="'e' + i" :cx="e[0]" :cy="e[1]" r="8" class="farend" />
+          </g>
+        </svg>
+      </div>
+    </foreignObject>
     <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }">fine level: neighbours</text>
     <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 2 ? 1 : 0 }">coarse level: farther partners</text>
   </svg>
@@ -73,14 +86,17 @@ const tileCls = (t) => {
 .cap { font-size: 24px; fill: var(--tb-mut); }
 .vpath { fill: none; stroke: #aeacac; stroke-width: 6; stroke-linejoin: round; }
 .vdone { fill: none; stroke: var(--tb-teal); stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 1 1;
-  transition: stroke-dashoffset 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  transition: stroke-dashoffset var(--mo-move) var(--mo-ease); }
 .vpt { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; }
-.mk { fill: var(--tb-teal); transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.tile { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill 0.5s; }
+.mk { fill: var(--tb-teal); transition: transform var(--mo-move) var(--mo-ease); }
+.tile { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
 .tile.act { fill: #6eea9e; }
 .tile.idle { fill: #ffffff; }
 .xch { stroke: var(--tb-teal); stroke-width: 5; }
 .far { fill: none; stroke: var(--tb-teal); stroke-width: 4; stroke-dasharray: 10 6; }
 .farend { fill: var(--tb-teal); }
-.fade { transition: opacity 0.5s; }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
+.vt-fo, .vt-svg { overflow: visible; }
+.vt-box { width: 100%; height: 100%; }
+.vt-svg { display: block; }
 </style>

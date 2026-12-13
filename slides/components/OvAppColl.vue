@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
 // Overview, programs chapter: OSU collective benchmarks, illustration only (4 ranks shown).
@@ -15,6 +16,12 @@ const s = computed(() => clk.value)
 const ranks = [0, 1, 2, 3]
 const RY = (i) => 40 + i * 110
 const H = 100
+// The rank labels are the same on the allreduce and alltoall slides: they carry one view-transition-name,
+// so they stay put while the rest of the slide moves (an SVG child cannot be captured, hence the
+// foreignObject holding its own <svg>). Named only in the main slide view, never in previews.
+const { $renderContext } = useSlideContext()
+const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-coll-ranks; view-transition-class: ov-shared' : ''))
+const LX = 0, LY = RY(0), LW = 120, LH = RY(3) + H - RY(0)
 
 // allreduce geometry
 const VX = 200, VW = 360, SX = 840, SY = RY(1) + 55
@@ -31,7 +38,13 @@ const bpos = (b) => (s.value >= 1 ? { x: bx(b.i), y: RY(b.j) } : { x: bx(b.j), y
 
 <template>
   <svg class="dg ovapp" viewBox="-10 -10 1274 520" width="1264" height="510">
-    <text v-for="i in ranks" :key="'r' + i" x="0" :y="RY(i) + H / 2 + 9" class="lab">rank {{ i }}</text>
+    <foreignObject :x="LX" :y="LY" :width="LW" :height="LH" class="vt-fo">
+      <div class="vt-box" :style="vt">
+        <svg :viewBox="`${LX} ${LY} ${LW} ${LH}`" :width="LW" :height="LH" class="vt-svg">
+          <text v-for="i in ranks" :key="'r' + i" x="0" :y="RY(i) + H / 2 + 9" class="lab">rank {{ i }}</text>
+        </svg>
+      </div>
+    </foreignObject>
 
     <g v-if="kind === 'allreduce'">
       <rect v-for="i in ranks" :key="'o' + i" :x="VX" :y="RY(i)" :width="VW" :height="H" class="slot" />
@@ -71,8 +84,11 @@ const bpos = (b) => (s.value >= 1 ? { x: bx(b.i), y: RY(b.j) } : { x: bx(b.j), y
 .slot { fill: none; stroke: #aeacac; stroke-width: 1.5; stroke-dasharray: 8 6; }
 .vec { fill: #adf0c7; stroke: #1a1a1a; stroke-width: 1.5; }
 .sum { fill: #6eea9e; stroke: #1a1a1a; stroke-width: 1.5; }
-.blk { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill 0.5s; }
+.blk { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
 .blk.got { fill: #6eea9e; }
-.mv { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
-.fade { transition: opacity 0.5s; }
+.mv { transition: transform var(--mo-move) var(--mo-ease), opacity var(--mo-fade) var(--mo-ease); }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
+.vt-fo, .vt-svg { overflow: visible; }
+.vt-box { width: 100%; height: 100%; }
+.vt-svg { display: block; }
 </style>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
 // Overview, programs chapter: NPB BT, illustration only (2-D slice of the 3-D grid, 3 ranks).
@@ -15,6 +16,12 @@ const s = computed(() => clk.value)
 const C = 140, G = 40, X0 = 420, Y0 = 50
 const cx = (j) => X0 + j * (C + G)
 const cy = (i) => Y0 + i * (C + G)
+// The 9-cell slice shares a view-transition-name with the grid slice on the previous slide (OvCalcBT),
+// so the page change morphs one into the other; owners and arrows ride along. Named only in the main
+// slide view, never in previews.
+const { $renderContext } = useSlideContext()
+const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-bt-grid; view-transition-class: ov-shared' : ''))
+const GW = 3 * C + 2 * G
 const cells = []
 for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cells.push({ i, j, r: (j - i + 3) % 3 })
 const xArrows = [], yArrows = []
@@ -32,16 +39,22 @@ const cellCls = (c) => (s.value === 1 || s.value === 2 ? 'act' : '')
     </defs>
     <text x="0" y="60" class="lab">one slice of the grid,</text>
     <text x="0" y="92" class="lab">3 ranks, 9 cells</text>
-    <g v-for="(c, k) in cells" :key="k">
-      <rect :x="cx(c.j)" :y="cy(c.i)" :width="C" :height="C" class="cell" :class="cellCls(c)" />
-      <text :x="cx(c.j) + C / 2" :y="cy(c.i) + C / 2 + 10" text-anchor="middle" class="own">rank {{ c.r }}</text>
-    </g>
-    <g class="fade" :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }">
-      <line v-for="(a, k) in xArrows" :key="'x' + k" :x1="a.x1" :x2="a.x2" :y1="a.y" :y2="a.y" class="big" marker-end="url(#ovbt-arw)" />
-    </g>
-    <g class="fade" :style="{ opacity: s === 2 || s >= 3 ? 1 : 0 }">
-      <line v-for="(a, k) in yArrows" :key="'y' + k" :x1="a.x" :x2="a.x" :y1="a.y1" :y2="a.y2" class="big" marker-end="url(#ovbt-arw)" />
-    </g>
+    <foreignObject :x="X0" :y="Y0" :width="GW" :height="GW" class="vt-fo">
+      <div class="vt-box" :style="vt">
+        <svg :viewBox="`${X0} ${Y0} ${GW} ${GW}`" :width="GW" :height="GW" class="vt-svg">
+          <g v-for="(c, k) in cells" :key="k">
+            <rect :x="cx(c.j)" :y="cy(c.i)" :width="C" :height="C" class="cell" :class="cellCls(c)" />
+            <text :x="cx(c.j) + C / 2" :y="cy(c.i) + C / 2 + 10" text-anchor="middle" class="own">rank {{ c.r }}</text>
+          </g>
+          <g class="fade" :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }">
+            <line v-for="(a, k) in xArrows" :key="'x' + k" :x1="a.x1" :x2="a.x2" :y1="a.y" :y2="a.y" class="big" marker-end="url(#ovbt-arw)" />
+          </g>
+          <g class="fade" :style="{ opacity: s === 2 || s >= 3 ? 1 : 0 }">
+            <line v-for="(a, k) in yArrows" :key="'y' + k" :x1="a.x" :x2="a.x" :y1="a.y1" :y2="a.y2" class="big" marker-end="url(#ovbt-arw)" />
+          </g>
+        </svg>
+      </div>
+    </foreignObject>
     <text x="1254" y="60" text-anchor="end" class="cap fade" :style="{ opacity: s === 1 ? 1 : 0 }">solve along x</text>
     <text x="1254" y="60" text-anchor="end" class="cap fade" :style="{ opacity: s === 2 ? 1 : 0 }">solve along y</text>
     <text x="1254" y="60" text-anchor="end" class="cap fade" :style="{ opacity: s >= 3 ? 1 : 0 }">then z, every time step</text>
@@ -57,8 +70,11 @@ const cellCls = (c) => (s.value === 1 || s.value === 2 ? 'act' : '')
 .cap { font-size: 24px; fill: var(--tb-mut); }
 .em { font-size: 28px; font-weight: 600; fill: var(--tb-teal); }
 .own { font-size: 26px; fill: var(--tb-ink); }
-.cell { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill 0.5s; }
+.cell { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
 .cell.act { fill: #6eea9e; }
 .big { stroke: var(--tb-teal); stroke-width: 12; }
-.fade { transition: opacity 0.5s; }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
+.vt-fo, .vt-svg { overflow: visible; }
+.vt-box { width: 100%; height: 100%; }
+.vt-svg { display: block; }
 </style>

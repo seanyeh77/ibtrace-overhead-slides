@@ -64,9 +64,9 @@ const S = TW / exeTot          // one scale for both total bars
 const memTot = memOut
 const packed = (segs) => { let a = 0; return segs.map((s) => { const o = a; a += len(s); return o }) }
 const exeOff = packed(exeSegs), memOff = packed(MEM)
-const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
+const MOVE = 'var(--mo-move) var(--mo-ease)', FADE = 'var(--mo-fade) var(--mo-ease)'
 // one plain bar over the packed pieces once they have arrived, so no piece boundary is left
-const totStyle = () => ({ opacity: c() >= 4 ? 1 : 0, transition: c() >= 4 ? 'opacity 0.3s 1.2s' : 'opacity 0.1s' })
+const totStyle = () => ({ opacity: c() >= 4 ? 1 : 0, transition: c() >= 4 ? `opacity ${FADE} 1.2s` : 'opacity 0.1s' })
 const segStyle = (s, i, off, y, vis) => {
   const col = c() >= 4
   return {
@@ -75,7 +75,7 @@ const segStyle = (s, i, off, y, vis) => {
     width: (col ? len(s) * S : len(s)) + 'px',
     height: LH + 'px',
     opacity: vis ? 1 : 0,
-    transition: `x 0.9s ${EASE} ${i * 90}ms, width 0.9s ${EASE} ${i * 90}ms, opacity 0.45s`,
+    transition: `x ${MOVE} ${i * 90}ms, width ${MOVE} ${i * 90}ms, opacity ${FADE}`,
   }
 }
 const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waiting', 'What counters see', 'Three cells and MPI boundary']
@@ -174,5 +174,5 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
 .ovov .trk { fill: none; stroke: #aeacac; stroke-width: 2; stroke-dasharray: 6 6; }
 .ovov .hl { fill: none; stroke: var(--accent); stroke-width: 4; }
 .ovov .bnd { stroke: #333333; stroke-width: 2; stroke-dasharray: 8 6; }
-.ovov .fd { transition: opacity 0.45s; }
+.ovov .fd { transition: opacity var(--mo-fade) var(--mo-ease); }
 </style>

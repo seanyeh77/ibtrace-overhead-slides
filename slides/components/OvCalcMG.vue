@@ -49,9 +49,9 @@ const capt = ['error on the fine grid: rough part plus smooth part', 'smoothing:
 .hd { font-size: 26px; font-weight: 600; fill: var(--tb-ink); }
 .cap { font-size: 24px; fill: var(--tb-mut); }
 .zero { stroke: #333333; stroke-width: 1.5; stroke-dasharray: 6 6; }
-.ln { fill: none; stroke: #aeacac; stroke-width: 3; transition: d 1s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s; }
-.dot { fill: #6eea9e; stroke: #1a1a1a; stroke-width: 1.5; transition: cy 1s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s; }
-.cln { fill: none; stroke: var(--tb-teal); stroke-width: 4; transition: d 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s; }
-.cdot { fill: var(--tb-teal); transition: cy 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s; }
-.fade { transition: opacity 0.5s; }
+.ln { fill: none; stroke: #aeacac; stroke-width: 3; transition: d var(--mo-move) var(--mo-ease), opacity var(--mo-fade) var(--mo-ease); }
+.dot { fill: #6eea9e; stroke: #1a1a1a; stroke-width: 1.5; transition: cy var(--mo-move) var(--mo-ease), opacity var(--mo-fade) var(--mo-ease); }
+.cln { fill: none; stroke: var(--tb-teal); stroke-width: 4; transition: d var(--mo-move) var(--mo-ease) 0.3s; }
+.cdot { fill: var(--tb-teal); transition: cy var(--mo-move) var(--mo-ease) 0.3s; }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
 </style>

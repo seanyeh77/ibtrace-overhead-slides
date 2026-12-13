@@ -232,3 +232,23 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 .ov svg.dg[viewBox="0 0 1140 470"] { width: 100%; height: auto; max-height: 690px; }
 .ov svg.arch { height: 730px; width: auto; max-width: 100%; }
 .ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }
+
+/* Motion tokens shared by every animated component: movement (position, size, path), fades
+   (opacity, fill) and the easing curve. Use var(--mo-move) etc. instead of literal durations. */
+:root {
+  --mo-move: 0.9s;
+  --mo-fade: 0.5s;
+  --mo-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* overview deck: shared elements across consecutive slides (Magic-Move style). A component names one
+   part of its figure (class ov-shared): the MG, LU and BT grids (computation -> communication slide)
+   and the rank labels (allreduce -> alltoall). When both slides carry the name, the part morphs from
+   its old box to its new one, the two pictures cross-fading; it is left out of adv-main, so it is never
+   drawn twice. When only one side carries it (entering from slide 3, leaving to slide 6, ...), it moves
+   exactly like adv-main. */
+::view-transition-group(*.ov-shared) { animation-duration: 430ms; animation-timing-function: var(--mo-ease); }
+::view-transition-old(*.ov-shared):only-child { animation: adv-out-left 170ms ease both; }
+::view-transition-new(*.ov-shared):only-child { animation: adv-in-right 280ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both; }
+html[data-nav-dir="back"]::view-transition-old(*.ov-shared):only-child { animation-name: adv-out-right; }
+html[data-nav-dir="back"]::view-transition-new(*.ov-shared):only-child { animation-name: adv-in-left; }

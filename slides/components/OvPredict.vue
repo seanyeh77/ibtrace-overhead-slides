@@ -113,7 +113,7 @@ svg { display: block; font-family: Inter, "Noto Sans TC", sans-serif; overflow: 
 .name { font-size: 30px; font-weight: 600; fill: var(--tb-ink, #171512); }
 .grid { stroke: #e7e7e7; stroke-width: 1.5; }
 .zero { stroke: #aeacac; stroke-width: 2.5; }
-.base { fill: #aeacac; transition: opacity 0.4s; }
+.base { fill: #aeacac; transition: opacity var(--mo-fade) var(--mo-ease); }
 .mdot { fill: var(--tb-ink, #171512); }
 .mbar { fill: #aeacac; }
 .pdia { fill: var(--bg, #fcfbfb); stroke: var(--accent); stroke-width: 3.5; }
@@ -122,7 +122,7 @@ svg { display: block; font-family: Inter, "Noto Sans TC", sans-serif; overflow: 
 .mval { fill: var(--tb-ink, #171512); }
 .pval { fill: var(--accent-text); }
 .note { font-size: 24px; fill: #6d645a; }
-.mv { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-  width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s; }
-.fade { transition: opacity 0.5s; }
+.mv { transition: transform var(--mo-move) var(--mo-ease), x var(--mo-move) var(--mo-ease),
+  width var(--mo-move) var(--mo-ease), opacity var(--mo-fade) var(--mo-ease); }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
 </style>

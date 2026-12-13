@@ -87,5 +87,5 @@ const box = (x, y, w, h, fill) => ({ x, y, width: w, height: h, fill, stroke: C.
 .arch2 .a-t { font-size: 24px; font-family: var(--tb-mono); }
 .arch2 .a-s { font-size: 22px; font-family: var(--tb-mono); }
 .arch2 .a-lab { font-size: 24px; font-weight: 600; }
-.c-bar { transition: opacity 0.4s; }
+.c-bar { transition: opacity var(--mo-fade) var(--mo-ease); }
 </style>

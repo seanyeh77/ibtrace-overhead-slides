@@ -124,20 +124,20 @@ const delay = (i) => ({ transitionDelay: `${i * 90}ms` })
 .ovs .lb { font-size: 24px; }
 .ovs .gapt.hi { fill: var(--accent-text); font-weight: 600; }
 .ovs .mut { fill: var(--tb-mut); }
-.mark { stroke: #1a1a1a; stroke-width: 4; transition: stroke 0.4s; }
+.mark { stroke: #1a1a1a; stroke-width: 4; transition: stroke var(--mo-fade) var(--mo-ease); }
 .nmark.hi { stroke: var(--accent); stroke-width: 5; }
 .ovs .nlab.hi { fill: var(--accent-text); font-weight: 600; }
 .brk { fill: none; stroke: #333333; stroke-width: 2; }
 .zero { stroke: #1a1a1a; stroke-width: 2; }
-.irq { fill: #aeacac; stroke: #1a1a1a; stroke-width: 2; transition: fill 0.4s; }
+.irq { fill: #aeacac; stroke: #1a1a1a; stroke-width: 2; transition: fill var(--mo-fade) var(--mo-ease); }
 .irq.hi { fill: var(--accent); }
 .ovs .irqt.hi { fill: #ffffff; font-weight: 600; }
-.fd { transition: opacity 0.45s; }
-.drop { transition: opacity 0.45s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.bar { stroke: none; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fd { transition: opacity var(--mo-fade) var(--mo-ease); }
+.drop { transition: opacity var(--mo-fade) var(--mo-ease), transform var(--mo-move) var(--mo-ease); }
+.bar { stroke: none; transition: width var(--mo-move) var(--mo-ease); }
 .bar.old { fill: #aeacac; }
 .bar.new { fill: var(--accent); }
-.mv { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s; }
+.mv { transition: transform var(--mo-move) var(--mo-ease), opacity var(--mo-fade) var(--mo-ease); }
 .ovs .val { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ovs .val.nv { fill: var(--accent-text); }
 </style>

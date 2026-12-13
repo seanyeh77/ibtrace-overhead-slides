@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
 // Overview, programs chapter: what MG computes. One two-grid cycle on a 2-D model problem, computed here.
@@ -63,6 +64,11 @@ const ink = (v) => (v > 55 ? 'light' : '')
 const C = 11, P = n * C, Y = 52, FX = 400, CX = 800, CC = P / m
 const SW = 44, SG = 4, sx = (j) => j * (SW + SG)
 const BASE = 612
+// The fine grid shares a view-transition-name with the 16-rank grid on the next slide (OvAppMG), so the
+// page change morphs one into the other. An SVG child cannot be captured, so the grid sits in a
+// foreignObject with its own <svg>. Named only in the main slide view, never in previews.
+const { $renderContext } = useSlideContext()
+const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-mg-grid; view-transition-class: ov-shared' : ''))
 const capt = [
   'a plate, left edge held at 100: find the temperature inside',
   `${K1} sweeps on the fine grid: the error left over is smooth and shrinks slowly`,
@@ -83,11 +89,17 @@ const capt = [
     <rect x="0" :y="Y + MID * C" :width="P" :height="C" class="row" />
 
     <text :x="FX" :y="Y + P + 32" class="lab">fine grid, {{ n }} x {{ n }}</text>
-    <template v-for="(r, i) in cur" :key="'f' + i">
-      <rect v-for="(v, j) in r" :key="j" :x="FX + j * C" :y="Y + i * C" :width="C" :height="C" class="px" :style="shade(v)" />
-    </template>
-    <rect :x="FX" :y="Y" :width="P" :height="P" class="frame" />
-    <rect :x="FX" :y="Y + MID * C" :width="P" :height="C" class="row" />
+    <foreignObject :x="FX" :y="Y" :width="P" :height="P" class="vt-fo">
+      <div class="vt-box" :style="vt">
+        <svg :viewBox="`${FX} ${Y} ${P} ${P}`" :width="P" :height="P" class="vt-svg">
+          <template v-for="(r, i) in cur" :key="'f' + i">
+            <rect v-for="(v, j) in r" :key="j" :x="FX + j * C" :y="Y + i * C" :width="C" :height="C" class="px" :style="shade(v)" />
+          </template>
+          <rect :x="FX" :y="Y" :width="P" :height="P" class="frame" />
+          <rect :x="FX" :y="Y + MID * C" :width="P" :height="C" class="row" />
+        </svg>
+      </div>
+    </foreignObject>
 
     <g class="fade" :style="{ opacity: s === 2 ? 1 : 0 }">
       <text :x="CX" :y="Y + P + 32" class="lab">coarse grid: the error</text>
@@ -130,13 +142,16 @@ const capt = [
 .num { font-size: 24px; fill: var(--tb-ink); font-variant-numeric: tabular-nums; }
 .num.light { fill: #ffffff; }
 .mnum { font-size: 24px; font-weight: 600; fill: var(--tb-ink); }
-.px { fill: var(--tb-teal); stroke: none; transition: fill-opacity 0.8s; }
+.px { fill: var(--tb-teal); stroke: none; transition: fill-opacity var(--mo-fade) var(--mo-ease); }
 .px.cg { stroke: #ffffff; stroke-width: 1; }
-.cell { fill: var(--tb-teal); stroke: #1a1a1a; stroke-width: 1.5; transition: fill-opacity 0.8s; }
-.bar { fill: #aeacac; transition: y 0.8s, height 0.8s; }
+.cell { fill: var(--tb-teal); stroke: #1a1a1a; stroke-width: 1.5; transition: fill-opacity var(--mo-fade) var(--mo-ease); }
+.bar { fill: #aeacac; transition: y var(--mo-move) var(--mo-ease), height var(--mo-move) var(--mo-ease); }
 .mark { stroke: #1a1a1a; stroke-width: 4; }
 .axis { stroke: #1a1a1a; stroke-width: 1.5; }
 .frame { fill: none; stroke: #1a1a1a; stroke-width: 1.5; }
 .row { fill: none; stroke: #1a1a1a; stroke-width: 2.5; stroke-dasharray: 6 4; }
-.fade { transition: opacity 0.5s; }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease); }
+.vt-fo, .vt-svg { overflow: visible; }
+.vt-box { width: 100%; height: 100%; }
+.vt-svg { display: block; }
 </style>

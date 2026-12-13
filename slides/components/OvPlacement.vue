@@ -80,7 +80,7 @@ const barOn = (i) => step.value >= i
 .lab { font-size: 24px; fill: var(--tb-ink); }
 .leg { font-size: 24px; fill: var(--tb-mut); }
 .legdot { fill: var(--tb-teal); }
-.strip { fill: none; stroke: #66707c; stroke-width: 2; stroke-dasharray: 8 6; transition: opacity 0.6s; }
+.strip { fill: none; stroke: #66707c; stroke-width: 2; stroke-dasharray: 8 6; transition: opacity var(--mo-fade) var(--mo-ease); }
 .nbox { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; }
 .nbox.nic { fill: #adf0c7; }
 .nlab { font-size: 24px; fill: var(--tb-ink); }
@@ -88,10 +88,10 @@ const barOn = (i) => step.value >= i
 .nicbox { fill: #6eea9e; stroke: #1a1a1a; stroke-width: 1.5; }
 .niclab { font-size: 24px; font-weight: 600; fill: var(--tb-ink); }
 .rk { fill: var(--tb-teal); stroke: #ffffff; stroke-width: 2;
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  transition: transform var(--mo-move) var(--mo-ease); }
 .one { stroke: #1a1a1a; stroke-width: 1.5; stroke-dasharray: 6 6; }
-.row { transition: opacity 0.4s; }
-.bar { fill: #aeacac; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), fill 0.4s; }
+.row { transition: opacity var(--mo-fade) var(--mo-ease); }
+.bar { fill: #aeacac; transition: width var(--mo-move) var(--mo-ease), fill var(--mo-fade) var(--mo-ease); }
 .bar.cur { fill: var(--tb-teal); }
 .val { font-size: 24px; font-weight: 600; fill: var(--tb-mut); font-variant-numeric: tabular-nums; }
 .val.cur { fill: var(--tb-teal); }

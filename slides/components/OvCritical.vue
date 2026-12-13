@@ -43,10 +43,10 @@ const gain = (k) => ({ opacity: clk.value === k ? 1 : 0 })
 .l { font-size: 26px; font-weight: 600; fill: var(--tb-ink); }
 .s { font-size: 24px; fill: var(--tb-ink); font-family: var(--tb-mono); }
 .t { font-size: 28px; font-weight: 600; fill: var(--tb-teal); font-family: var(--tb-mono); }
-.was { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; stroke-dasharray: 8 6; transition: opacity 0.5s; }
-.bar { fill: #adf0c7; stroke: #1a1a1a; stroke-width: 2; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), fill 0.5s; }
+.was { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; stroke-dasharray: 8 6; transition: opacity var(--mo-fade) var(--mo-ease); }
+.bar { fill: #adf0c7; stroke: #1a1a1a; stroke-width: 2; transition: width var(--mo-move) var(--mo-ease), fill var(--mo-fade) var(--mo-ease); }
 .bar.slow { fill: #6eea9e; }
 .end { stroke: #333333; stroke-width: 2; stroke-dasharray: 6 6; }
-.mv { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.fade { transition: opacity 0.5s 0.4s; }
+.mv { transition: transform var(--mo-move) var(--mo-ease); }
+.fade { transition: opacity var(--mo-fade) var(--mo-ease) 0.4s; }
 </style>

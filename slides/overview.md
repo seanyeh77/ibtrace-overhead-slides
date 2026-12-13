@@ -269,7 +269,7 @@ layout: figure
 chapter: Part 1 · 架構
 class: adv ov
 clicks: 2
-takeaway: MPI library MPI 函式庫、intercept 攔截、ring 共享記憶體的環狀緩衝區、ibmon 讀取記錄與取樣網卡的行程
+takeaway: tracer 在使用者空間攔截呼叫，寫進共享記憶體的環狀緩衝區（ring），另一個行程 ibmon 負責存檔與取樣網卡。
 ---
 
 # ibtrace 的架構
@@ -347,7 +347,7 @@ layout: figure
 chapter: Part 2 · 想法
 class: adv ov
 clicks: 2
-takeaway: 示意圖。critical path 關鍵路徑、call ends 這次呼叫結束、gain 省下的時間。每次同步都要等最慢的 rank，只有讓最慢的 rank 變快，才會省到時間
+takeaway: 示意圖。每次同步都要等最慢的 rank，只有讓最慢的 rank 變快，才會省到時間。
 ---
 
 # 關鍵路徑：只有最慢的 rank 變快才省時間
@@ -377,7 +377,7 @@ layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: CPU contention 搶 CPU、NICs 網卡、same-side 同側、measured 實測、prediction 預測、gap 差距。ΔT 為正代表做了改變後變快，五組的方向都對，但都低估約 100–145 ms
+takeaway: 五組的方向都對，但都低估約 100–145 ms。ΔT 為正代表改了之後變快。
 ---
 
 # 預測得到的：搶 CPU 與 BT 的網卡設定
@@ -395,7 +395,7 @@ layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: NICs 網卡、same-side 同側、NUMA misplacement NUMA 錯置、competing traffic 外來流量、no prediction 不預測、model error 模型出錯
+takeaway: MG、LU 的網卡設定不是不預測就是模型出錯，NUMA 錯置與外來流量預測的方向或大小不對。
 ---
 
 # 預測不出或預測錯的
@@ -470,7 +470,7 @@ layout: figure
 chapter: Part 3 · advise
 class: adv ov
 clicks: 4
-takeaway: Classify 分類、Candidates 候選、Probe runs 探測執行、A/B + confirm 驗證與確認
+takeaway: 先分類，只在那一類裡提候選，經過驗證與確認兩批執行才成為建議。
 ---
 
 # advise：先分類，驗證後才建議
@@ -519,7 +519,7 @@ layout: figure
 chapter: Part 3 · 原因
 class: adv ov
 clicks: 5
-takeaway: 示意圖。memory request pending 記憶體請求未回、polling 輪詢、counter totals 計數器總數、compute while waiting 邊算邊等、waiting only 只在等
+takeaway: 示意圖。CPU 常一邊算一邊等，只看總時間或總次數分不出這些重疊，所以分類不準。
 ---
 
 # 分類不準的原因：在算與在等會重疊
@@ -579,7 +579,7 @@ layout: figure
 chapter: Part 4 · MPI 層
 class: adv ov
 clicks: 2
-takeaway: C program C 程式、Fortran program Fortran 程式、Fortran wrapper Fortran 的包裝
+takeaway: C 與 Fortran 進來是兩條不同的路，兩條都攔截，才看得到每個 MPI 呼叫的起點與終點。
 ---
 
 # MPI 層：C 與 Fortran 兩條攔截路徑
@@ -616,7 +616,7 @@ takeaway: 舊讀法的空隙會算錯窗口。新讀法同一刻讀，每次 99 
 
 # 時鐘與計數器在同一刻讀
 
-<OvSample gloss />
+<OvSample />
 
 ---
 layout: rows

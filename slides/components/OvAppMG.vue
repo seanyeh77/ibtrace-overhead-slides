@@ -3,99 +3,104 @@ import { computed } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
-// Overview, programs chapter: NPB MG, illustration only (no measured values).
-// Source: https://www.nas.nasa.gov/software/npb.html ("Multi-Grid on a sequence of meshes,
-// long- and short-distance communication, memory intensive"); NPB 2 report, NAS-95-020 §2.3.2
-// (grid successively halved over a power-of-two number of processors).
-// Step 0: the V-cycle. Step 1: fine level, neighbour exchange. Step 2: coarse level, drawn
-// with farther partners (the NPB page names long- and short-distance communication). Step 3: back up to the fine grid.
+// Overview, programs chapter: who NPB MG exchanges with on each grid level, illustration only (no measured values).
+// Rule from setup() in NPB3.4.3 NPB3.4-MPI/MG/mg.f90, one axis with P ranks and N points: rank i owns
+// floor((i+1)N/P) - floor(iN/P) points; a rank without points is skipped and the partner step doubles.
+// Drawn: one 2-D slice, 4 x 4 ranks, 8 / 4 / 2 points per axis. The wrap-around partners (the grid is
+// periodic) are left out. Step 0: fine grid. 1: 4 x 4 points. 2: 2 x 2 points. 3: back up to the fine grid.
 const clk = useClicks('OvAppMG')
 const s = computed(() => clk.value)
 
-const V = [[120, 60], [290, 120], [460, 180], [630, 240], [800, 180], [970, 120], [1140, 60]]
-const vpath = 'M' + V.map((p) => p.join(' ')).join(' L')
-const mk = computed(() => (s.value >= 3 ? V[6] : s.value >= 2 ? V[3] : V[0]))
-const done = computed(() => (s.value >= 3 ? 1 : s.value >= 2 ? 0.5 : 0))
+const P = 4, T = 44, G = 18, STEP = T + G, W = P * T + (P - 1) * G
+const PITCH = 258, OUT = 11, LW = 4
+const own = (i, n) => Math.floor(((i + 1) * n) / P) - Math.floor((i * n) / P)
+const mid = (i) => i * STEP + T / 2
 
-const T = 64, G = 14, X0 = 490, Y0 = 310
-const tx = (c) => X0 + c * (T + G)
-const ty = (r) => Y0 + r * (T + G)
-// The 16-rank grid shares a view-transition-name with the fine grid on the previous slide
-// (OvCalcMGcycle), so the page change morphs one into the other; the exchange lines and far arcs ride
-// along (drawn outside the box where needed). Named only in the main slide view, never in previews.
+const map = (n) => {
+  const tiles = [], dots = [], lines = []
+  for (let r = 0; r < P; r++) for (let c = 0; c < P; c++) {
+    const a = own(c, n), b = own(r, n), on = a > 0 && b > 0
+    tiles.push({ x: c * STEP, y: r * STEP, on })
+    if (!on) continue
+    for (let i = 0; i < b; i++) for (let j = 0; j < a; j++) dots.push([c * STEP + (T * (j + 0.5)) / a, r * STEP + (T * (i + 0.5)) / b])
+  }
+  if (n >= P) {
+    for (let k = 0; k < P; k++) for (let i = 0; i < P - 1; i++) {
+      lines.push(`M${i * STEP + T} ${mid(k)}h${G}`, `M${mid(k)} ${i * STEP + T}v${G}`)
+    }
+  } else {
+    // The two ranks with points on an axis; lines run in the gaps, around the ranks without points.
+    const [p, q] = [...Array(P).keys()].filter((i) => own(i, n) > 0)
+    const lo = p * STEP, hi = q * STEP + T
+    lines.push(
+      `M${mid(p)} ${lo}v${-OUT}H${mid(q)}v${OUT}`, `M${mid(p)} ${hi}v${OUT}H${mid(q)}v${-OUT}`,
+      `M${lo} ${mid(p)}h${-OUT}V${mid(q)}h${OUT}`, `M${hi} ${mid(p)}h${OUT}V${mid(q)}h${-OUT}`,
+    )
+  }
+  return { tiles, dots, lines }
+}
+
+const Y = [32, 256, 480]
+const stops = [[8, 0, 0], [4, 1, 1], [2, 2, 2], [4, 1, 3], [8, 0, 3]].map(([n, level, at], i) => ({ n, at, x: i * PITCH, y: Y[level], ...map(n) }))
+const arrows = stops.slice(1).map((b, i) => {
+  const a = stops[i]
+  const d = b.y > a.y
+    ? `M${a.x + W / 2} ${a.y + W + 10}V${b.y + W / 2}H${b.x - 16}`
+    : `M${a.x + W + 26} ${a.y + W / 2}H${b.x + W / 2}V${b.y + W + 10}`
+  return { d, at: b.at }
+})
+
+// Why the cycle goes down and up again: standard multigrid reasoning, computed on the previous slide (OvCalcMGcycle).
+const why = [
+  { at: 1, x: 0, head: '為什麼縮小', text: '每算一輪，修正只傳到相鄰的格點。格點變少，大範圍的誤差幾輪就能修正。' },
+  { at: 3, x: 922, head: '為什麼放大', text: '答案要在細網格上。把修正量加回去，再算幾輪，消掉剩下的小誤差。' },
+]
+
+// The first map shares a view-transition-name with the fine grid on the previous slide (OvCalcMGcycle),
+// so the page change morphs one into the other. Named only in the main slide view, never in previews.
 const { $renderContext } = useSlideContext()
 const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-mg-grid; view-transition-class: ov-shared' : ''))
-const GW = 4 * T + 3 * G
-const tiles = []
-for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ r, c })
-const short = []
-for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) short.push([tx(c) + T, ty(r) + T / 2, tx(c + 1), ty(r) + T / 2])
-for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) short.push([tx(c) + T / 2, ty(r) + T, tx(c) + T / 2, ty(r + 1)])
-const long = [
-  `M ${tx(0) + T / 2} ${ty(0)} Q ${tx(1) + T / 2} ${ty(0) - 70} ${tx(2) + T / 2} ${ty(0)}`,
-  `M ${tx(1) + T / 2} ${ty(3) + T} Q ${tx(2) + T / 2} ${ty(3) + T + 70} ${tx(3) + T / 2} ${ty(3) + T}`,
-  `M ${tx(0)} ${ty(0) + T / 2} Q ${tx(0) - 70} ${ty(1) + T / 2} ${tx(0)} ${ty(2) + T / 2}`,
-  `M ${tx(3) + T} ${ty(1) + T / 2} Q ${tx(3) + T + 70} ${ty(2) + T / 2} ${tx(3) + T} ${ty(3) + T / 2}`,
-]
-const farEnds = [
-  [tx(0) + T / 2, ty(0)], [tx(2) + T / 2, ty(0)], [tx(1) + T / 2, ty(3) + T], [tx(3) + T / 2, ty(3) + T],
-  [tx(0), ty(0) + T / 2], [tx(0), ty(2) + T / 2], [tx(3) + T, ty(1) + T / 2], [tx(3) + T, ty(3) + T / 2],
-]
-const tileCls = (t) => {
-  if (s.value >= 1) return 'act'
-  return ''
-}
 </script>
 
 <template>
-  <svg class="dg ovapp" viewBox="-10 -10 1274 640" width="1264" height="630">
-    <text x="0" y="66" class="lab">finest grid</text>
-    <text x="0" y="246" class="lab">coarsest grid</text>
-    <path :d="vpath" class="vpath" />
-    <path :d="vpath" class="vdone" pathLength="1" :style="{ strokeDashoffset: 1 - done }" />
-    <g v-for="(p, i) in V" :key="i">
-      <circle :cx="p[0]" :cy="p[1]" r="9" class="vpt" />
-    </g>
-    <circle r="16" class="mk" :style="{ transform: `translate(${mk[0]}px, ${mk[1]}px)` }" />
-    <text x="290" y="70" class="cap" text-anchor="middle">restrict</text>
-    <text x="970" y="70" class="cap" text-anchor="middle">interpolate</text>
-
-    <text x="0" :y="Y0 + 40" class="lab">16 ranks</text>
-    <foreignObject :x="X0" :y="Y0" :width="GW" :height="GW" class="vt-fo">
-      <div class="vt-box" :style="vt">
-        <svg :viewBox="`${X0} ${Y0} ${GW} ${GW}`" :width="GW" :height="GW" class="vt-svg">
-          <rect v-for="(t, i) in tiles" :key="'t' + i" :x="tx(t.c)" :y="ty(t.r)" :width="T" :height="T" class="tile" :class="tileCls(t)" />
-          <g :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }" class="fade">
-            <line v-for="(l, i) in short" :key="'s' + i" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" class="xch" />
-          </g>
-          <g :style="{ opacity: s === 2 ? 1 : 0 }" class="fade">
-            <path v-for="(d, i) in long" :key="'l' + i" :d="d" class="far" />
-            <circle v-for="(e, i) in farEnds" :key="'e' + i" :cx="e[0]" :cy="e[1]" r="8" class="farend" />
-          </g>
-        </svg>
-      </div>
+  <svg class="dg ovapp" viewBox="-2 0 1266 730" width="1266" height="730">
+    <defs>
+      <marker id="ov-mg-arrow" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M0 0L10 5L0 10z" fill="#333333" />
+      </marker>
+    </defs>
+    <path v-for="(a, i) in arrows" :key="'a' + i" :d="a.d" class="arrow fade" marker-end="url(#ov-mg-arrow)" :style="{ opacity: s >= a.at ? 1 : 0 }" />
+    <template v-for="(m, i) in stops" :key="i">
+      <text :x="m.x + W / 2" :y="m.y - 10" text-anchor="middle" class="lab">{{ m.n }} x {{ m.n }} points</text>
+      <rect :x="m.x" :y="m.y" :width="W" :height="W" class="slot fade" :style="{ opacity: s >= m.at ? 0 : 1 }" />
+      <foreignObject :x="m.x" :y="m.y" :width="W" :height="W" class="vt-fo fade" :style="{ opacity: s >= m.at ? 1 : 0 }">
+        <div class="vt-box" :style="i === 0 ? vt : ''">
+          <svg :viewBox="`0 0 ${W} ${W}`" :width="W" :height="W" class="vt-svg">
+            <rect v-for="(t, k) in m.tiles" :key="'t' + k" :x="t.x" :y="t.y" :width="T" :height="T" class="tile" :class="{ on: t.on }" />
+            <path v-for="(d, k) in m.lines" :key="'l' + k" :d="d" class="xch" :stroke-width="LW" />
+            <circle v-for="(d, k) in m.dots" :key="'d' + k" :cx="d[0]" :cy="d[1]" r="4" class="pt" />
+          </svg>
+        </div>
+      </foreignObject>
+    </template>
+    <foreignObject v-for="w in why" :key="w.head" :x="w.x" y="540" width="340" height="190" class="fade" :style="{ opacity: s >= w.at ? 1 : 0 }">
+      <div class="why"><b>{{ w.head }}</b><br>{{ w.text }}</div>
     </foreignObject>
-    <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 1 || s >= 3 ? 1 : 0 }">fine level: neighbours</text>
-    <text x="1254" :y="Y0 + 40" text-anchor="end" class="cap fade" :style="{ opacity: s === 2 ? 1 : 0 }">coarse level: farther partners</text>
   </svg>
 </template>
 
 <style scoped>
 .ovapp { display: block; overflow: visible; font-family: "Source Sans 3", "Noto Sans TC", sans-serif; }
 .lab { font-size: 24px; fill: var(--tb-ink); }
-.cap { font-size: 24px; fill: var(--tb-mut); }
-.vpath { fill: none; stroke: #aeacac; stroke-width: 6; stroke-linejoin: round; }
-.vdone { fill: none; stroke: var(--tb-teal); stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 1 1;
-  transition: stroke-dashoffset var(--mo-move) var(--mo-ease); }
-.vpt { fill: #ffffff; stroke: #1a1a1a; stroke-width: 2; }
-.mk { fill: var(--tb-teal); transition: transform var(--mo-move) var(--mo-ease); }
-.tile { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
-.tile.act { fill: #6eea9e; }
-.tile.idle { fill: #ffffff; }
-.xch { stroke: var(--tb-teal); stroke-width: 5; }
-.far { fill: none; stroke: var(--tb-teal); stroke-width: 4; stroke-dasharray: 10 6; }
-.farend { fill: var(--tb-teal); }
+.arrow { fill: none; stroke: #333333; stroke-width: 2; }
+.slot { fill: none; stroke: #aeacac; stroke-width: 1.5; stroke-dasharray: 6 6; }
+.tile { fill: #ffffff; stroke: #aeacac; stroke-width: 1.5; }
+.tile.on { fill: #adf0c7; stroke: #1a1a1a; }
+.xch { fill: none; stroke: var(--tb-teal); }
+.pt { fill: #1a1a1a; }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
+.why { font-size: 28px; line-height: 1.5; color: var(--tb-ink); }
+.why b { font-weight: 600; color: var(--tb-teal); }
 .vt-fo, .vt-svg { overflow: visible; }
 .vt-box { width: 100%; height: 100%; }
 .vt-svg { display: block; }

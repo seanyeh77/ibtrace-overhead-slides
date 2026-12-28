@@ -1,0 +1,92 @@
+/* How the picture changes on a click. Every property a click changes has a transition here, so no
+ * step switches like a frame, and nothing that stays on screen moves.
+ *   - something new: fades in;  a text that is replaced: the old one fades out, then the new one in;
+ *   - a mark (stroke, fill, row background): its color changes over --mv-fade;
+ *   - something that moves: over --mv-move.
+ * The selectors start with .slidev-layout so that they win over the theme wherever this file is imported. */
+:root { --mv-fade: .35s; --mv-move: .6s; --mv-ease: cubic-bezier(.2, .7, .2, 1); }
+
+/* One of several texts in the same place (grid cell 1 / 1): the place is as large as the largest. */
+.slidev-layout .mv-stack { display: grid; }
+.slidev-layout .mv-stack > * { grid-area: 1 / 1; }
+.slidev-layout .mv-one { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+.slidev-layout .mv-one.cur { opacity: 1; visibility: visible; transition: opacity .3s .15s, visibility 0s .15s; }
+
+/* Cells of compare and RevealTable keep their background and grid lines; only the content fades in. */
+.slidev-layout :is(.cmp-in, .rt-in) { transition: opacity var(--mv-fade); }
+.slidev-layout :is(.cmp-in, .rt-in).wait { opacity: 0; }
+.slidev-layout table.rt td { transition: background-color var(--mv-fade); }
+
+/* Diagrams */
+.slidev-layout .sd svg :is(rect, circle, path, text, .f) {
+  transition: opacity .45s, stroke var(--mv-fade), stroke-width var(--mv-fade), fill var(--mv-fade);
+}
+.slidev-layout .sd svg rect.mv-x {
+  transition: opacity .45s, x var(--mv-move) var(--mv-ease), width var(--mv-move) var(--mv-ease);
+}
+.slidev-layout .sd svg text.mv-one { transition: opacity .15s, visibility 0s .15s; }
+.slidev-layout .sd svg text.mv-one.cur { transition: opacity .3s .15s, visibility 0s .15s; }
+
+/* Dg with draw and marks: the pen uncovers a line from start to end, then its arrowhead appears; a mark moves.
+ * A line that disappears fades as a whole, and only then the pen goes back. --ms comes from Dg. */
+.slidev-layout .sd svg .dg-line:not(.off) { transition: opacity .16s; }
+.slidev-layout .sd svg .dg-pen { transition: stroke-dashoffset var(--ms) cubic-bezier(.4, 0, .2, 1); }
+.slidev-layout .sd svg .dg-pen.up { transition: stroke-dashoffset 0s .45s; }
+.slidev-layout .sd svg .dg-head { transition: opacity .16s calc(var(--ms) - .1s), fill var(--mv-fade); }
+.slidev-layout .sd svg .dg-head.off { transition: opacity 0s .45s; }
+.slidev-layout .sd svg .dg-mark { transition: opacity var(--mv-fade), transform .5s cubic-bezier(.4, 0, .2, 1); }
+.slidev-layout .sd svg .dg-mark rect { transition: width .5s cubic-bezier(.4, 0, .2, 1), height .5s cubic-bezier(.4, 0, .2, 1); }
+/* After a jump (back, direct load) lines fade instead of being drawn. */
+.slidev-layout .sd svg.dg-quick .dg-line:not(.off) { transition: opacity .45s; }
+.slidev-layout .sd svg.dg-quick :is(.dg-pen, .dg-head):not(.up, .off) { transition: none; }
+
+.slidev-layout .slidev-vclick-target:not(.slidev-vclick-anim-none) { transition: opacity var(--mv-fade); }
+
+/* The letter of a quiz option, and code lines that are highlighted or not */
+.slidev-layout .qz-k { transition: color var(--mv-fade), background-color var(--mv-fade), border-color var(--mv-fade); }
+.slidev-layout .slidev-code span { transition: color var(--mv-fade), background-color var(--mv-fade); }
+
+/* The copy button of code blocks, JsonDoc and terminal lines (utils/copy.js): shown while the pointer is over the block. */
+.slidev-layout .slidev-code-copy {
+  position: absolute; top: 9px; right: 9px; z-index: 1; box-sizing: border-box; width: 40px; height: 40px; padding: 0; display: flex; align-items: center;
+  justify-content: center; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-muted); opacity: 0; cursor: pointer; transition: opacity .15s;
+}
+.slidev-layout .slidev-code-copy > * { display: none; } /* Slidev's own icons */
+.slidev-layout .slidev-code-copy::before {
+  content: ''; width: 24px; height: 24px; background: currentColor;
+  --copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M9 9h12v12H9zM5 15V3h12'/%3E%3C/svg%3E");
+  --done: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E");
+  -webkit-mask: var(--copy) center / contain no-repeat; mask: var(--copy) center / contain no-repeat;
+}
+.slidev-layout :is(.slidev-code-wrapper, .cl):hover > .slidev-code-copy, .slidev-layout .slidev-code-copy.slidev-code-copy.done { opacity: 1; }
+.slidev-layout .slidev-code-copy:hover { color: var(--ink); }
+.slidev-layout .slidev-code-copy.done { color: var(--accent-text); }
+.slidev-layout .slidev-code-copy.done::before { -webkit-mask-image: var(--done); mask-image: var(--done); }
+.slidev-layout .cl > .slidev-code-copy { top: calc(50% - 20px); }
+html.no-copy .slidev-layout .slidev-code-copy { display: none; }
+@media print { .slidev-layout .slidev-code-copy { display: none; } }
+
+/* No empty page at the end of an exported PDF: Slidev starts a new page after the last slide too. */
+#print-content > .print-slide-container:last-child { break-after: auto !important; }
+
+/* The title of a code block (```json [title]) and of JsonDoc */
+.slidev-layout .slidev-code-block-title {
+  padding: 12px 60px 12px 32px; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 0; background: var(--surface-sub); color: var(--ink); font-size: 26px; font-weight: 600; line-height: 1.3;
+}
+
+/* Focus layout: both columns keep their width and height on every click. */
+.slidev-layout .fc-t::after { /* room for the bold form of the title */
+  content: attr(data-t); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600;
+}
+.slidev-layout .fc-n { color: var(--ink-muted); transition: color .3s; } /* own color: an inherited one would lag behind */
+.slidev-layout .fc-index li.on .fc-n { color: var(--accent-text); }
+.slidev-layout .fc-stack { border-left: 3px solid var(--ink); }
+.slidev-layout .fc-stack > .fc-main { border-left: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slidev-layout :is(.mv-one, .mv-one.cur, .cmp-in, .rt-in, table.rt td, .slidev-vclick-target, .qz-k, .slidev-code span, .fc-n),
+  .slidev-layout .sd svg :is(rect, circle, path, text, .f, .mv-x, .mv-one, .mv-one.cur, .dg-pen, .dg-head, .dg-mark) { transition: none !important; }
+}
+
+/* Arrowheads take the color of their line (gray where the browser does not know context-stroke). */
+.slidev-layout .sd svg marker path.ah { fill: #333; fill: context-stroke; transition: none; }

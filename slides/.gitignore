@@ -1,3 +1,11 @@
 node_modules/
 dist/
 .slidev/
+
+# what finish_deck.py of the slidev-decks skill writes
+/*.html
+/*.pdf
+/*.pptx
+/*-png/
+/*-md/
+/shots*/

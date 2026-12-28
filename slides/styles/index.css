@@ -1,3 +1,4 @@
+@import './motion.css';
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Iansui&family=Literata:opsz,wght@7..72,600&family=Noto+Sans+TC:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
 @import './textbook.css';
 @import './charts.css';
@@ -226,6 +227,15 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 /* overview deck: architecture diagrams at full height */
 .ov svg.arch { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
 .ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
+
+/* The design-system names that styles/motion.css of the skill reads, on this repo's own colors. */
+:root {
+  --line: var(--tb-rule);
+  --surface: #ffffff;
+  --surface-sub: var(--tb-code);
+  --ink: var(--tb-ink);
+  --ink-muted: var(--tb-mut);
+}
 
 /* Motion tokens shared by every animated component: movement (position, size, path), fades
    (opacity, fill) and the easing curve. Use var(--mo-move) etc. instead of literal durations. */

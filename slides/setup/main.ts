@@ -1,5 +1,6 @@
 import { defineAppSetup } from '@slidev/types'
 import { applyAccent, storedAccent } from '../utils/accent'
+import '../utils/copy.js'
 
 // Navigation direction for the advise deck's view transitions: <html data-nav-dir="forward|back">.
 // Set before the route resolves, so the CSS for ::view-transition-* can pick the direction.

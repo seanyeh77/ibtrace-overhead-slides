@@ -32,6 +32,8 @@ jobs:
           cache: npm
           cache-dependency-path: slides/package-lock.json
       - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       - run: npx slidev build --base /ibtrace-overhead-slides/ --out dist
       - run: npx slidev build attribution.md --base /ibtrace-overhead-slides/attribution/ --out dist/attribution
       - run: npx slidev build extension.md --base /ibtrace-overhead-slides/extension/ --out dist/extension
@@ -64,6 +66,8 @@ jobs:
           cache-dependency-path: slides/package-lock.json
       - run: python3 scripts/lint.py
       - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

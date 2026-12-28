@@ -48,3 +48,12 @@ npm run build                    # 輸出靜態網頁到 slides/dist
 | `layouts/`、`styles/` | Textbook 版型與樣式 |
 
 push 到 main 且 `slides/` 有變動時，GitHub Actions 會自動建置兩份簡報並部署到 GitHub Pages，第二份放在 `/attribution/`。
+
+## 匯出
+
+用 slidev-decks skill（teaching-materials-style 1.39.0 以上）的 `finish_deck.py`，在 `slides/` 執行。`--export` 選格式，用逗號分隔：`pdf`、`pdf-clicks`（每按一下一頁）、`pdf-pictures`、`png`、`pptx`、`pptx-editable`、`pptx-editable-clicks`、`md`。`--export-only` 只匯出，不檢查。匯出的檔案不進 git。
+
+```bash
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
+uv run --no-project --with playwright python <skill>/scripts/finish_deck.py overview.md --export pdf,pptx --export-only
+```

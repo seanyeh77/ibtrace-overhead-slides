@@ -50,12 +50,6 @@ const arrows = stops.slice(1).map((b, i) => {
   return { d, at: b.at }
 })
 
-// Why the cycle goes down and up again: standard multigrid reasoning, computed on the previous slide (OvCalcMGcycle).
-const why = [
-  { at: 1, x: 0, head: '為什麼縮小', text: '每算一輪，修正只傳到相鄰的格點。格點變少，大範圍的誤差幾輪就能修正。' },
-  { at: 3, x: 922, head: '為什麼放大', text: '答案要在細網格上。把修正量加回去，再算幾輪，消掉剩下的小誤差。' },
-]
-
 // The first map shares a view-transition-name with the fine grid on the previous slide (OvCalcMGcycle),
 // so the page change morphs one into the other. Named only in the main slide view, never in previews.
 const { $renderContext } = useSlideContext()
@@ -83,9 +77,6 @@ const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-
         </div>
       </foreignObject>
     </template>
-    <foreignObject v-for="w in why" :key="w.head" :x="w.x" y="540" width="340" height="190" class="fade" :style="{ opacity: s >= w.at ? 1 : 0 }">
-      <div class="why"><b>{{ w.head }}</b><br>{{ w.text }}</div>
-    </foreignObject>
   </svg>
 </template>
 
@@ -99,8 +90,6 @@ const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-
 .xch { fill: none; stroke: var(--tb-teal); }
 .pt { fill: #1a1a1a; }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
-.why { font-size: 28px; line-height: 1.5; color: var(--tb-ink); }
-.why b { font-weight: 600; color: var(--tb-teal); }
 .vt-fo, .vt-svg { overflow: visible; }
 .vt-box { width: 100%; height: 100%; }
 .vt-svg { display: block; }

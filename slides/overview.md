@@ -60,6 +60,26 @@ LU、BT、MG 來自 NASA 的 NAS Parallel Benchmarks（NPB），allreduce、allt
 layout: textbook
 chapter: Background · 程式
 class: adv ov
+clicks: 4
+---
+
+# MG（MultiGrid）的想法：粗網格傳得遠，細網格修細節
+
+<OvWhyMG />
+
+::note::
+<Note :notes="[
+  ['同一塊板子的中間一排，左邊固定 100 度。', '每點取鄰居平均，一輪只傳一格。'],
+  ['算 6 輪：粗網格已傳到右邊，細網格才走 6 格。'],
+  ['細網格要 24 輪，而且每輪要算的點多很多。'],
+  ['粗網格很快算出每一帶還差多少度。'],
+  ['兩點之間補上，加回細網格，再算幾輪修細節。'],
+]" />
+
+---
+layout: textbook
+chapter: Background · 程式
+class: adv ov
 clicks: 3
 ---
 
@@ -89,9 +109,9 @@ clicks: 3
 ::note::
 <Note :notes="[
   ['示意圖。一格是一個 rank，黑點是格點。', '綠線：和相鄰的 rank 交換邊界。'],
-  ['格點減半，每個 rank 剩 1 個，仍和相鄰的 rank 交換。'],
+  ['同一塊板子，格點減半。', '每個 rank 剩 1 個，仍和鄰居交換。'],
   ['只剩 4 個格點，白色的 rank 分不到。', '有格點的 rank 和隔一格的 rank 交換。'],
-  ['沿原路回到細網格，一圈結束。', '實際的 MG 是三維，層數更多。'],
+  ['回到細網格。結果留在各自的 rank，不合併。', '實際是三維，層數更多。'],
 ]" />
 
 ---

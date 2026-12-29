@@ -13,6 +13,7 @@ import { useClicks } from '../utils/clicks.js'
 const props = defineProps({
   diagram: { type: Boolean, default: true },
   bars: { type: Boolean, default: true },
+  result: { type: Boolean, default: false }, // the change in run time as two lines of text under the diagram
   still: { type: Number, default: null }, // show this step and ignore clicks
 })
 const clk = useClicks('OvPlacement:' + props.diagram + props.bars + props.still)
@@ -38,7 +39,11 @@ const rows = [
 ]
 const X0 = 420, K = 420
 const ry = (i) => DH + 70 + i * 76
-const H = computed(() => DH + (props.bars ? 70 + 3 * 76 + 10 : 0))
+const H = computed(() => DH + (props.bars ? 70 + 3 * 76 + 10 : 0) + (props.result ? 150 : 0))
+const results = [
+  { at: 1, l: 'spread, 2 ranks per NUMA node', v: '60.0 % less time' },
+  { at: 2, l: 'near the NIC, 14 ranks in node 1', v: '55.2 % more time' },
+]
 const barOn = (i) => step.value >= i
 </script>
 
@@ -59,6 +64,13 @@ const barOn = (i) => step.value >= i
       <circle v-for="k in ranks" :key="k" r="11" class="rk"
         :style="{ transform: `translate(${pos(k).x}px, ${pos(k).y}px)`, transitionDelay: `${k * 30}ms` }" />
       <text x="1244" y="16" text-anchor="end" class="leg"><tspan class="legdot">●</tspan> one rank</text>
+    </g>
+
+    <g v-if="result">
+      <g v-for="(r, i) in results" :key="r.at" class="row" :style="{ opacity: step >= r.at ? 1 : 0 }">
+        <text x="0" :y="DH + 50 + i * 64" class="res">{{ r.l }}</text>
+        <text x="520" :y="DH + 50 + i * 64" class="res num" :class="{ cur: step === r.at }">{{ r.v }}</text>
+      </g>
     </g>
 
     <g v-if="bars">
@@ -89,6 +101,9 @@ const barOn = (i) => step.value >= i
 .niclab { font-size: 24px; font-weight: 600; fill: var(--tb-ink); }
 .rk { fill: var(--tb-teal); stroke: #ffffff; stroke-width: 2;
   transition: transform var(--mo-move) var(--mo-ease); }
+.res { font-size: 32px; fill: var(--tb-ink); }
+.res.num { font-weight: 600; transition: fill var(--mo-fade) var(--mo-ease); }
+.res.num.cur { fill: var(--tb-teal); }
 .one { stroke: #1a1a1a; stroke-width: 1.5; stroke-dasharray: 6 6; }
 .row { transition: opacity var(--mo-fade) var(--mo-ease); }
 .bar { fill: #aeacac; transition: width var(--mo-move) var(--mo-ease), fill var(--mo-fade) var(--mo-ease); }

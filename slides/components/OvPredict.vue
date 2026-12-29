@@ -13,13 +13,14 @@ const props = defineProps({
   min: { type: Number, default: 0 },
   max: { type: Number, required: true },
   step: { type: Number, required: true },
+  // label column: 540 px, about 34 characters
   unit: { type: String, default: 'ΔT, ms (positive = faster)' },
 })
 
 const clk = useClicks('OvPredict:' + props.rows.map((r) => r.label).join('|'))
 const c = () => clk.value
 
-const W = 1760, X0 = 470, X1 = 1630
+const W = 1760, X0 = 580, X1 = 1630
 const x = (v) => X0 + ((v - props.min) / (props.max - props.min)) * (X1 - X0)
 const XZ = computed(() => x(0))
 const ROW = 84, Y0 = 130, LANE = 16

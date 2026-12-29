@@ -19,46 +19,25 @@ subtitle: 叢集上的平行程式，時間花在哪裡，改哪裡會變快
 
 ---
 layout: textbook
-chapter: Motivation · 情境
+chapter: 問題 · 情境
 class: adv ov
 clicks: 2
 ---
 
-# 同一個程式只改 rank 的擺放，時間就差很多
+# 同一個測試程式（MG）只改 rank 的擺放，時間就差很多
 
-<OvPlacement :bars="false" />
-
-<AdvStakes :only="['MG']" :so="false" :crowd-at="2" :width="1264" fix-label="平均分散" crowd-label="集中在網卡旁" cond="" />
+<OvPlacement :bars="false" result />
 
 ::note::
 <Note :notes="[
-  ['MG：NPB 裡的多重網格程式，下一章說明。', 'rank：平行程式的一個行程。預設不把 rank 固定在核心上。'],
-  ['平均分散：每個 NUMA node 2 個 rank，時間少 60.0 %。'],
-  ['集中在網卡旁：14 個 rank 在網卡的 NUMA node，時間多 55.2 %。', '兩者各自和同一個實驗的預設比。'],
+  ['rank：平行程式的一個行程。', 'NUMA node：一台機器分成 8 區，跨區讀記憶體較慢。', '預設不綁核，rank 可能被移到任何核心。'],
+  ['把 rank 固定在核心上，每個 NUMA node 放 2 個。', '時間和同一個實驗的預設比。'],
+  ['NIC 是網卡。', '集中在網卡旁反而慢，無法只靠直覺選擇，需要量測。'],
 ]" />
 
 ---
 layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 2
----
-
-# 實驗使用的測試程式
-
-LU、BT、MG 來自 NASA 的 NAS Parallel Benchmarks（NPB），allreduce、alltoall 來自俄亥俄州立大學的 OSU Micro-Benchmarks。
-
-<ArchTable :head="['程式', '全名', '做什麼', '通訊']" :at="[1, 1, 1, 2, 2]" :rows="[
-  ['MG', 'MultiGrid', '求三維空間中的穩態分布（例如溫度）', '近與遠的交換'],
-  ['LU', 'Lower-Upper Gauss-Seidel solver', '模擬三維流體，依固定順序逐點更新', '大量小訊息'],
-  ['BT', 'Block Tri-diagonal solver', '模擬三維流體，沿 x、y、z 逐線求解', '少量大訊息'],
-  ['allreduce', 'osu_allreduce', '各 rank 的數字逐項相加，發給每個 rank', '所有 rank 一起'],
-  ['alltoall', 'osu_alltoall', '每個 rank 送一塊資料給每個 rank', '每一對 rank'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
+chapter: 問題 · 例子
 class: adv ov
 clicks: 4
 ---
@@ -71,7 +50,7 @@ clicks: 4
 
 ::note::
 <Note :notes="[
-  ['網格的一個切面，分給 16 個 rank。求每個點的值，例如溫度。', '算一個點，要讀它周圍的點。'],
+  ['MG 出自 NASA 的測試程式集 NPB。', '網格的一個切面，分給 16 個 rank。', '算一個點，要讀它周圍的點。'],
   ['有些點在隔壁的 rank，所以要和隔壁交換邊界。'],
   ['格點減半，用同樣的方式算，仍和隔壁交換。'],
   ['只剩 4 個格點，白色的 rank 沒有事做。', '有格點的 rank 隔一格交換。'],
@@ -80,93 +59,7 @@ clicks: 4
 
 ---
 layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 4
----
-
-# LU（Lower-Upper Gauss-Seidel solver）的計算與通訊
-
-<p class="ov-goal">目的：模擬三維流體，依固定順序逐點更新，測試大量小訊息。</p>
-
-<OvAppLU />
-
-::note::
-<Note :notes="[
-  ['網格的一個切面，分給 16 個 rank。'],
-  ['更新一個點，要用左邊與上面剛算好的新值。', '這兩個點可能在隔壁的 rank，要等它送來。'],
-  ['從左上角開始。一個 rank 算完，才把邊界送給右邊與下面。', '號碼相同的點同時算。'],
-  ['再從右下角反方向掃一次。'],
-  ['每則訊息只有 40 bytes，訊息數量很多。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 4
----
-
-# BT（Block Tri-diagonal solver）的計算與通訊
-
-<p class="ov-goal">目的：模擬三維流體，沿 x、y、z 逐線求解，測試少量大訊息。</p>
-
-<OvAppBT />
-
-::note::
-<Note :notes="[
-  ['網格的一個切面，3 個 rank，每個 rank 有 3 格。', '每個點有 5 個未知數。'],
-  ['沿 x 的每條線單獨解。', '一條線跨過 3 個 rank，要一格接一格解。'],
-  ['一格解完，把整個面送給下一格。', '每個 rank 同時都有事做。'],
-  ['再沿 y 解一次。'],
-  ['最後沿 z，送給下一個切面的同一格。', '一個時間步結束。訊息少而大。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 3
----
-
-# allreduce（osu_allreduce）：集體歸約通訊
-
-<p class="ov-goal">目的：測量把所有 rank 的數字加總、再發給每個 rank 要花多久。</p>
-
-<OvAppColl kind="allreduce" />
-
-::note::
-<Note :notes="[
-  ['4 個 rank。程式反覆呼叫 MPI_Allreduce 並計時。'],
-  ['每個 rank 的向量加總，演算法由 MPI 函式庫決定。'],
-  ['每個 rank 都拿到同一個總和。'],
-  ['E1：每次 4 MB，重複 200 次。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 3
----
-
-# alltoall（osu_alltoall）：所有 rank 兩兩交換資料
-
-<p class="ov-goal">目的：測量每個 rank 都送一塊資料給每個 rank 要花多久。</p>
-
-<OvAppColl kind="alltoall" />
-
-::note::
-<Note :notes="[
-  ['4 個 rank。「0 to 2」是 rank 0 給 rank 2 的一塊。'],
-  ['每一塊送到目的地，像矩陣轉置。'],
-  ['每一對 rank 之間都有通訊。'],
-  ['E1：每次 1 MiB，重複 200 次。'],
-]" />
-
----
-layout: textbook
-chapter: Motivation · 缺口
+chapter: 問題 · 缺口
 class: adv ov
 clicks: 3
 ---
@@ -188,17 +81,20 @@ clicks: 3
 ]" />
 
 ---
-layout: objectives
+layout: textbook
 chapter: Overview
 class: adv ov
+clicks: 4
 ---
 
-# 報告內容
+# 報告內容：不改程式碼，改哪裡會變快
 
-1. 量測工具：看清楚程式在做什麼，又不干擾它
-2. 預測收益的嘗試：做到的與做不到的
-3. 從真實預設出發的診斷：分類為什麼不準
-4. 回頭把量測做準：每個 rank 的時間組成
+<ArchTable :head="['部分', '要回答的問題', '目前的結果']" hot :rows="[
+  ['1 量測工具', '能不能看清楚程式在做什麼，又不干擾它', '可以，記錄經過檢查'],
+  ['2 預測收益', '能不能算出改一個設定會快多少', '部分準確，瓶頸是製造出來的'],
+  ['3 瓶頸分類', '能不能先判斷程式慢在哪一類', '比簡單基準差，計算與等待分不開'],
+  ['4 時間組成', '怎麼把計算與等待分開', '部分驗證，尚未完成'],
+]" />
 
 ---
 layout: section
@@ -211,33 +107,28 @@ question: 能不能看清楚程式在做什麼，又不干擾它？
 # 量測工具
 
 ---
-layout: textbook
-chapter: Part 1 · 背景
-class: adv ov
----
-
-# 背景名詞
-
-| 名詞 | 意思 |
-| --- | --- |
-| rank | 平行程式的一個行程，各自算一塊資料 |
-| MPI | rank 之間交換資料的函式庫介面 |
-| UCX、verbs | MPI 底下負責傳輸的兩層函式庫 |
-| 網卡（HCA） | InfiniBand 網卡，一台有 8 張 |
-| NUMA node | 一台機器分成 8 區，跨區讀記憶體較慢 |
-| 綁核 | 把每個 rank 固定在某些 CPU 核心上 |
-
----
 layout: figure
 chapter: Part 1 · 架構
 class: adv ov
 clicks: 2
-takeaway: tracer 在使用者空間攔截呼叫，寫進共享記憶體的環狀緩衝區（ring），另一個行程 ibmon 負責存檔與取樣網卡。
+takeaway: MPI 的資料經 UCP、UCT、verbs 到網卡（HCA）。tracer 攔截這些呼叫，由 ibmon 存檔。
 ---
 
 # ibtrace 的架構
 
 <OvArch />
+
+---
+layout: figure
+chapter: Part 1 · MPI 層
+class: adv ov
+clicks: 2
+takeaway: MPI 是 rank 交換資料的介面。C 與 Fortran 的呼叫路徑不同，兩條都攔截，記錄才完整。
+---
+
+# MPI 層：C 與 Fortran 兩條攔截路徑
+
+<MpiPaths />
 
 ---
 layout: textbook
@@ -267,56 +158,118 @@ clicks: 3
 layout: textbook
 chapter: Part 1 · 正確性
 class: adv ov
+clicks: 3
 ---
 
-# 記錄的正確性
+# 已知答案的測試：量到的等待和安排的相同
 
-| 檢查 | 做法 |
-| --- | --- |
-| 優化不改輸出 | 同一份輸入，優化前後的記錄逐筆相同 |
-| fork 之後 | 子行程的記錄帶自己的 pid |
-| 已知答案的 MPI 程式 | 算 X ms、等 Y ms，量出的時間對得上 |
-| 兩種傳輸路徑 | 共享記憶體與網卡路徑都測過 |
+<OvKnown />
 
 ::note::
-三次測試（預設傳輸、網卡路徑、新的計數器讀法）都通過判準。
+<Note :notes="[
+  ['自寫的測試程式：rank 0 計算 20 ms 後送出資料。', 'rank 1 從同一刻開始等。'],
+  ['rank 1 應該等約 20 ms，合格範圍在執行前訂好。'],
+  ['同一台的 rank 預設用共享記憶體傳資料。'],
+  ['強制改走網卡，再測一次。', '兩條路徑由不同的程式碼傳輸，所以分開測。'],
+]" />
 
 ---
-layout: rows
-chapter: Part 1 · 評估方法
+layout: textbook
+chapter: Part 1 · 正確性
 class: adv ov
-numbered: true
-reveal: true
-clicks: 3
-items:
-  - title: 事先寫定
-    text: 規則、清單與分析程式在看到結果之前凍結，結果出來後不改。
-  - title: 實際去改
-    text: 正確答案是真的做那個改變，重複執行，量出時間差與 95 % 區間。
-  - title: 和簡單基準比
-    text: 例如永遠回答同一個類別，比不過基準就算方法不夠好。
-  - title: 照實報告
-    text: 看到結果之後的修改都記成偏離，不改寫已經做完的判定。
+clicks: 4
 ---
 
-# 評估方法：後面每一部分都照這個做
+# 其他的正確性檢查
+
+<ArchTable :head="['要防止的錯誤', '檢查方法', '結果']" hot :rows="[
+  ['漏記或重複記', '和程式自己計時的 MPI 呼叫比對', '每個呼叫剛好一筆'],
+  ['時間對不上總和', 'MPI 內與 MPI 外的時間相加', '和總時間完全相等'],
+  ['子行程記到父行程', '<code>fork</code> 時清除記住的行程編號', '記錄帶子行程自己的編號'],
+  ['優化改變輸出', '同一份輸入，比對優化前後的輸出', '285 個緩衝區完全相同'],
+]" />
 
 ---
 layout: section
 number: 2
 chapter: Part 2 · 預測收益
 class: adv ov
-question: 只錄一次，能不能預測改一個設定會快多少？
+question: 看得清楚之後，能不能算出改一個設定會快多少？
 ---
 
 # 預測收益的嘗試
+
+---
+layout: rows
+chapter: Part 2 · 評估方法
+class: adv ov
+numbered: true
+reveal: true
+clicks: 3
+items:
+  - title: 先寫定規則
+    text: 設定清單、判斷標準與分析程式先存檔鎖定，再送出執行。
+  - title: 實際改設定
+    text: [例：MG 改成平均分散，新舊設定各執行 10 次。, 時間少 60.0 %，95 % 區間 56.4–63.2 %。]
+  - title: 和簡單基準比
+    text: [例：判斷 8 個程式慢在哪一類，工具答對 5 個。, 一律回答同一類可答對 6 個，所以工具不合格。]
+  - title: 寫明偏離
+    text: 例：原訂分類不合格就停止，後來改成先修正再重評一次，報告照實寫出。
+---
+
+# 評估方法：每一部分都用同一套規則
+
+---
+layout: textbook
+chapter: Part 2 · 程式
+class: adv ov
+clicks: 4
+---
+
+# LU（Lower-Upper Gauss-Seidel solver）的計算與通訊
+
+<p class="ov-goal">目的：模擬三維流體，依固定順序逐點更新，測試大量小訊息。</p>
+
+<OvAppLU />
+
+::note::
+<Note :notes="[
+  ['預測使用 MG、LU、BT，都出自 NPB。', '網格的一個切面，分給 16 個 rank。'],
+  ['更新一個點，要用左邊與上面剛算好的新值。', '這兩個點可能在隔壁的 rank，要等它送來。'],
+  ['從左上角開始。一個 rank 算完，才把邊界送給右邊與下面。', '號碼相同的點同時算。'],
+  ['再從右下角反方向掃一次。'],
+  ['每則訊息只有 40 bytes，訊息數量很多。'],
+]" />
+
+---
+layout: textbook
+chapter: Part 2 · 程式
+class: adv ov
+clicks: 5
+---
+
+# BT（Block Tri-diagonal solver）的計算與通訊
+
+<p class="ov-goal">目的：模擬三維流體，沿 x、y、z 逐線求解，測試少量大訊息。</p>
+
+<OvAppBT />
+
+::note::
+<Note :notes="[
+  ['空間分成 x（左右）、y（上下）、z（前後）。', '點的位置固定，每個點有 5 個未知數。'],
+  ['切成 27 格，9 個 rank 各負責 3 格，號碼相同的是同一個 rank。', '每往後一層，排法錯開一格。'],
+  ['沿 x：一格解完，把整個面送給右邊的格子。', '每一步 9 個 rank 都在計算。'],
+  ['沿 y：由上往下，9 個 rank 仍然都在計算。'],
+  ['沿 z：由前往後，送給下一層的同一格。', '三個方向都解完是一個時間步，訊息少而大。'],
+  ['對照：每個 rank 負責一整列。', '沿 y 時每一步只有 3 個 rank 在計算，其他 6 個在等。'],
+]" />
 
 ---
 layout: figure
 chapter: Part 2 · 想法
 class: adv ov
 clicks: 2
-takeaway: 每次同步都要等最慢的 rank，只有讓最慢的 rank 變快，才會省到時間（數字為舉例）。
+takeaway: 每次同步都要等最慢的 rank，只有讓最慢的 rank 變快，才會省到時間。
 ---
 
 # 關鍵路徑：只有最慢的 rank 變快才省時間
@@ -343,20 +296,25 @@ items:
 
 # 預測的做法
 
+::note::
+這一部分在另一個叢集執行，每台有 8 張網卡。
+
+改變也不同：移走干擾，或減少使用的網卡。
+
 ---
 layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: 五組的方向都對，但都低估約 100–145 ms。ΔT 為正代表改了之後變快。
+takeaway: 前三組是忙迴圈和 rank 1 共用一個核心，把忙迴圈移到隔壁核心。後兩組是 8 張網卡改用同側的 4 張或 2 張。五組的方向都對，但都低估約 100–145 ms。
 ---
 
-# 預測得到的：搶 CPU 與 BT 的網卡設定
+# 預測得到的：核心被佔用與 BT 的網卡設定
 
 <OvPredict :rows="[
-  { label: 'MG · CPU contention', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
-  { label: 'LU · CPU contention', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
-  { label: 'BT · CPU contention', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
+  { label: 'MG · busy loop on rank 1\'s core', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
+  { label: 'LU · busy loop on rank 1\'s core', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
+  { label: 'BT · busy loop on rank 1\'s core', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
   { label: 'BT · 8 NICs to 4 same-side', measured: 626.41, lo: 532.08, hi: 704.41, predicted: 501.49, status: 'ok' },
   { label: 'BT · 8 NICs to 2 same-side', measured: 760.87, lo: 677.80, hi: 846.35, predicted: 615.84, status: 'ok' },
 ]" :min="0" :max="2400" :step="400" />
@@ -366,7 +324,7 @@ layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: MG、LU 的網卡設定不是不預測就是模型出錯，NUMA 錯置與外來流量預測的方向或大小不對。
+takeaway: 前四組是 8 張網卡改用同側的 4 張或 2 張，模型不預測或出錯。後兩組是綁回靠近網卡的 CPU、停止外來流量，預測的方向或大小不對。
 ---
 
 # 預測不出或預測錯的
@@ -376,8 +334,8 @@ takeaway: MG、LU 的網卡設定不是不預測就是模型出錯，NUMA 錯置
   { label: 'MG · 8 NICs to 2 same-side', measured: 468.78, lo: 421.22, hi: 521.10, predicted: null, status: 'none' },
   { label: 'LU · 8 NICs to 4 same-side', measured: 404.01, lo: 379.48, hi: 474.21, predicted: null, status: 'error' },
   { label: 'LU · 8 NICs to 2 same-side', measured: 548.90, lo: 529.36, hi: 613.29, predicted: null, status: 'error' },
-  { label: 'LU · NUMA misplacement', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
-  { label: 'LU · competing traffic', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
+  { label: 'LU · bound to the far CPU', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
+  { label: 'LU · extra traffic on its NIC', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
 ]" :min="-100" :max="900" :step="100" />
 
 ---
@@ -409,17 +367,59 @@ class: adv ov
 
 # 教訓：要從使用者真實的預設出發
 
-預測模型的路線就此停止，改成在真實預設下找瓶頸。
+預測只在部分情況準確，瓶頸也是製造出來的。接下來改在真實的預設下，先判斷程式慢在哪一類。
 
 ---
 layout: section
 number: 3
 chapter: Part 3 · 真實預設
 class: adv ov
-question: 在大家實際用的設定下，瓶頸在哪，能不能自動判斷？
+question: 算不準收益時，能不能先判斷程式慢在哪一類？
 ---
 
 # 從真實預設出發的診斷
+
+---
+layout: textbook
+chapter: Part 3 · 程式
+class: adv ov
+clicks: 3
+---
+
+# allreduce（osu_allreduce）：集體歸約通訊
+
+<p class="ov-goal">目的：測量把所有 rank 的數字加總、再發給每個 rank 要花多久。</p>
+
+<OvAppColl kind="allreduce" />
+
+::note::
+<Note :notes="[
+  ['出自 OSU Micro-Benchmarks，只做通訊。', '4 個 rank 反覆呼叫 MPI_Allreduce 並計時。'],
+  ['每個 rank 的向量加總，演算法由 MPI 函式庫決定。'],
+  ['每個 rank 都拿到同一個總和。'],
+  ['E1：每次 4 MB，重複 200 次。'],
+]" />
+
+---
+layout: textbook
+chapter: Part 3 · 程式
+class: adv ov
+clicks: 3
+---
+
+# alltoall（osu_alltoall）：所有 rank 兩兩交換資料
+
+<p class="ov-goal">目的：測量每個 rank 都送一塊資料給每個 rank 要花多久。</p>
+
+<OvAppColl kind="alltoall" />
+
+::note::
+<Note :notes="[
+  ['4 個 rank。「0 to 2」是 rank 0 給 rank 2 的一塊。'],
+  ['每一塊送到目的地，像矩陣轉置。'],
+  ['每一對 rank 之間都有通訊。'],
+  ['E1：每次 1 MiB，重複 200 次。'],
+]" />
 
 ---
 layout: textbook
@@ -430,11 +430,8 @@ clicks: 4
 
 # 真實預設下的兩個發現
 
-<AdvStakes fix-label="平均分散到 8 個 NUMA node（固定規則）" crowd-label="集中在網卡旁（舊版的建議）" cond="4 台、每台 16 rank，各和預設（不綁核）比" />
+<AdvStakes fix-label="平均分散到 8 個 NUMA node（固定規則）" crowd-label="集中在網卡旁（舊版的建議）" cond="4 台、每台 16 rank 與 1 張網卡，各和預設比" />
 
-
-::note::
-LU、BT、MG 來自 NPB，allreduce、alltoall 來自 OSU。
 
 ---
 layout: figure
@@ -486,7 +483,7 @@ clicks: 2
 
 ::note::
 <Note :notes="[
-  ['三種情境，每個程式判斷一次類別。'],
+  ['三種情境，每個程式判斷一次類別。', '評估用另外選的程式，MG 只用在開發，不計分。'],
   ['分類正確的比例。'],
   ['簡單基準：一律回答「記憶體頻寬」，兩種情境都比分類好。', '試點與雙 NUMA 節點用修正前的規則，塞滿節點用修正後的規則，只跑了 2 個程式，沒有基準。'],
 ]" />
@@ -504,11 +501,36 @@ takeaway: CPU 常一邊算一邊等，只看總時間或總次數分不出這些
 <OvOverlap />
 
 ---
+layout: textbook
+chapter: Part 3 · 原因
+class: adv ov
+clicks: 3
+---
+
+# MG 變慢的原因：遠端記憶體只解釋一小部分
+
+<ArchCompare mode="bar" :min="0" :max="40" :base="0" :label-w="420"
+  :series="[{ name: '', at: 1 }]"
+  :rows="[
+    { label: 'spread, measured', values: [15.9694], text: ['16.0 s'], at: 1, hot: [1] },
+    { label: 'plus remote memory, estimated', values: [17.9651], text: ['18.0 s'], at: 2, hot: [2] },
+    { label: 'default, measured', values: [36.442], text: ['36.4 s'], at: 3, hot: [3] },
+  ]" />
+
+::note::
+<Note :notes="[
+  ['MG 重複 600 圈的執行時間，各執行 10 次取中位數。'],
+  ['平均分散：資料都在 rank 自己的 NUMA node。'],
+  ['預設下 47 % 的資料在別的 NUMA node。', '用實測的跨區代價估計，時間只多 12.5 %。'],
+  ['實際多出 20.5 s，其中約 2.0 s 來自遠端記憶體。', '其餘的原因還分不出來，要先量出時間組成。'],
+]" />
+
+---
 layout: section
 number: 4
 chapter: Part 4 · 時間組成
 class: adv ov
-question: 每個 rank 的時間，各花在 CPU、記憶體、網路、Disk 多少？
+question: 怎麼把計算與等待分開，知道時間花在哪裡？
 ---
 
 # 回頭把量測做準
@@ -563,18 +585,6 @@ clicks: 2
   ['只在等或沒在等：差最多 2.8 %。', '只在等的四個程式，計數器與參考值的排序相同。'],
   ['邊算邊等：重疊越多，計數器偏高越多。'],
 ]" />
-
----
-layout: figure
-chapter: Part 4 · MPI 層
-class: adv ov
-clicks: 2
-takeaway: C 與 Fortran 進來是兩條不同的路，兩條都攔截，才看得到每個 MPI 呼叫的起點與終點。
----
-
-# MPI 層：C 與 Fortran 兩條攔截路徑
-
-<MpiPaths />
 
 ---
 layout: textbook
@@ -640,9 +650,25 @@ class: adv ov
 | 部分 | 已驗證 | 未驗證或不成立 |
 | --- | --- | --- |
 | 量測工具 | 干擾小，記錄正確 | — |
-| 預測收益 | 搶 CPU、BT 網卡 | 製造的瓶頸之外 |
+| 預測收益 | 核心被佔用、BT 網卡 | 製造的瓶頸之外 |
 | 分類 | — | 比簡單基準差 |
 | 時間組成 | 只在等、沒在等、MPI 邊界 | 重疊、Disk、多執行緒 |
+
+---
+layout: textbook
+chapter: Summary · 回到問題
+class: adv ov
+clicks: 4
+---
+
+# 回到 MG：目前能回答的與不能回答的
+
+<ArchTable :head="['問題', '目前的答案', '依據']" hot :rows="[
+  ['哪種擺放較快', '平均分散，時間少 60.0 %', '實際執行'],
+  ['能不能事先算出來', '沒有測過擺放的改變', '模型只評估其他改變'],
+  ['慢在哪一類', '沒有正式的判斷', '評估用的是其他程式'],
+  ['為什麼變快', '遠端記憶體只占一小部分，其餘未知', '還沒有 MG 的時間組成'],
+]" />
 
 ---
 layout: rows

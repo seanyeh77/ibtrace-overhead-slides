@@ -30,7 +30,7 @@ const allProgs = [
 const progs = props.only ? allProgs.filter((p) => props.only.includes(p.name)) : allProgs
 const N = progs.length
 const W = props.width
-const D0 = 0.3, D1 = 1.8, X0 = N > 1 ? 230 : 150, X1 = W - 40
+const D0 = 0.2, D1 = 1.8, X0 = N > 1 ? 230 : 150, X1 = W - 40
 const x = (t) => X0 + ((t - D0) / (D1 - D0)) * (X1 - X0)
 const XB = x(1)
 const ROW = 72, Y0 = 92

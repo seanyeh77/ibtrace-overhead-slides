@@ -7,14 +7,15 @@ import { useClicks } from '../utils/clicks.js'
 // direction is cut into p parts, and rank (i, j) owns cell (i + c, j - c, c) for c = 0 .. p-1 (all mod p).
 // Drawn: p = 3, so 9 ranks and 27 cells; the cube is opened into 3 slices, front to back. A round marker is a rank
 // and stands on the cell it computes at that time; the schedule on the right shows who computes at each time.
-// Step 0: the closed cube, the ranks at home. 1, 2, 3: the solve along x at time 1, 2, 3.
-// 4, 5: along y and z, times 1 to 3 played in one click.
-// 6: contrast, each rank owns a whole x row: along y only 3 of the 9 ranks compute at a time, the rest stay home.
+// Step 0: the closed cube, the ranks at home. 1: the cube opens, every cell shows its rank; the 3 cells of rank 0
+// keep a thick outline from here on, so its marker is seen to move between its own cells only.
+// 2, 3, 4: the solve along x at time 1, 2, 3. 5, 6: along y and z, times 1 to 3 played in one click.
+// 7: contrast, not BT: each rank owns a whole x row: along y only 3 of the 9 ranks compute at a time, the rest stay home.
 const P = 3, IDX = [0, 1, 2], TIME_MS = 1000
 const clk = useClicks('OvAppBT')
 const s = computed(() => clk.value)
-const contrast = computed(() => s.value >= 6)
-const axis = computed(() => (s.value === 4 || s.value >= 6 ? 'y' : s.value === 5 ? 'z' : 'x'))
+const contrast = computed(() => s.value >= 7)
+const axis = computed(() => (s.value === 5 || s.value >= 7 ? 'y' : s.value === 6 ? 'z' : 'x'))
 
 // time 0..2: one per click along x; played for the other solves, only when going forward
 const played = ref(P - 1)
@@ -23,19 +24,19 @@ const stop = () => { timers.forEach(clearTimeout); timers = [] }
 watch(s, (n, o) => {
   stop()
   played.value = P - 1
-  if (n !== o + 1 || n < 4) return
+  if (n !== o + 1 || n < 5) return
   played.value = 0
   for (const t of [1, 2]) timers.push(setTimeout(() => { played.value = t }, t * TIME_MS))
 }, { flush: 'sync' })
 onBeforeUnmount(stop)
-const now = computed(() => (s.value === 0 ? -1 : s.value <= 3 ? s.value - 1 : played.value))
-const busy = computed(() => (s.value >= 4 && played.value < P - 1 ? '' : undefined))
+const now = computed(() => (s.value <= 1 ? -1 : s.value <= 4 ? s.value - 2 : played.value))
+const busy = computed(() => (s.value >= 5 && played.value < P - 1 ? '' : undefined))
 
 const owner = (c) => (contrast.value ? c.y + P * c.z : ((c.x - c.z + P) % P) + P * ((c.y + c.z) % P))
 const cells = []
 for (const z of IDX) for (const y of IDX) for (const x of IDX) cells.push({ x, y, z })
 const state = (c) => (c[axis.value] === now.value ? 'now' : c[axis.value] < now.value ? 'done' : '')
-const known = (c) => s.value >= 4 || c.x < now.value     // the number stays on a cell its rank has computed
+const known = computed(() => s.value >= 1)      // the number in a cell is the rank that owns it
 
 // slices: slice z at base + z * offset; the offset is small while the cube is closed
 const C = 74, S = P * C, GAP = 30, UP = 40, BX = 62, BY = 176
@@ -56,7 +57,9 @@ const spot = (r) => {
   return { x: BX + c.z * (S + GAP) + (c.x + 0.5) * C, y: BY - c.z * UP + (c.y + 0.5) * C }
 }
 const active = computed(() => ranks.filter((r) => now.value >= 0 && works(r, now.value).length).length)
-const opening = computed(() => (s.value === 1 ? 'var(--mo-move)' : '0ms'))
+const head = computed(() => (s.value <= 1 ? 'number = the rank that owns the cell'
+  : contrast.value ? `not BT: one rank per row, along y, time ${now.value + 1}`
+  : `solve ${'xyz'.indexOf(axis.value) + 1} of 3: along ${axis.value}, time ${now.value + 1}`))
 </script>
 
 <template>
@@ -70,23 +73,24 @@ const opening = computed(() => (s.value === 1 ? 'var(--mo-move)' : '0ms'))
       </marker>
     </defs>
 
-    <text x="0" y="26" class="em fade" :style="{ opacity: s >= 1 ? 1 : 0 }">along {{ axis }}, time {{ Math.max(now, 0) + 1 }}</text>
+    <text x="0" y="26" class="em fade" :style="{ opacity: s >= 1 ? 1 : 0 }">{{ head }}</text>
     <g v-for="z in back" :key="'s' + z" class="mv" :style="{ transform: `translate(${BX + z * off.x}px, ${BY + z * off.y}px)` }">
       <g v-for="c in cells.filter((k) => k.z === z)" :key="c.x + '' + c.y" :transform="`translate(${c.x * C} ${c.y * C})`">
         <rect :width="C" :height="C" class="cell" :class="state(c)" />
         <template v-for="a in DOT" :key="a"><circle v-for="b in DOT" :key="b" :cx="a" :cy="b" r="4.5" class="pt" /></template>
-        <text :x="C / 2" :y="C / 2 + 9" text-anchor="middle" class="num fade" :style="{ opacity: known(c) ? 1 : 0 }">{{ owner(c) }}</text>
+        <text :x="C / 2" :y="C / 2 + 9" text-anchor="middle" class="num fade" :style="{ opacity: known ? 1 : 0 }">{{ owner(c) }}</text>
       </g>
       <template v-for="t in bounds" :key="'b' + t">
         <path v-for="i in IDX" :key="'x' + i" :d="`M${(t + 1) * C - 13} ${(i + 0.5) * C}h25`" class="big fade" marker-end="url(#ovbt-arw)" :style="arrow('x', t)" />
         <path v-for="i in IDX" :key="'y' + i" :d="`M${(i + 0.5) * C} ${(t + 1) * C - 13}v25`" class="big fade" marker-end="url(#ovbt-arw)" :style="arrow('y', t)" />
       </template>
+      <rect v-for="c in cells.filter((k) => k.z === z && owner(k) === 0)" :key="'o' + c.x + c.y" :x="c.x * C + 3" :y="c.y * C + 3" :width="C - 6" :height="C - 6" class="own fade" :style="{ opacity: known ? 1 : 0 }" />
     </g>
     <path v-for="t in bounds" :key="'z' + t" :d="`M${BX + t * (S + GAP) + S - 10} ${BY - t * UP + S / 2 - 32}l46 -8`" class="big fade" marker-end="url(#ovbt-arw)" :style="arrow('z', t)" />
 
     <!-- axes -->
     <path :d="`M${BX} ${BY + S + 26}h${S}`" class="ax" marker-end="url(#ovbt-ax)" />
-    <text :x="BX + S / 2" :y="BY + S + 58" text-anchor="middle" class="lab axl" :class="{ on: s >= 1 && axis === 'x' }">x</text>
+    <text :x="BX + S / 2" :y="BY + S + 58" text-anchor="middle" class="lab axl" :class="{ on: s >= 2 && axis === 'x' }">x</text>
     <path :d="`M${BX - 24} ${BY}v${S}`" class="ax" marker-end="url(#ovbt-ax)" />
     <text :x="BX - 48" :y="BY + S / 2 + 8" text-anchor="middle" class="lab axl" :class="{ on: axis === 'y' }">y</text>
     <g class="fade" :style="{ opacity: s === 0 ? 1 : 0 }">
@@ -107,10 +111,10 @@ const opening = computed(() => (s.value === 1 ? 'var(--mo-move)' : '0ms'))
       <rect v-for="t in IDX" :key="t" :x="TX + t * (TW + TG)" :y="RY + r * RP" :width="TW" :height="RH" class="slot"
         :class="now >= t && works(r, t).length ? (now === t ? 'now' : 'done') : ''" />
     </g>
-    <text :x="RX" :y="RY + 9 * RP + 40" class="em fade" :style="{ opacity: s >= 1 ? 1 : 0 }">computing now: {{ active }} of 9 ranks</text>
+    <text :x="RX" :y="RY + 9 * RP + 40" class="em fade" :style="{ opacity: s >= 2 ? 1 : 0 }">computing now: {{ active }} of 9 ranks</text>
 
     <!-- the ranks -->
-    <g v-for="r in ranks" :key="'m' + r" class="mv" :style="{ transform: `translate(${spot(r).x}px, ${spot(r).y}px)`, transitionDelay: opening }">
+    <g v-for="r in ranks" :key="'m' + r" class="mv" :style="{ transform: `translate(${spot(r).x}px, ${spot(r).y}px)` }">
       <circle r="17" class="rk" :class="{ low: r < 3 }" />
       <text y="8" text-anchor="middle" class="rkn" :class="{ low: r < 3 }">{{ r }}</text>
     </g>
@@ -118,12 +122,15 @@ const opening = computed(() => (s.value === 1 ? 'var(--mo-move)' : '0ms'))
     <!-- legend -->
     <g transform="translate(0 548)">
       <circle cx="14" cy="8" r="4.5" class="pt" /><text x="30" y="17" class="cap">grid point</text>
-      <circle cx="194" cy="9" r="13" class="rk low" /><text x="218" y="17" class="cap">rank 0 to 2</text>
-      <circle cx="384" cy="9" r="13" class="rk" /><text x="408" y="17" class="cap">other ranks</text>
+      <circle cx="173" cy="9" r="13" class="rk low" /><text x="196" y="17" class="cap">rank 0 to 2</text>
+      <circle cx="343" cy="9" r="13" class="rk" /><text x="366" y="17" class="cap">other ranks</text>
       <g class="fade" :style="{ opacity: s >= 1 ? 1 : 0 }">
-        <rect x="590" y="-4" width="26" height="26" class="cell now" /><text x="628" y="17" class="cap">computing</text>
-        <rect x="790" y="-4" width="26" height="26" class="cell done" /><text x="828" y="17" class="cap">done</text>
-        <path d="M930 9h44" class="big" marker-end="url(#ovbt-arw)" /><text x="990" y="17" class="cap">send cell face</text>
+        <rect x="506" y="-3" width="24" height="24" class="own" /><text x="542" y="17" class="cap">cells of rank 0</text>
+      </g>
+      <g class="fade" :style="{ opacity: s >= 2 ? 1 : 0 }">
+        <rect x="724" y="-4" width="26" height="26" class="cell now" /><text x="762" y="17" class="cap">computing</text>
+        <rect x="894" y="-4" width="26" height="26" class="cell done" /><text x="932" y="17" class="cap">done</text>
+        <path d="M1010 9h44" class="big" marker-end="url(#ovbt-arw)" /><text x="1070" y="17" class="cap">send cell face</text>
       </g>
     </g>
   </svg>
@@ -145,6 +152,7 @@ const opening = computed(() => (s.value === 1 ? 'var(--mo-move)' : '0ms'))
 .rk.low { fill: var(--tb-teal); }
 .rkn { font-size: 24px; font-weight: 600; fill: var(--tb-ink); }
 .rkn.low { fill: #ffffff; }
+.own { fill: none; stroke: var(--tb-teal); stroke-width: 5; }
 .pt { fill: #aeacac; }
 .ax { fill: none; stroke: #333333; stroke-width: 2; }
 .big { fill: none; stroke: var(--tb-teal); stroke-width: 6; }

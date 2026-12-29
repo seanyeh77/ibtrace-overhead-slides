@@ -9,7 +9,8 @@ import { useClicks } from '../utils/clicks.js'
 // communications is kept large and fewer messages are sent".
 // Drawn: one 2-D slice, 3 ranks, 9 cells, 2 x 2 points each.
 // Step 0: cells, owners, the 5 unknowns of a point. 1: one x line. 2: solve along x, column by column, every
-// rank busy each time. 3: along y. 4: then z; few, large messages.
+// rank busy each time. 3: along y. 4: along z, from this slice to the next ones (three small slices on the right, the
+// first is the big one; no arrows inside a slice); few, large messages.
 const clk = useClicks('OvAppBT')
 const s = computed(() => clk.value)
 const fwd = ref(true)   // cells take their turn only going forward; going back they change at once
@@ -32,6 +33,9 @@ const kind = (p) => {
 }
 const wait = (step, t) => (fwd.value && s.value === step ? `${t * MS}ms` : '0ms')
 const cellWait = (c) => (s.value === 2 ? wait(2, c.j) : '0ms')
+// Step 4: the slices along z. Same cell, next slice = next rank.
+const ZC = 50, ZS = 200, ZY = 170
+const slices = [0, 1, 2].map((k) => ({ k, x: LX - 14 + k * ZS, cells: cells.map((c) => ({ x: c.j * ZC, y: c.i * ZC, r: (c.r + k) % 3 })) }))
 const qs = ['density', 'momentum x', 'momentum y', 'momentum z', 'energy']
 </script>
 
@@ -47,8 +51,8 @@ const qs = ['density', 'momentum x', 'momentum y', 'momentum z', 'energy']
     <path :d="`M${PX[0]} ${STEP + PY[0]}H${2 * STEP + PX[1]}`" class="line fade" :style="{ opacity: s === 1 || s === 2 ? 1 : 0 }" />
     <path :d="`M${STEP + PX[0]} ${PY[0]}V${2 * STEP + PY[1]}`" class="line fade" :style="{ opacity: s === 3 ? 1 : 0 }" />
     <circle v-for="(p, k) in pts" :key="'p' + k" :cx="p.x" :cy="p.y" r="16" class="pt" :class="kind(p)" />
-    <path v-for="(a, k) in xs" :key="'x' + k" :d="a.d" class="big fade" marker-end="url(#ovbt-arw)" :style="{ opacity: s === 2 || s >= 4 ? 1 : 0, transitionDelay: wait(2, a.t + 0.6) }" />
-    <path v-for="(a, k) in ys" :key="'y' + k" :d="a.d" class="big fade" marker-end="url(#ovbt-arw)" :style="{ opacity: s >= 3 ? 1 : 0, transitionDelay: wait(3, a.t + 0.6) }" />
+    <path v-for="(a, k) in xs" :key="'x' + k" :d="a.d" class="big fade" marker-end="url(#ovbt-arw)" :style="{ opacity: s === 2 ? 1 : 0, transitionDelay: wait(2, a.t + 0.6) }" />
+    <path v-for="(a, k) in ys" :key="'y' + k" :d="a.d" class="big fade" marker-end="url(#ovbt-arw)" :style="{ opacity: s === 3 ? 1 : 0, transitionDelay: wait(3, a.t + 0.6) }" />
 
     <g class="fade" :style="{ opacity: s === 0 ? 1 : 0 }">
       <circle :cx="LX" cy="22" r="14" class="pt me" />
@@ -67,7 +71,18 @@ const qs = ['density', 'momentum x', 'momentum y', 'momentum z', 'energy']
     </g>
     <text :x="LX + 32" y="78" class="cap fade" :style="{ opacity: s === 2 ? 1 : 0 }">every column has all 3 ranks</text>
     <text :x="LX + 32" y="78" class="cap fade" :style="{ opacity: s === 3 ? 1 : 0 }">every row has all 3 ranks</text>
-    <text :x="LX + 32" y="78" class="cap fade" :style="{ opacity: s >= 4 ? 1 : 0 }">x, y, z, then the next time step</text>
+    <text :x="LX + 32" y="78" class="cap fade" :style="{ opacity: s >= 4 ? 1 : 0 }">along z, to the same cell of the next slice</text>
+    <g class="fade" :style="{ opacity: s >= 4 ? 1 : 0 }">
+      <g v-for="z in slices" :key="'z' + z.k" :transform="`translate(${z.x} ${ZY})`">
+        <template v-for="(c, i) in z.cells" :key="i">
+          <rect :x="c.x" :y="c.y" :width="ZC" :height="ZC" class="cell" :class="{ act: s >= 4 }" :style="{ transitionDelay: wait(4, z.k) }" />
+          <text :x="c.x + ZC / 2" :y="c.y + ZC / 2 + 8" text-anchor="middle" class="lab">{{ c.r }}</text>
+        </template>
+        <text :x="1.5 * ZC" :y="3 * ZC + 34" text-anchor="middle" class="cap">slice {{ z.k + 1 }}</text>
+        <path v-if="z.k < 2" :d="`M${3 * ZC + 6} ${1.5 * ZC}h${ZS - 3 * ZC - 14}`" class="big fade" marker-end="url(#ovbt-arw)" :style="{ opacity: s >= 4 ? 1 : 0, transitionDelay: wait(4, z.k + 0.6) }" />
+      </g>
+      <text :x="LX - 14" :y="ZY + 3 * ZC + 82" class="cap">number = rank, slice 1 is the one on the left</text>
+    </g>
     <g class="fade" :style="{ opacity: s >= 4 ? 1 : 0 }">
       <text :x="LX - 14" y="530" class="cap">each message:</text>
       <text :x="LX - 14" y="568" class="em">a whole cell face</text>

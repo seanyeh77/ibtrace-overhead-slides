@@ -4,7 +4,8 @@ import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 import { tex } from '../utils/tex.js'
 
-// Overview, programs chapter: what MG computes. One two-grid cycle on a 2-D model problem, computed here.
+// Not on a slide now (OvCalcMG is); kept because NOTES-overview.md quotes its numbers.
+// What MG computes. One two-grid cycle on a 2-D model problem, computed here.
 // A square plate, left edge held at 100, other edges at 0; each inner point = average of its four
 // neighbours. Start: all inner points 0.
 // Step 1: K1 Jacobi sweeps on the fine grid. The error left over (answer - current) is smooth.

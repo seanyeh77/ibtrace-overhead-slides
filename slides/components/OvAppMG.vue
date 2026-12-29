@@ -50,7 +50,7 @@ const arrows = stops.slice(1).map((b, i) => {
   return { d, at: b.at }
 })
 
-// The first map shares a view-transition-name with the fine grid on the previous slide (OvCalcMGcycle),
+// The first map shares a view-transition-name with the fine grid on the previous slide (OvCalcMG),
 // so the page change morphs one into the other. Named only in the main slide view, never in previews.
 const { $renderContext } = useSlideContext()
 const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-mg-grid; view-transition-class: ov-shared' : ''))

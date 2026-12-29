@@ -59,7 +59,7 @@ layout: figure
 chapter: Classify · 共同的量
 class: adv
 clicks: 2
-takeaway: 示意圖。skip 跳過的啟動、segment 區段、sync 同步點
+takeaway: skip 跳過的啟動、segment 區段、sync 同步點（數字為舉例）
 ---
 
 # 共同的量 - 關鍵 rank 的通訊時間比例
@@ -219,7 +219,7 @@ layout: figure
 chapter: Classify · 三種結果
 class: adv
 clicks: 3
-takeaway: Triggered 觸發、Not triggered 沒觸發、Not measurable 量不到、gain 收益、示意圖
+takeaway: Triggered 觸發、Not triggered 沒觸發、Not measurable 量不到、gain 收益（數字為舉例）
 ---
 
 # 三種結果 - 由 95 % 區間和 3 % 決定

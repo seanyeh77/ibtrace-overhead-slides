@@ -275,29 +275,25 @@ takeaway: 每次同步都要等最慢的 rank，只有讓最慢的 rank 變快�
 <OvCritical />
 
 ---
-layout: rows
+layout: textbook
 chapter: Part 2 · 做法
 class: adv ov
-numbered: true
-reveal: true
-clicks: 3
-items:
-  - title: 依主迴圈切段
-    text: 主迴圈的每一圈當一段，各 rank 逐圈對齊。
-  - title: 算每圈少花多少
-    text: 例：有別的程式搶 CPU，就扣掉排隊等 CPU 的時間。
-  - title: 取最慢的 rank
-    text: 同一圈只看最慢的 rank，因為其他 rank 要等它。
-  - title: 加總
-    text: 所有圈加起來，再加上迴圈前後的部分。
+clicks: 5
 ---
 
-# 預測的做法
+# 預測的做法：切成一圈一圈，逐圈計算再加總
+
+<OvLoop />
 
 ::note::
-這一部分在另一個叢集執行，每台有 8 張網卡。
-
-測試的改變：移走搶 CPU 或佔用網卡的程式、把 rank 移回網卡旁、減少使用的網卡。
+<Note :notes="[
+  ['一個 rank 的 MPI 呼叫，依時間排列。'],
+  ['同一串呼叫一再出現，就是程式的主迴圈。', '從每一串的第一個呼叫切開。'],
+  ['每個 rank 各自切，再用第幾圈對齊。', '圈數不同就對不齊，整段當成一圈。'],
+  ['例：有別的程式搶 rank 1 的 CPU，扣掉它排隊等 CPU 的時間。'],
+  ['其他 rank 要等最慢的，所以每圈只比最慢的前後差多少。', '第 3 圈最慢的是 rank 2，沒有省到。'],
+  ['每圈省下的加總，再加上迴圈前後的部分。', '這一部分在另一個叢集執行，每台有 8 張網卡。'],
+]" />
 
 ---
 layout: figure

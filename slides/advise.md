@@ -47,7 +47,7 @@ layout: figure
 chapter: Design · advise
 class: adv
 clicks: 4
-takeaway: Classify 分類、Candidates 候選、Probe runs 探測執行、A/B + confirm 驗證與確認
+takeaway: Classify 分類、Candidates 候選、Test runs 改設定測試、Compare, repeat 比較兩批
 ---
 
 # advise - 先分類，再驗證後才建議

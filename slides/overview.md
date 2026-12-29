@@ -67,7 +67,7 @@ clicks: 3
 # 現有工具回答時間花在哪，不回答改了會快多少
 
 <ArchTable :head="['做法', '回答的問題', '缺少的']" hot :rows="[
-  ['硬體計數器（<code>perf</code>）', 'CPU 在算還是在等', '和設定的關係'],
+  ['硬體計數器（<code>perf</code>）', 'CPU 在算還是在等', '該改哪個設定'],
   ['MPI profiler', '每種通訊佔多少時間', '改了能省多少'],
   ['每種設定都跑一次', '哪個最快', '組合太多，每次佔整台機器'],
 ]" />
@@ -77,7 +77,7 @@ clicks: 3
   ['三種現有做法。'],
   ['計數器看得到 CPU 在算還是在等。'],
   ['profiler 看得到時間花在哪種通訊。'],
-  ['這個專題的目標：只錄一次，指出要改哪個設定，並用實際執行確認。'],
+  ['這個專題的目標：記錄一次執行，指出該改哪個設定，再實際執行確認。'],
 ]" />
 
 ---
@@ -90,10 +90,10 @@ clicks: 4
 # 報告內容：不改程式碼，改哪裡會變快
 
 <ArchTable :head="['部分', '要回答的問題', '目前的結果']" hot :rows="[
-  ['1 量測工具', '能不能看清楚程式在做什麼，又不干擾它', '可以，記錄經過檢查'],
-  ['2 預測收益', '能不能算出改一個設定會快多少', '部分準確，瓶頸是製造出來的'],
-  ['3 瓶頸分類', '能不能先判斷程式慢在哪一類', '比簡單基準差，計算與等待分不開'],
-  ['4 時間組成', '怎麼把計算與等待分開', '部分驗證，尚未完成'],
+  ['1 量測工具', '能不能記錄時間花在哪裡，又不影響程式', '記錄正確，執行時間多 0–21 %'],
+  ['2 預測收益', '能不能算出改一個設定會快多少', '部分算得準，只測過刻意放慢的程式'],
+  ['3 瓶頸分類', '能不能先判斷程式慢在哪一類', '正確率低於一律回答記憶體頻寬'],
+  ['4 時間組成', '怎麼把計算與等待分開', '測試程式量得出來，正式規模還沒量'],
 ]" />
 
 ---
@@ -101,7 +101,7 @@ layout: section
 number: 1
 chapter: Part 1 · 量測工具
 class: adv ov
-question: 能不能看清楚程式在做什麼，又不干擾它？
+question: 能不能記錄時間花在哪裡，又不影響程式？
 ---
 
 # 量測工具
@@ -111,7 +111,7 @@ layout: figure
 chapter: Part 1 · 架構
 class: adv ov
 clicks: 2
-takeaway: MPI 的資料經 UCP、UCT、verbs 到網卡（HCA）。tracer 攔截這些呼叫，由 ibmon 存檔。
+takeaway: 資料經三層函式庫到網卡（HCA），libibtrace 攔截呼叫，ibmon 行程負責存檔。
 ---
 
 # ibtrace 的架構
@@ -137,21 +137,22 @@ class: adv ov
 clicks: 3
 ---
 
-# 量測的代價，以及它改不改變答案
+# 開 tracer 多花的時間，以及會不會影響結論
 
-<ArchTable :head="['項目', '實測']" :at="[1, 1, 2, 3]" hot :rows="[
-  ['每個 MPI 呼叫：包裝、寫記錄', '23 ns、48 ns'],
-  ['每個 MPI 呼叫：讀計數器', '99 ns'],
-  ['整個執行：開 tracer 多出的時間', '0–21 %，幾乎固定'],
-  ['開與不開 tracer，瓶頸造成的變慢', '比值中位數 1.02（32 對）'],
+<ArchTable :head="['項目', '實測']" :at="[1, 1, 1, 2, 3]" hot :rows="[
+  ['攔截：呼叫先進 tracer，再轉給 MPI', '每次 23 ns'],
+  ['寫記錄：呼叫名稱、開始與結束時間', '每次 48 ns'],
+  ['讀 CPU 計數器：分出計算與等待', '每次 99 ns'],
+  ['整個程式多出的時間', '0–21 %'],
+  ['開 tracer 時的變慢 ÷ 不開時的變慢', '中位數 1.02'],
 ]" />
 
 ::note::
 <Note :notes="[
-  ['前兩列是目前的版本，後兩列是預測模型評估時的版本與叢集。'],
-  ['每個 MPI 呼叫多花的時間。'],
-  ['整個執行多出的時間，幾乎固定。'],
-  ['比值接近 1：開 tracer 不改變瓶頸大小，例外是 NUMA 錯置（0.79）。'],
+  ['程式本身不改，由 tracer 在每個 MPI 呼叫記錄。'],
+  ['每個 MPI 呼叫多做的三件事。'],
+  ['約多 120–275 ms，程式越短，比例越高。', '這列與下一列是較早的版本，在另一個叢集。'],
+  ['故意放慢程式，開與不開 tracer 各量一次變慢多少。', '接近 1：不影響結論。例外：rank 離網卡較遠時是 0.79。'],
 ]" />
 
 ---
@@ -180,13 +181,13 @@ class: adv ov
 clicks: 4
 ---
 
-# 其他的正確性檢查
+# 記錄的四種可能錯誤與檢查結果
 
 <ArchTable :head="['要防止的錯誤', '檢查方法', '結果']" hot :rows="[
   ['漏記或重複記', '和程式自己計時的 MPI 呼叫比對', '每個呼叫剛好一筆'],
   ['時間對不上總和', 'MPI 內與 MPI 外的時間相加', '和總時間完全相等'],
-  ['子行程記到父行程', '<code>fork</code> 時清除記住的行程編號', '記錄帶子行程自己的編號'],
-  ['優化改變輸出', '同一份輸入，比對優化前後的輸出', '285 個緩衝區完全相同'],
+  ['子行程的記錄算到父行程', '<code>fork</code> 之後重新取得行程編號', '記錄帶子行程自己的編號'],
+  ['加速 tracer 後，寫出的名稱變了', '同一份輸入，比對加速前後寫出的名稱', '285 次寫入完全相同'],
 ]" />
 
 ---
@@ -194,7 +195,7 @@ layout: section
 number: 2
 chapter: Part 2 · 預測收益
 class: adv ov
-question: 看得清楚之後，能不能算出改一個設定會快多少？
+question: 有了記錄，能不能算出改一個設定會快多少？
 ---
 
 # 預測收益的嘗試
@@ -211,9 +212,9 @@ items:
     text: 設定清單、判斷標準與分析程式先存檔鎖定，再送出執行。
   - title: 實際改設定
     text: [例：MG 改成平均分散，新舊設定各執行 10 次。, 時間少 60.0 %，95 % 區間 56.4–63.2 %。]
-  - title: 和簡單基準比
-    text: [例：判斷 8 個程式慢在哪一類，工具答對 5 個。, 一律回答同一類可答對 6 個，所以工具不合格。]
-  - title: 寫明偏離
+  - title: 和不看程式的答法比
+    text: [例：判斷 8 個程式慢在哪一類，工具答對 5 個。, 一律回答記憶體頻寬可答對 6 個，所以工具不合格。]
+  - title: 寫出改過的規則
     text: 例：原訂分類不合格就停止，後來改成先修正再重評一次，報告照實寫出。
 ---
 
@@ -245,7 +246,7 @@ clicks: 4
 layout: textbook
 chapter: Part 2 · 程式
 class: adv ov
-clicks: 5
+clicks: 6
 ---
 
 # BT（Block Tri-diagonal solver）的計算與通訊
@@ -256,12 +257,13 @@ clicks: 5
 
 ::note::
 <Note :notes="[
-  ['空間分成 x（左右）、y（上下）、z（前後）。', '點的位置固定，每個點有 5 個未知數。'],
-  ['切成 27 格，9 個 rank 各負責 3 格，號碼相同的是同一個 rank。', '每往後一層，排法錯開一格。'],
-  ['沿 x：一格解完，把整個面送給右邊的格子。', '每一步 9 個 rank 都在計算。'],
-  ['沿 y：由上往下，9 個 rank 仍然都在計算。'],
-  ['沿 z：由前往後，送給下一層的同一格。', '三個方向都解完是一個時間步，訊息少而大。'],
-  ['對照：每個 rank 負責一整列。', '沿 y 時每一步只有 3 個 rank 在計算，其他 6 個在等。'],
+  ['x 左右、y 上下、z 前後，切成 27 格。', '點的位置固定，每個點有 5 個未知數。', '9 個 rank 各負責 3 格。'],
+  ['沿 x 的第 1 個時間：每個 rank 各算最左邊的一格。'],
+  ['第 2 個時間：把算完的面送給右邊的格子。', '每個 rank 改算自己的另一格。'],
+  ['第 3 個時間：每個 rank 算自己的最後一格。', '三個時間都沒有 rank 在等。'],
+  ['沿 y 由上往下，9 個 rank 仍然一直在計算。'],
+  ['沿 z 由前往後，送給下一層的同一格。', '三個方向都解完是一個時間步，訊息少而大。'],
+  ['對照：每個 rank 負責一整列。', '沿 y 時每個時間只有 3 個 rank 在計算，其他 6 個在等。'],
 ]" />
 
 ---
@@ -284,10 +286,10 @@ numbered: true
 reveal: true
 clicks: 3
 items:
-  - title: 切成一圈一圈
-    text: 找出主迴圈，用第幾圈對齊各 rank。
-  - title: 算每圈省多少
-    text: 每個 rank、每一圈，各算拿掉瓶頸後少花的時間。
+  - title: 依主迴圈切段
+    text: 主迴圈的每一圈當一段，各 rank 逐圈對齊。
+  - title: 算每圈少花多少
+    text: 例：有別的程式搶 CPU，就扣掉排隊等 CPU 的時間。
   - title: 取最慢的 rank
     text: 同一圈只看最慢的 rank，因為其他 rank 要等它。
   - title: 加總
@@ -299,24 +301,26 @@ items:
 ::note::
 這一部分在另一個叢集執行，每台有 8 張網卡。
 
-改變也不同：移走干擾，或減少使用的網卡。
+測試的改變：移走搶 CPU 或佔用網卡的程式、把 rank 移回網卡旁、減少使用的網卡。
 
 ---
 layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: 前三組是忙迴圈和 rank 1 共用一個核心，把忙迴圈移到隔壁核心。後兩組是 8 張網卡改用同側的 4 張或 2 張。五組的方向都對，但都低估約 100–145 ms。
+takeaway: |-
+  前三組：有個只跑空迴圈的程式和 rank 1 搶同一個核心，把它移到隔壁核心。
+  後兩組：每個 rank 原本用全部 8 張網卡，改成只用同一顆 CPU 旁的 4 張或 2 張。
 ---
 
-# 預測得到的：核心被佔用與 BT 的網卡設定
+# 預測得到的五組：都會變快，但都少估約 100–145 ms
 
 <OvPredict :rows="[
-  { label: 'MG · busy loop on rank 1\'s core', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
-  { label: 'LU · busy loop on rank 1\'s core', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
-  { label: 'BT · busy loop on rank 1\'s core', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
-  { label: 'BT · 8 NICs to 4 same-side', measured: 626.41, lo: 532.08, hi: 704.41, predicted: 501.49, status: 'ok' },
-  { label: 'BT · 8 NICs to 2 same-side', measured: 760.87, lo: 677.80, hi: 846.35, predicted: 615.84, status: 'ok' },
+  { label: 'MG · empty loop on rank 1\'s core', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
+  { label: 'LU · empty loop on rank 1\'s core', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
+  { label: 'BT · empty loop on rank 1\'s core', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
+  { label: 'BT · 8 NICs to 4 on own socket', measured: 626.41, lo: 532.08, hi: 704.41, predicted: 501.49, status: 'ok' },
+  { label: 'BT · 8 NICs to 2 on own socket', measured: 760.87, lo: 677.80, hi: 846.35, predicted: 615.84, status: 'ok' },
 ]" :min="0" :max="2400" :step="400" />
 
 ---
@@ -324,18 +328,20 @@ layout: figure
 chapter: Part 2 · 結果
 class: adv ov
 clicks: 3
-takeaway: 前四組是 8 張網卡改用同側的 4 張或 2 張，模型不預測或出錯。後兩組是綁回靠近網卡的 CPU、停止外來流量，預測的方向或大小不對。
+takeaway: |-
+  前四組：8 張網卡改成只用同一顆 CPU 旁的 4 張或 2 張。MG 沒有預測值，LU 的模型程式出錯。
+  後兩組：把 rank 1 移回網卡旁的 CPU、停止佔滿它網卡的傳輸程式。預測的方向或大小不對。
 ---
 
-# 預測不出或預測錯的
+# 預測不出或預測錯的六組
 
 <OvPredict :rows="[
-  { label: 'MG · 8 NICs to 4 same-side', measured: 371.50, lo: 324.06, hi: 403.35, predicted: null, status: 'none' },
-  { label: 'MG · 8 NICs to 2 same-side', measured: 468.78, lo: 421.22, hi: 521.10, predicted: null, status: 'none' },
-  { label: 'LU · 8 NICs to 4 same-side', measured: 404.01, lo: 379.48, hi: 474.21, predicted: null, status: 'error' },
-  { label: 'LU · 8 NICs to 2 same-side', measured: 548.90, lo: 529.36, hi: 613.29, predicted: null, status: 'error' },
-  { label: 'LU · bound to the far CPU', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
-  { label: 'LU · extra traffic on its NIC', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
+  { label: 'MG · 8 NICs to 4 on own socket', measured: 371.50, lo: 324.06, hi: 403.35, predicted: null, status: 'none' },
+  { label: 'MG · 8 NICs to 2 on own socket', measured: 468.78, lo: 421.22, hi: 521.10, predicted: null, status: 'none' },
+  { label: 'LU · 8 NICs to 4 on own socket', measured: 404.01, lo: 379.48, hi: 474.21, predicted: null, status: 'error' },
+  { label: 'LU · 8 NICs to 2 on own socket', measured: 548.90, lo: 529.36, hi: 613.29, predicted: null, status: 'error' },
+  { label: 'LU · rank 1 on the far CPU', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
+  { label: 'LU · other traffic on its NIC', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
 ]" :min="-100" :max="900" :step="100" />
 
 ---
@@ -345,16 +351,16 @@ class: adv ov
 items:
   - label: 瓶頸
     title: 是製造出來的
-    text: 正確答案來自刻意放進去的瓶頸，不是程式自然遇到的。
+    text: 例如另外執行一個空迴圈來搶 CPU，不是程式自然遇到的。
   - label: 起點
     title: 不是預設
-    text: 8 張網卡是測試用的設定，UCX 預設只走同側 2 張。
+    text: 測試從 8 張網卡全用開始，但預設只用同一顆 CPU 旁的 2 張。
   - label: 範圍
     title: 3 個程式、1 個叢集
     text: NPB 的 MG、LU、BT，共 18 組，每次執行只有 1–2 秒。
   - label: 對照
-    title: 自己寫的簡單規則
-    text: 比較的是只看網卡計數器與只看 profiler 的規則，不是現成工具。
+    title: 不是現成工具
+    text: 比較的是自己寫的兩條規則：只看網卡流量，或只看 profiler 的時間比例。
 ---
 
 # 這個結果還不夠可信的原因
@@ -367,7 +373,7 @@ class: adv ov
 
 # 教訓：要從使用者真實的預設出發
 
-預測只在部分情況準確，瓶頸也是製造出來的。接下來改在真實的預設下，先判斷程式慢在哪一類。
+預測只在部分情況準確，變慢的原因也是刻意放進去的。接下來用使用者原本的設定執行，先判斷程式慢在哪一類。
 
 ---
 layout: section
@@ -438,7 +444,7 @@ layout: figure
 chapter: Part 3 · advise
 class: adv ov
 clicks: 4
-takeaway: 先分類，只在那一類裡提候選，經過驗證與確認兩批執行才成為建議。
+takeaway: 先判斷慢在哪一類，再挑該類可改的設定。實際執行兩批都比較快，才建議。
 ---
 
 # advise：先分類，驗證後才建議
@@ -455,14 +461,14 @@ clicks: 4
 # 四個類別與判斷依據
 
 <ArchTable :head="['類別', '判斷依據', '候選的改法']" hot :rows="[
-  ['記憶體位置', '換過 NUMA node，遠端記憶體多，綁在原地較快', '平均分散、綁在原地'],
-  ['記憶體頻寬', '每台 rank 數改變時，計算時間跟著變', '平均分散、rank 減半、節點減半'],
-  ['網路', '通訊佔多數，網卡忙或通訊隨 rank 增加', 'rank 減半、節點減半'],
-  ['CPU', '計算佔多數，兩個記憶體類別都不成立', '只回報'],
+  ['記憶體位置', 'rank 被移到別的 NUMA node，常跨區讀記憶體，固定後較快', '平均分散、固定在目前的位置'],
+  ['記憶體頻寬', '每台的 rank 數改變，計算時間就跟著變', '平均分散、rank 減半、節點減半'],
+  ['網路', '通訊時間過半，而且網卡忙，或 rank 越多通訊越久', 'rank 減半、節點減半'],
+  ['CPU', '計算時間過半，而且不屬於兩個記憶體類別', '只回報，不提改法'],
 ]" />
 
 ::note::
-通訊比例取所有 rank 中最小的，也就是計算最久的那一個。
+通訊時間看計算最久的 rank，其他 rank 的通訊時間包含等待。
 
 ---
 layout: textbook
@@ -471,21 +477,21 @@ class: adv ov
 clicks: 2
 ---
 
-# 評估結果：分類比簡單基準差
+# 評估結果：分類正確率低於一律回答記憶體頻寬
 
-<ArchCompare :min="0" :max="100" :base="0" :ticks="[50, 100]" tick-suffix=" %" :label-w="330"
-  :series="[{ name: '分類正確', at: 1 }, { name: '簡單基準', at: 2, color: 'muted' }]"
+<ArchCompare :min="0" :max="100" :base="0" :ticks="[50, 100]" tick-suffix=" %" :label-w="470"
+  :series="[{ name: '工具的判斷', at: 1 }, { name: '一律回答記憶體頻寬', at: 2, color: 'muted' }]"
   :rows="[
-    { label: '試點 · 8 個程式', values: [62.5, 75], text: ['5 / 8', '6 / 8'] },
-    { label: '雙 NUMA · 4 個程式', values: [25, 50], text: ['1 / 4', '2 / 4'] },
-    { label: '塞滿節點 · 2 個程式', values: [50, null], text: ['1 / 2', ''] },
+    { label: '每台 8 個 NUMA node、16 rank', values: [62.5, 75], text: ['5 / 8', '6 / 8'] },
+    { label: '每台 2 個 NUMA node、16 rank', values: [25, 50], text: ['1 / 4', '2 / 4'] },
+    { label: '每台 8 個 NUMA node、96 rank', values: [50, null], text: ['1 / 2', ''] },
   ]" />
 
 ::note::
 <Note :notes="[
-  ['三種情境，每個程式判斷一次類別。', '評估用另外選的程式，MG 只用在開發，不計分。'],
-  ['分類正確的比例。'],
-  ['簡單基準：一律回答「記憶體頻寬」，兩種情境都比分類好。', '試點與雙 NUMA 節點用修正前的規則，塞滿節點用修正後的規則，只跑了 2 個程式，沒有基準。'],
+  ['三種每台的配置，每個程式判斷一次。', '評估用另外選的程式，MG 只用在開發，不計分。'],
+  ['5 / 8：8 個程式答對 5 個。'],
+  ['不看程式，每次都回答記憶體頻寬，答對的反而較多。', '前兩種用第一版判斷規則。第三種用修正後的規則，只評了 2 個程式，沒有比較對象。'],
 ]" />
 
 ---
@@ -493,10 +499,10 @@ layout: figure
 chapter: Part 3 · 原因
 class: adv ov
 clicks: 5
-takeaway: CPU 常一邊算一邊等，只看總時間或總次數分不出這些重疊，所以分類不準。
+takeaway: CPU 常一邊計算一邊等記憶體，計數器只有總次數，看不出兩者何時同時發生。
 ---
 
-# 分類不準的原因：在算與在等會重疊
+# 分類不準的原因：計算與等記憶體會同時發生
 
 <OvOverlap />
 
@@ -545,12 +551,12 @@ clicks: 2
 # 硬體計數器：能用與不能用的
 
 <ArchTable :head="['項目', '結果']" :at="[1, 1, 1, 2, 2, 2]" :rows="[
-  ['程式內讀與 <code>perf stat</code> 比', '次數多的事件差 ≤ 0.01 %'],
-  ['遠端記憶體的比例', '本地約 0，遠端 1.00，分得開'],
+  ['程式自己讀，和 <code>perf stat</code> 比', '常發生的事件差 ≤ 0.01 %'],
+  ['讀遠端記憶體的比例', '全在本地約 0，全在遠端 1.00'],
   ['調整 CPU 頻率', '實測頻率和設定一致'],
-  ['整台的 uncore 事件', '權限不足，開不起來'],
-  ['VTune', '需要驅動程式或更高權限'],
-  ['同時開的事件', '加到 8 個一般事件就開始輪流計數'],
+  ['整顆 CPU 共用的計數器（uncore）', '權限不足，無法使用'],
+  ['VTune（Intel 的分析工具）', '需要驅動程式或更高權限'],
+  ['同時計數的事件', '加 8 個就要輪流計數，只能估計'],
 ]" />
 
 ::note::
@@ -567,23 +573,23 @@ class: adv ov
 clicks: 2
 ---
 
-# 已知答案的驗證：重疊越多，誤差越大
+# 已知答案的驗證：一邊計算一邊等待時，誤差較大
 
-<ArchCompare :min="0.95" :max="1.1" :label-w="300"
+<ArchCompare :min="0.95" :max="1.1" :label-w="470"
   base-label="計數器 = 參考值" low-label="計數器偏低" high-label="計數器偏高"
   :rows="[
-    { label: '只在等 · L1D', values: [0.9716], text: ['−2.8 %'], at: 1 },
-    { label: '只在等 · L3', values: [0.9964], text: ['−0.3 %'], at: 1 },
-    { label: '沒在等', values: [0.9977], text: ['−0.2 %'], at: 1 },
-    { label: '重疊少', values: [1.0062], text: ['+0.6 %'], at: 2 },
-    { label: '重疊多', values: [1.0685], text: ['+6.9 %'], at: 2 },
+    { label: '只等記憶體，L1D 計數器', values: [0.9716], text: ['−2.8 %'], at: 1 },
+    { label: '只等記憶體，L3 計數器', values: [0.9964], text: ['−0.3 %'], at: 1 },
+    { label: '只計算', values: [0.9977], text: ['−0.2 %'], at: 1 },
+    { label: '一邊算一邊等，重疊少', values: [1.0062], text: ['+0.6 %'], at: 2 },
+    { label: '一邊算一邊等，重疊多', values: [1.0685], text: ['+6.9 %'], at: 2 },
   ]" />
 
 ::note::
 <Note :notes="[
   ['參考值：同一程式的另一種量法，例如每步的時間。'],
-  ['只在等或沒在等：差最多 2.8 %。', '只在等的四個程式，計數器與參考值的排序相同。'],
-  ['邊算邊等：重疊越多，計數器偏高越多。'],
+  ['差最多 2.8 %。', '但只等記憶體的 6 項中，5 項超出事先訂的合格範圍。'],
+  ['計算與等待大量重疊時，計數器多算 6.9 %。'],
 ]" />
 
 ---
@@ -611,7 +617,7 @@ layout: figure
 chapter: Part 4 · 讀法
 class: adv ov
 clicks: 3
-takeaway: 舊讀法的空隙會算錯窗口。新讀法同一刻讀，每次 99 ns，最大偏差 364 ns。
+takeaway: 舊讀法分兩次讀，中間被打斷就會算錯邊。新讀法同一刻讀，每次 99 ns，最大偏差 364 ns。
 ---
 
 # 時鐘與計數器在同一刻讀
@@ -625,7 +631,7 @@ class: adv ov
 items:
   - label: 定義
     title: 重疊的時間算給誰
-    text: 邊算邊等要單獨一格，還是算給計算或記憶體，還沒定。
+    text: 一邊計算一邊等記憶體的時間，要單獨列一類還是併入，還沒定。
   - label: Disk
     title: 還沒攔截 I/O
     text: 寫檔的時間混在其他類別裡，分不出來。
@@ -649,10 +655,10 @@ class: adv ov
 
 | 部分 | 已驗證 | 未驗證或不成立 |
 | --- | --- | --- |
-| 量測工具 | 干擾小，記錄正確 | — |
-| 預測收益 | 核心被佔用、BT 網卡 | 製造的瓶頸之外 |
-| 分類 | — | 比簡單基準差 |
-| 時間組成 | 只在等、沒在等、MPI 邊界 | 重疊、Disk、多執行緒 |
+| 量測工具 | 記錄正確 | 正式規模下讀計數器 |
+| 預測收益 | 移走搶 CPU 的程式、BT 減少網卡 | 程式自然變慢的情況 |
+| 分類 | — | 正確率低於一律回答記憶體頻寬 |
+| 時間組成 | 只計算、MPI 內與 MPI 外 | 等記憶體、寫檔、多執行緒 |
 
 ---
 layout: textbook
@@ -665,7 +671,7 @@ clicks: 4
 
 <ArchTable :head="['問題', '目前的答案', '依據']" hot :rows="[
   ['哪種擺放較快', '平均分散，時間少 60.0 %', '實際執行'],
-  ['能不能事先算出來', '沒有測過擺放的改變', '模型只評估其他改變'],
+  ['能不能事先算出來', '沒有測過擺放的改變', '只測過搶 CPU、減少網卡等改變'],
   ['慢在哪一類', '沒有正式的判斷', '評估用的是其他程式'],
   ['為什麼變快', '遠端記憶體只占一小部分，其餘未知', '還沒有 MG 的時間組成'],
 ]" />
@@ -679,11 +685,11 @@ reveal: true
 clicks: 3
 items:
   - title: 量時間組成
-    text: 重疊單獨一格，找出「只在等」最多的部分。
+    text: 一邊計算一邊等的時間單獨列出，找出等待最久的部分。
   - title: 提出候選
     text: 只在那一類裡提可以改的設定。
   - title: 實際執行
-    text: 和原本的設定比，重複幾次，確認不是雜訊。
+    text: 和原本的設定各執行多次，確認差距大於每次執行的變動。
   - title: 確認原因
     text: 改完再量一次，省下的時間要來自預期的那一類。
 ---

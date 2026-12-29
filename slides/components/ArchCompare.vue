@@ -81,7 +81,7 @@ const delay = (i) => ({ transitionDelay: `calc(var(--mo-move) * ${i} / 10)` })
 const legX = []
 {
   let at = X0
-  for (const t of props.series) { legX.push(at); at += 46 + 13 * (t.name || '').length + 48 }
+  for (const t of props.series) { legX.push(at); at += 46 + [...(t.name || '')].reduce((w, ch) => w + (ch > '\u2fff' ? 24 : 13), 0) + 48 }
 }
 </script>
 

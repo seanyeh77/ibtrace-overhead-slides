@@ -85,11 +85,11 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 
     <template v-if="props.so">
     <div class="so-row fade" :style="on(2)">
-      <div class="why">一條對準瓶頸的簡單規則，就接近最好</div>
+      <div class="why">試過 7 種擺放，只用「平均分散」這一條規則就最好或打平</div>
       <div class="so"><em>所以</em>先判斷類別，只提那一類的修法</div>
     </div>
     <div class="so-row fade" :style="on(4)">
-      <div class="why">沒跑過的建議，實際跑反而變慢</div>
+      <div class="why">舊版沒有實際執行就建議「集中在網卡旁」，結果變慢</div>
       <div class="so"><em>所以</em>實際跑過、確認比較快才建議</div>
     </div>
     </template>

@@ -9,11 +9,11 @@ import { useClicks } from '../utils/clicks.js'
 //         one overlap is highlighted: the CPU computes and waits at the same time.
 // Step 3: inside MPI the CPU is also executing (the library polls for the message) although the
 //         rank waits on the network; highlighted.
-// Step 4: hardware counters only give totals per interval: the segments collapse into two bars
-//         at the right, without positions.
-// Step 5: outside MPI re-drawn as three exclusive cells (compute only, compute while waiting,
-//         waiting only; they sum to the outside time), with the tracer's MPI boundary separating
-//         inside MPI as its own cell. The cell widths are computed from the segments below.
+// Step 4: hardware counters only give totals: the pieces of each lane slide together into one bar.
+//         Lengths never change, so a longer bar always means more time; only the positions are lost.
+// Step 5: the pieces go back to their place, are cut where the two lanes overlap, appear below at the
+//         same time positions, then slide together by kind: compute only, compute while waiting,
+//         waiting only. Same lengths again, so together they equal outside MPI.
 const clk = useClicks('OvOverlap')
 const N = 5
 const c = () => Math.min(clk.value, N)
@@ -40,8 +40,7 @@ const SPIN = [790, 1090]
 // memory request pending, outside MPI: overlaps EXE and covers every gap of EXE.
 const MEM = [[100, 230], [330, 470], [560, 680], [720, 780]]
 const HL = [330, 410]          // the overlap highlighted in step 2
-// ---- totals at the right (step 4) ----
-const TX = 1480, TW = 260      // left edge and width of the longer total bar
+const TX = 1460                // labels at the right (step 4)
 
 const len = (s) => s[1] - s[0]
 const inter = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0]))
@@ -60,25 +59,40 @@ for (const cl of cells) { cl.x = acc; acc += cl.w }
 
 const exeSegs = [...EXE, SPIN]
 const exeTot = exeSegs.reduce((t, s) => t + len(s), 0)
-const S = TW / exeTot          // one scale for both total bars
 const memTot = memOut
 const packed = (segs) => { let a = 0; return segs.map((s) => { const o = a; a += len(s); return o }) }
 const exeOff = packed(exeSegs), memOff = packed(MEM)
 const MOVE = 'var(--mo-move) var(--mo-ease)', FADE = 'var(--mo-fade) var(--mo-ease)'
 // one plain bar over the packed pieces once they have arrived, so no piece boundary is left
-const totStyle = () => ({ opacity: c() >= 4 ? 1 : 0, transition: c() >= 4 ? `opacity ${FADE} 1.2s` : 'opacity 0.1s' })
+const totStyle = () => ({ opacity: c() === 4 ? 1 : 0, transition: c() === 4 ? `opacity ${FADE} 1.2s` : 'opacity 0.1s' })
 const segStyle = (s, i, off, y, vis) => {
-  const col = c() >= 4
+  const col = c() === 4
   return {
-    x: (col ? TX + off[i] * S : X0 + s[0]) + 'px',
+    x: X0 + (col ? off[i] : s[0]) + 'px',
     y: y + 'px',
-    width: (col ? len(s) * S : len(s)) + 'px',
+    width: len(s) + 'px',
     height: LH + 'px',
     opacity: vis ? 1 : 0,
-    transition: `x ${MOVE} ${i * 90}ms, width ${MOVE} ${i * 90}ms, opacity ${FADE}`,
+    transition: `x ${MOVE} ${i * 90}ms, opacity ${FADE}`,
   }
 }
-const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waiting', 'What counters see', 'Three cells and MPI boundary']
+// step 5: outside MPI cut wherever either lane starts or stops; each piece belongs to one kind
+const at = (segs, x) => segs.some((s) => s[0] <= x && x < s[1])
+const cuts = [...new Set([0, OUT, ...EXE.flat(), ...MEM.flat()])].sort((a, b) => a - b)
+const fill = cells.map((cl) => cl.x)
+const pieces = cuts.slice(1).map((b, i) => {
+  const a = cuts[i], k = at(EXE, a) ? (at(MEM, a) ? 1 : 0) : 2
+  const to = fill[k]
+  fill[k] += b - a
+  return { from: X0 + a, to, w: b - a, f: cells[k].f }
+})
+const pieceStyle = (q) => ({
+  x: (c() >= 5 ? q.to : q.from) + 'px',
+  opacity: c() >= 5 ? 1 : 0,
+  transition: c() >= 5 ? `opacity ${FADE} 0.6s, x ${MOVE} 1.4s` : 'opacity 0.1s',
+})
+const cellStyle = () => ({ opacity: c() >= 5 ? 1 : 0, transition: c() >= 5 ? `opacity ${FADE} 2.2s` : 'opacity 0.1s' })
+const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waiting', 'Counters give totals only', 'Same time, sorted by kind']
 </script>
 
 <template>
@@ -95,7 +109,7 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
 
     <!-- MPI boundary -->
     <text :x="XB" y="32" text-anchor="middle" class="lb">MPI boundary</text>
-    <line :x1="XB" y1="42" :x2="XB" :y2="MEM_Y + LH + 14" class="bnd" />
+    <line class="bnd fd" :style="{ opacity: c() === 4 ? 0 : 1 }" :x1="XB" y1="42" :x2="XB" :y2="MEM_Y + LH + 14" />
     <line class="bnd fd" :style="on(5)" :x1="XB" :y1="AX_Y + 50" :x2="XB" :y2="CELL_Y + CELL_H + 14" />
 
     <!-- wall time bar -->
@@ -121,8 +135,8 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
     <rect v-for="(s, i) in MEM" :key="'m' + i" class="bx" fill="#adf0c7"
       :style="segStyle(s, i, memOff, MEM_Y, c() >= 2)" />
 
-    <rect class="bx" fill="#6eea9e" :x="TX" :y="EXE_Y" :width="exeTot * S" :height="LH" :style="totStyle()" />
-    <rect class="bx" fill="#adf0c7" :x="TX" :y="MEM_Y" :width="memTot * S" :height="LH" :style="totStyle()" />
+    <rect class="bx" fill="#6eea9e" :x="X0" :y="EXE_Y" :width="exeTot" :height="LH" :style="totStyle()" />
+    <rect class="bx" fill="#adf0c7" :x="X0" :y="MEM_Y" :width="memTot" :height="LH" :style="totStyle()" />
 
     <!-- step 2: one overlap -->
     <g class="fd" :style="only(2)">
@@ -137,28 +151,30 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
     <text class="lb fd" :style="{ opacity: c() === 3 ? 1 : 0 }" :x="X0 + (SPIN[0] + SPIN[1]) / 2" :y="EXE_Y + LH / 2 + 9" text-anchor="middle">polling</text>
 
     <!-- time axis -->
+    <g class="fd" :style="{ opacity: c() === 4 ? 0 : 1 }">
     <line :x1="X0" :y1="AX_Y" :x2="X1 + 4" :y2="AX_Y" stroke="#333333" stroke-width="2" marker-end="url(#ovov-arrow)" />
     <text :x="X1" :y="AX_Y + 36" text-anchor="end" class="lb">time</text>
+    </g>
 
     <!-- step 4: counter totals -->
-    <g class="fd" :style="on(4)">
+    <g class="fd" :style="only(4)">
       <text :x="TX" :y="WALL_Y + WALL_H / 2 + 9" class="ln">counter totals</text>
-      <text :x="TX" :y="EXE_Y - 14" class="lb">busy cycles</text>
-      <text :x="TX" :y="MEM_Y - 14" class="lb">memory pending cycles</text>
-      <text :x="TX" :y="MEM_Y + LH + 40" class="lb mu">counts only, no timing</text>
+      <text :x="TX" :y="EXE_Y + LH / 2 + 9" class="ac">busy cycles</text>
+      <text :x="TX" :y="MEM_Y + LH / 2 + 9" class="ac">memory pending cycles</text>
+      <text :x="X0" :y="NOTE_Y" class="ac">same lengths, positions lost</text>
     </g>
-    <rect class="hl fd" :style="only(4)" :x="TX - 14" :y="EXE_Y - 46" :width="TW + 28" :height="MEM_Y + LH - EXE_Y + 60" />
 
     <!-- step 5: three exclusive cells plus inside MPI -->
-    <g class="fd" :style="on(5)">
-      <text :x="X0 - 20" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="end" class="ln">categories</text>
+    <rect v-for="(q, i) in pieces" :key="'p' + i" :y="CELL_Y" :width="q.w" :height="CELL_H" :fill="q.f" class="bx" :style="pieceStyle(q)" />
+    <text class="ln fd" :style="on(5)" :x="X0 - 20" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="end">sorted by kind</text>
+    <g :style="cellStyle()">
       <rect v-for="(cl, i) in cells" :key="'c' + i" :x="cl.x" :y="CELL_Y" :width="cl.w" :height="CELL_H" :fill="cl.f" class="bx" />
       <rect :x="XB" :y="CELL_Y" :width="IN" :height="CELL_H" fill="#aeacac" class="bx" />
       <text v-for="(cl, i) in cells" :key="'ct' + i" :x="cl.x + cl.w / 2" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="middle" class="lb">{{ cl.t }}</text>
       <text :x="XB + IN / 2" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="middle" class="lb">inside MPI</text>
-      <text :x="X0" :y="CELL_Y + CELL_H + 40" class="lb mu">three cells sum to outside MPI</text>
+      <text :x="X0" :y="CELL_Y + CELL_H + 40" class="lb mu">same lengths as above, sum = outside MPI</text>
     </g>
-    <rect class="hl fd" :style="only(5)" :x="cells[1].x - 2" :y="CELL_Y - 8" :width="cells[1].w + 4" :height="CELL_H + 16" />
+    <rect class="hl" :style="cellStyle()" :x="cells[1].x - 2" :y="CELL_Y - 8" :width="cells[1].w + 4" :height="CELL_H + 16" />
 
     <text x="1750" y="648" text-anchor="end" class="lb mu">Step {{ c() + 1 }} of {{ N + 1 }}&#160;&#160;{{ steps[c()] }}</text>
   </svg>

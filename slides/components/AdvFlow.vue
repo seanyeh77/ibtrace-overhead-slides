@@ -22,7 +22,7 @@ const boxes = [
   { t: 'Traced run', s: ['ibtrace record'], f: '#adf0c7', k: 0 },
   { t: 'Classify', s: ['network, placement', 'bandwidth, CPU'], f: '#adf0c7', k: 1 },
   { t: 'Candidates', s: ['2-3 settings', 'in that class'], f: '#adf0c7', k: 2 },
-  { t: 'A/B + confirm', s: ['same nodes', 'new runs'], f: '#adf0c7', k: 3 },
+  { t: 'Compare, repeat', s: ['same nodes', 'two batches'], f: '#adf0c7', k: 3 },
   { t: 'Suggestion', s: ['confirmed only'], f: '#6eea9e', k: 4 },
 ]
 const PY = 360, PH = 130
@@ -45,8 +45,8 @@ const steps = ['Trace', 'Classify', 'Candidates', 'Validate', 'Report']
     </g>
     <g class="step" :style="on(1)">
       <rect :x="X[2]" :y="PY" :width="W" :height="PH" fill="#e7e7e7" :stroke="hot(1)" :stroke-width="hw(1)" />
-      <text :x="mid(2)" :y="PY + 54" text-anchor="middle" class="zt">Probe runs</text>
-      <text :x="mid(2)" :y="PY + 94" text-anchor="middle" class="zs">no tracer</text>
+      <text :x="mid(2)" :y="PY + 54" text-anchor="middle" class="zt">Test runs</text>
+      <text :x="mid(2)" :y="PY + 94" text-anchor="middle" class="zs">try other settings</text>
       <line :x1="mid(2)" :y1="PY - 2" :x2="mid(2)" :y2="Y + H + 4" stroke="#333333" stroke-width="2" marker-end="url(#advflow-arrow)" />
     </g>
     <g class="step" :style="on(3)">

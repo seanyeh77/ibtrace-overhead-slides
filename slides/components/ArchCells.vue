@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useClicks } from '../utils/clicks.js'
 
 // Archetype A: a grid of cells whose value and fill change per click (a worked example, step by
-// step). Generalizes OvCalcLU (points and their update order), OvAppLU (wavefront over tiles),
+// step). Generalizes OvAppLU (points and their update order, wavefront over tiles),
 // OvAppMG (tiles lighting up) and the number row of OvCalcMGcycle.
 //
 // Props

@@ -1,67 +1,85 @@
 <script setup>
-import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { computed, ref, watch } from 'vue'
 import { useClicks } from '../utils/clicks.js'
 
-// Overview, programs chapter: NPB LU, illustration only.
-// Source: NPB 2 report, NAS-95-020 §2.3.3: 2-D partitioning into vertical pencils; the SSOR
-// sweep proceeds on diagonals from one corner of a plane to the opposite corner; boundary data is
-// sent after each diagonal ("wavefront"), "a relatively large number of small communications of
-// 5 words each" (40-byte messages).
-// Step 0: pencils. Step 1: lower sweep from the top-left corner. Step 2: upper sweep back.
-// Step 3: the messages are many and small.
+// Overview, programs chapter: NPB LU on one slide, computation and communication, illustration only.
+// Source: NPB 2 report, NAS-95-020. §1: SSOR solves the block lower and block upper triangular systems.
+// §2.3.3: 2-D partitioning into vertical pencils; the sweep proceeds on diagonals from one corner of a plane
+// to the opposite one; boundary data is sent after each diagonal, "a relatively large number of small
+// communications of 5 words each" (40-byte messages).
+// Drawn: one plane, 4 x 4 ranks, 2 x 2 points each. A rank starts when the ranks before it are done, so the
+// order of a point = 3 per rank diagonal + its diagonal inside the rank.
+// Step 0: points and ranks. 1: one point and the neighbours it uses, two of them in other ranks.
+// 2: first sweep. 3: second sweep, from the opposite corner. 4: the messages are many and small.
 const clk = useClicks('OvAppLU')
 const s = computed(() => clk.value)
+const fwd = ref(true)   // points take their turn only going forward; going back they change at once
+watch(s, (n, o) => { fwd.value = n > o }, { flush: 'sync' })
 
-const T = 104, G = 14, X0 = 400, Y0 = 40
-const tx = (c) => X0 + c * (T + G)
-const ty = (r) => Y0 + r * (T + G)
-// The 16-rank grid shares a view-transition-name with the point grid on the previous slide (OvCalcLU),
-// so the page change morphs one into the other; numbers and messages ride along. Named only in the
-// main slide view, never in previews.
-const { $renderContext } = useSlideContext()
-const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-lu-grid; view-transition-class: ov-shared' : ''))
-const GW = 4 * T + 3 * G
-const tiles = []
-for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ r, c, d: r + c })
-const D = 240 // ms per diagonal
-const tileStyle = (t) => {
-  if (s.value === 1) return { transitionDelay: `${t.d * D}ms` }
-  if (s.value === 2) return { transitionDelay: `${(6 - t.d) * D}ms` }
-  return {}
+const R = 4, T = 120, G = 32, STEP = T + G, W = R * T + (R - 1) * G
+const LAST = 6 * 3 + 2, MS = 110, LX = 680
+const tiles = [], pts = [], arrows = []
+for (let r = 0; r < R; r++) for (let c = 0; c < R; c++) {
+  const x = c * STEP, y = r * STEP, t0 = (r + c) * 3
+  tiles.push({ x, y })
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    pts.push({ row: 2 * r + i, col: 2 * c + j, x: x + 32 + j * 56, y: y + 32 + i * 56, t: t0 + i + j })
+  }
+  const mx = x + T / 2, my = y + T / 2, done = t0 + 2.5
+  if (c < R - 1) arrows.push({ on: `M${x + T + 3} ${my}h${G - 7}`, back: `M${x + STEP - 3} ${my}h${7 - G}`, t: done })
+  if (r < R - 1) arrows.push({ on: `M${mx} ${y + T + 3}v${G - 7}`, back: `M${mx} ${y + STEP - 3}v${7 - G}`, t: done })
 }
-const tileCls = computed(() => (s.value === 1 ? 'lo' : s.value === 2 ? 'up' : s.value >= 3 ? 'up' : ''))
-// small messages: from each tile to its right and lower neighbour (lower sweep), reversed for the upper sweep
-const msgs = []
-for (const t of tiles) {
-  if (t.c < 3) msgs.push({ t, x1: tx(t.c) + T, y1: ty(t.r) + T / 2, x2: tx(t.c + 1), y2: ty(t.r) + T / 2 })
-  if (t.r < 3) msgs.push({ t, x1: tx(t.c) + T / 2, y1: ty(t.r) + T, x2: tx(t.c) + T / 2, y2: ty(t.r + 1) })
+const ME = { row: 2, col: 4 }   // top-left point of its rank: the left and the upper neighbour are in other ranks
+const kind = (p) => {
+  if (s.value >= 3) return 'up'
+  if (s.value === 2) return 'lo'
+  if (s.value === 1) {
+    const dr = p.row - ME.row, dc = p.col - ME.col
+    if (dr === 0 && dc === 0) return 'me'
+    if (dr + dc === -1 && dr * dc === 0) return 'lo'
+    if (dr + dc === 1 && dr * dc === 0) return 'old'
+  }
+  return ''
 }
-const msgStyle = (m) => {
-  if (s.value === 1) return { opacity: 1, transitionDelay: `${(m.t.d + 0.5) * D}ms` }
-  if (s.value === 2) return { opacity: 1, transitionDelay: `${(6 - m.t.d - 0.5) * D}ms` }
-  if (s.value >= 3) return { opacity: 1 }
-  return { opacity: 0 }
+const wait = (t) => {
+  if (!fwd.value) return '0ms'
+  return `${s.value === 2 ? t * MS : s.value === 3 ? (LAST - t) * MS : 0}ms`
 }
+const order = (p) => (s.value >= 3 ? LAST - p.t : p.t) + 1
+const key = [['me', 'point being updated'], ['lo', 'new value, this sweep'], ['old', 'old value']]
 </script>
 
 <template>
-  <svg class="dg ovapp" viewBox="-10 -10 1274 560" width="1264" height="550">
-    <text x="0" y="60" class="lab">16 ranks,</text>
-    <text x="0" y="92" class="lab">one pencil each</text>
-    <foreignObject :x="X0" :y="Y0" :width="GW" :height="GW" class="vt-fo">
-      <div class="vt-box" :style="vt">
-        <svg :viewBox="`${X0} ${Y0} ${GW} ${GW}`" :width="GW" :height="GW" class="vt-svg">
-          <rect v-for="(t, i) in tiles" :key="i" :x="tx(t.c)" :y="ty(t.r)" :width="T" :height="T" class="tile" :class="tileCls" :style="tileStyle(t)" />
-          <text v-for="(t, i) in tiles" :key="'n' + i" :x="tx(t.c) + T / 2" :y="ty(t.r) + T / 2 + 9" text-anchor="middle" class="num">{{ t.d }}</text>
-          <line v-for="(m, i) in msgs" :key="'m' + i" :x1="m.x1" :y1="m.y1" :x2="m.x2" :y2="m.y2" class="msg" :style="msgStyle(m)" />
-        </svg>
-      </div>
-    </foreignObject>
-    <text x="1254" y="60" text-anchor="end" class="cap">number = diagonal</text>
-    <text x="1254" y="92" text-anchor="end" class="cap">(order of the sweep)</text>
-    <text x="1254" y="420" text-anchor="end" class="cap fade" :style="{ opacity: s >= 3 ? 1 : 0 }">each message:</text>
-    <text x="1254" y="452" text-anchor="end" class="em fade" :style="{ opacity: s >= 3 ? 1 : 0 }">5 words, 40 bytes</text>
+  <svg class="dg ovapp" viewBox="-2 -2 1266 584" width="1266" height="584">
+    <defs>
+      <marker id="ovlu-arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--tb-teal)" />
+      </marker>
+    </defs>
+    <rect v-for="(t, i) in tiles" :key="'t' + i" :x="t.x" :y="t.y" :width="T" :height="T" class="tile" />
+    <path v-for="(a, i) in arrows" :key="'a' + i" :d="a.on" class="msg" marker-end="url(#ovlu-arw)" :style="{ opacity: s === 2 ? 1 : 0, transitionDelay: s === 2 ? wait(a.t) : '0ms' }" />
+    <path v-for="(a, i) in arrows" :key="'b' + i" :d="a.back" class="msg" marker-end="url(#ovlu-arw)" :style="{ opacity: s >= 3 ? 1 : 0, transitionDelay: s === 3 ? wait(a.t - 2) : '0ms' }" />
+    <circle v-for="(p, i) in pts" :key="'p' + i" :cx="p.x" :cy="p.y" r="22" class="pt" :class="kind(p)" :style="{ transitionDelay: wait(p.t) }" />
+    <text v-for="(p, i) in pts" :key="'n' + i" :x="p.x" :y="p.y + 8" text-anchor="middle" class="num" :style="{ opacity: s >= 2 ? 1 : 0, transitionDelay: s === 2 ? wait(p.t) : '0ms' }">{{ order(p) }}</text>
+
+    <rect :x="LX - 14" y="8" width="28" height="28" class="tile" />
+    <text :x="LX + 32" y="30" class="lab">one rank, 4 points of this plane</text>
+    <g class="fade" :style="{ opacity: s === 1 ? 1 : 0 }">
+      <template v-for="(k, i) in key" :key="k[0]">
+        <circle :cx="LX" :cy="76 + i * 54" r="14" class="pt" :class="k[0]" />
+        <text :x="LX + 32" :y="84 + i * 54" class="lab">{{ k[1] }}</text>
+      </template>
+    </g>
+    <g class="fade" :style="{ opacity: s >= 2 ? 1 : 0 }">
+      <circle :cx="LX" cy="76" r="14" class="pt" :class="s >= 3 ? 'up' : 'lo'" />
+      <text :x="LX + 32" y="84" class="lab">number = order of the update</text>
+      <path :d="`M${LX - 14} 130h25`" class="msg" marker-end="url(#ovlu-arw)" />
+      <text :x="LX + 32" y="138" class="lab">rank done, send its edge to the next</text>
+    </g>
+    <g class="fade" :style="{ opacity: s >= 4 ? 1 : 0 }">
+      <text :x="LX - 14" y="530" class="cap">each message:</text>
+      <text :x="LX - 14" y="568" class="em">5 words, 40 bytes</text>
+    </g>
   </svg>
 </template>
 
@@ -70,13 +88,13 @@ const msgStyle = (m) => {
 .lab { font-size: 24px; fill: var(--tb-ink); }
 .cap { font-size: 24px; fill: var(--tb-mut); }
 .em { font-size: 28px; font-weight: 600; fill: var(--tb-teal); }
-.num { font-size: 26px; fill: var(--tb-ink); pointer-events: none; }
-.tile { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
-.tile.lo { fill: #adf0c7; }
-.tile.up { fill: #6eea9e; }
-.msg { stroke: var(--tb-teal); stroke-width: 6; transition: opacity var(--mo-fade) var(--mo-ease); }
+.num { font-size: 24px; fill: var(--tb-ink); transition: opacity var(--mo-fade) var(--mo-ease); }
+.tile { fill: #e7e7e7; stroke: #1a1a1a; stroke-width: 1.5; }
+.pt { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.5; transition: fill var(--mo-fade) var(--mo-ease); }
+.pt.me { fill: var(--tb-teal); }
+.pt.lo { fill: #adf0c7; }
+.pt.up { fill: #6eea9e; }
+.pt.old { fill: #aeacac; }
+.msg { fill: none; stroke: var(--tb-teal); stroke-width: 5; transition: opacity var(--mo-fade) var(--mo-ease); }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
-.vt-fo, .vt-svg { overflow: visible; }
-.vt-box { width: 100%; height: 100%; }
-.vt-svg { display: block; }
 </style>

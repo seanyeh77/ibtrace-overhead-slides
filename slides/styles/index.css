@@ -246,10 +246,9 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 }
 
 /* overview deck: shared elements across consecutive slides (Magic-Move style). A component names one
-   part of its figure (class ov-shared): the LU and BT grids (computation -> communication slide)
-   and the rank labels (allreduce -> alltoall). When both slides carry the name, the part morphs from
+   part of its figure (class ov-shared): the rank labels (allreduce -> alltoall). When both slides carry the name, the part morphs from
    its old box to its new one, the two pictures cross-fading; it is left out of adv-main, so it is never
-   drawn twice. When only one side carries it (entering from slide 3, leaving to slide 6, ...), it moves
+   drawn twice. When only one side carries it (entering the pair or leaving it), it moves
    exactly like adv-main. */
 ::view-transition-group(*.ov-shared) { animation-duration: 600ms; animation-timing-function: var(--mo-ease); }
 ::view-transition-old(*.ov-shared):only-child { animation: adv-out-left 170ms ease both; }
@@ -272,3 +271,6 @@ svg.dg:is([viewBox="0 0 1140 400"], [viewBox="0 0 1140 420"], [viewBox="0 0 1140
 .rows-row, .tb-rows.has-note .rows-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .tile.hero .tile-value { font-size: 46px; }
 
+/* overview deck: one line under the title that says what the program is for; the figure is centred in the rest */
+.ov .tb-main .ov-goal { align-self: stretch; text-align: left; margin: 0 0 auto; font-size: 32px; line-height: 1.4; color: var(--tb-ink); }  /* deck-only */
+.ov .tb-main .ov-goal + svg { margin-bottom: auto; }  /* deck-only */

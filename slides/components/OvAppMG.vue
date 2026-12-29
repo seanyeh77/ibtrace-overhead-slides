@@ -46,7 +46,7 @@ const map = (n) => {
   return { tiles, dots, lines }
 }
 
-const Y = [32, 256, 480]
+const Y = [32, 232, 432]
 const stops = [[8, 0, 0], [4, 1, 2], [2, 2, 3], [4, 1, 4], [8, 0, 4]].map(([n, level, at], i) => ({ n, at, x: i * PITCH, y: Y[level], ...map(n) }))
 const arrows = stops.slice(1).map((b, i) => {
   const a = stops[i]
@@ -58,7 +58,7 @@ const arrows = stops.slice(1).map((b, i) => {
 </script>
 
 <template>
-  <svg class="dg ovapp" viewBox="-2 0 1266 730" width="1266" height="730">
+  <svg class="dg ovapp" viewBox="-2 0 1266 682" width="1266" height="682">
     <defs>
       <marker id="ov-mg-arrow" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M0 0L10 5L0 10z" fill="#333333" />
@@ -78,19 +78,19 @@ const arrows = stops.slice(1).map((b, i) => {
         </div>
       </foreignObject>
     </template>
-    <circle cx="12" cy="542" r="8" class="pt me" />
-    <text x="36" y="550" class="lab">point being computed</text>
-    <circle cx="12" cy="582" r="8" class="pt near" />
-    <text x="36" y="590" class="lab">points it reads</text>
-    <rect x="1" y="611" width="22" height="22" class="tile on" />
-    <text x="36" y="630" class="lab">one rank</text>
+    <circle cx="12" cy="494" r="8" class="pt me" />
+    <text x="36" y="502" class="lab">point being computed</text>
+    <circle cx="12" cy="534" r="8" class="pt near" />
+    <text x="36" y="542" class="lab">points it reads</text>
+    <rect x="1" y="563" width="22" height="22" class="tile on" />
+    <text x="36" y="582" class="lab">one rank</text>
     <g class="fade" :style="{ opacity: s >= 1 ? 1 : 0 }">
-      <path d="M1 662h22" class="xch" :stroke-width="LW" />
-      <text x="36" y="670" class="lab">ranks exchange edges</text>
+      <path d="M1 614h22" class="xch" :stroke-width="LW" />
+      <text x="36" y="622" class="lab">ranks exchange edges</text>
     </g>
     <g class="fade" :style="{ opacity: s >= 3 ? 1 : 0 }">
-      <rect x="1" y="691" width="22" height="22" class="tile" />
-      <text x="36" y="710" class="lab">rank without points</text>
+      <rect x="1" y="643" width="22" height="22" class="tile" />
+      <text x="36" y="662" class="lab">rank without points</text>
     </g>
   </svg>
 </template>

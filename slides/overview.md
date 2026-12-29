@@ -65,6 +65,8 @@ clicks: 4
 
 # MG（MultiGrid）的計算與通訊
 
+<p class="ov-goal">目的：求三維空間的穩態分布（例如溫度），測試大量讀寫記憶體與遠近交換。</p>
+
 <OvAppMG />
 
 ::note::
@@ -80,76 +82,44 @@ clicks: 4
 layout: textbook
 chapter: Background · 程式
 class: adv ov
-clicks: 3
+clicks: 4
 ---
 
-# LU（Lower-Upper Gauss-Seidel solver）的計算
+# LU（Lower-Upper Gauss-Seidel solver）的計算與通訊
 
-<OvCalcLU />
-
-::note::
-<Note :notes="[
-  ['網格的一個切面。LU 模擬三維可壓縮流體。'],
-  ['更新一個點時，左邊與上面已是新值，右邊與下面還是舊值。'],
-  ['同一條對角線可以一起算，下一條要等這一條。'],
-  ['再從反方向掃一次。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 3
----
-
-# LU（Lower-Upper Gauss-Seidel solver）的通訊
+<p class="ov-goal">目的：模擬三維流體，依固定順序逐點更新，測試大量小訊息。</p>
 
 <OvAppLU />
 
 ::note::
 <Note :notes="[
-  ['每個 rank 負責一根直立的柱子。'],
-  ['一條對角線算完，才把邊界送給右邊與下面的 rank（波前）。'],
-  ['往回掃：從反方向再推一次。'],
-  ['每則訊息 40 bytes，訊息數量很多。'],
+  ['網格的一個切面，分給 16 個 rank。'],
+  ['更新一個點，要用左邊與上面剛算好的新值。', '這兩個點可能在隔壁的 rank，要等它送來。'],
+  ['從左上角開始。一個 rank 算完，才把邊界送給右邊與下面。', '號碼相同的點同時算。'],
+  ['再從右下角反方向掃一次。'],
+  ['每則訊息只有 40 bytes，訊息數量很多。'],
 ]" />
 
 ---
 layout: textbook
 chapter: Background · 程式
 class: adv ov
-clicks: 3
+clicks: 4
 ---
 
-# BT（Block Tri-diagonal solver）的計算
+# BT（Block Tri-diagonal solver）的計算與通訊
 
-<OvCalcBT />
-
-::note::
-<Note :notes="[
-  ['網格的一個切面。每個點有 5 個未知數。'],
-  ['x 方向的每條線單獨解，矩陣是區塊三對角（5×5 區塊）。'],
-  ['再解 y 方向的線。'],
-  ['最後解 z 方向，一個時間步結束。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 3
----
-
-# BT（Block Tri-diagonal solver）的通訊
+<p class="ov-goal">目的：模擬三維流體，沿 x、y、z 逐線求解，測試少量大訊息。</p>
 
 <OvAppBT />
 
 ::note::
 <Note :notes="[
-  ['一個切面、3 個 rank。', '每一列、每一行都有每個 rank 的格子。'],
-  ['沿 x 解：每個 rank 同時有事做，一格解完才把整個面送給下一格。'],
-  ['沿 y 再解一次。'],
-  ['最後沿 z。每則訊息是一整個面，少而大。'],
+  ['網格的一個切面，3 個 rank，每個 rank 有 3 格。', '每個點有 5 個未知數。'],
+  ['沿 x 的每條線單獨解。', '一條線跨過 3 個 rank，要一格接一格解。'],
+  ['一格解完，把整個面送給下一格。', '每個 rank 同時都有事做。'],
+  ['再沿 y 解一次。'],
+  ['最後沿 z，一個時間步結束。', '訊息少而大。'],
 ]" />
 
 ---
@@ -160,6 +130,8 @@ clicks: 3
 ---
 
 # allreduce（osu_allreduce）：集體歸約通訊
+
+<p class="ov-goal">目的：測量把所有 rank 的數字加總、再發給每個 rank 要花多久。</p>
 
 <OvAppColl kind="allreduce" />
 
@@ -179,6 +151,8 @@ clicks: 3
 ---
 
 # alltoall（osu_alltoall）：所有 rank 兩兩交換資料
+
+<p class="ov-goal">目的：測量每個 rank 都送一塊資料給每個 rank 要花多久。</p>
 
 <OvAppColl kind="alltoall" />
 

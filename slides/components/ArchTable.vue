@@ -3,7 +3,7 @@ import { useClicks } from '../utils/clicks.js'
 
 // Archetype E: a condition-and-result table revealed row by row. The header is there from the start;
 // each row slides in on its click (at, default: its position, so row 1 on click 1). A row that has not
-// come yet is absent, not dimmed. The row that just arrived can be drawn in the accent (hot).
+// come yet is absent, not dimmed. The row that just arrived can get the soft accent background (hot).
 // Styles come from the shared table rules (.tb-main table), so it looks like every other table.
 //
 // Props
@@ -11,7 +11,7 @@ import { useClicks } from '../utils/clicks.js'
 //   rows   [['MG', '...'], ...]: cells may hold inline HTML (code, KaTeX from tex())
 //   at     [click per row] (default 1, 2, 3, ...); rows sharing a number arrive together
 //   num    column indexes that hold numbers (right-aligned, tabular figures)
-//   hot    true: the newest row's first cell is drawn in the accent until the next click
+//   hot    true: the newest row has the soft accent background until the next click
 //   id     key for useClicks when one slide has two tables
 //
 // Example: <ArchTable :head="['項目', '實測']" :rows="[['包裝', '23 ns'], ['讀計數器', '99 ns']]" :num="[1]" />
@@ -53,5 +53,6 @@ const isHot = (i) => props.hot && clk.value === when(i)
 .row { opacity: 0; transform: translateX(-24px);
   transition: opacity var(--mo-fade) var(--mo-ease), transform var(--mo-move) var(--mo-ease); }
 .row.in { opacity: 1; transform: none; }
-.row.hot td:first-child { color: var(--accent-text); }
+.row td { transition: background-color var(--mo-fade) var(--mo-ease); }
+.arch-table .row.hot td { background-color: var(--tb-teal-soft) !important; }
 </style>

@@ -60,38 +60,20 @@ LU、BT、MG 來自 NASA 的 NAS Parallel Benchmarks（NPB），allreduce、allt
 layout: textbook
 chapter: Background · 程式
 class: adv ov
-clicks: 3
+clicks: 4
 ---
 
-# MG（MultiGrid）的計算
-
-<OvCalcMG />
-
-::note::
-<Note :notes="[
-  ['網格的一個切面。求每個點的值，例如溫度。', '算一個點，要讀它周圍的點。'],
-  ['格點減半，每個點用同樣的方式算。'],
-  ['再減半，直到最粗的網格。'],
-  ['把結果逐層加回較細的網格，再算一次。', '一來一回是一圈，重複多圈。'],
-]" />
-
----
-layout: textbook
-chapter: Background · 程式
-class: adv ov
-clicks: 3
----
-
-# MG（MultiGrid）的通訊
+# MG（MultiGrid）的計算與通訊
 
 <OvAppMG />
 
 ::note::
 <Note :notes="[
-  ['同一組網格，分給 16 個 rank。一格是一個 rank。', '周圍的點在隔壁 rank，所以要交換邊界（綠線）。'],
-  ['格點減半，每個 rank 剩 1 個。', '仍和隔壁交換。'],
+  ['網格的一個切面，分給 16 個 rank。求每個點的值，例如溫度。', '算一個點，要讀它周圍的點。'],
+  ['有些點在隔壁的 rank，所以要和隔壁交換邊界。'],
+  ['格點減半，用同樣的方式算，仍和隔壁交換。'],
   ['只剩 4 個格點，白色的 rank 沒有事做。', '有格點的 rank 隔一格交換。'],
-  ['回到細網格，又和隔壁交換。', '每一層算完都要交換。'],
+  ['把結果逐層加回較細的網格，再算一次。', '一來一回是一圈，重複多圈。'],
 ]" />
 
 ---

@@ -246,7 +246,7 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 }
 
 /* overview deck: shared elements across consecutive slides (Magic-Move style). A component names one
-   part of its figure (class ov-shared): the MG, LU and BT grids (computation -> communication slide)
+   part of its figure (class ov-shared): the LU and BT grids (computation -> communication slide)
    and the rank labels (allreduce -> alltoall). When both slides carry the name, the part morphs from
    its old box to its new one, the two pictures cross-fading; it is left out of adv-main, so it is never
    drawn twice. When only one side carries it (entering from slide 3, leaving to slide 6, ...), it moves

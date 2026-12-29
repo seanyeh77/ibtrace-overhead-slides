@@ -1,13 +1,15 @@
 <script setup>
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
 import { useClicks } from '../utils/clicks.js'
 
-// Overview, programs chapter: who NPB MG exchanges with on each grid level, illustration only (no measured values).
-// Rule from setup() in NPB3.4.3 NPB3.4-MPI/MG/mg.f90, one axis with P ranks and N points: rank i owns
+// Overview, programs chapter: NPB MG on one slide, computation and communication, illustration only (no measured values).
+// Computation: every operation in mg3P() of NPB 3.4.3 mg.f90 (rprj3, psinv, resid, interp) reads the points around a
+// point; one V-cycle goes from the finest grid down to the coarsest and back up.
+// Communication, from setup() in NPB3.4-MPI/MG/mg.f90, one axis with P ranks and N points: rank i owns
 // floor((i+1)N/P) - floor(iN/P) points; a rank without points is skipped and the partner step doubles.
-// Drawn: one 2-D slice, 4 x 4 ranks, 8 / 4 / 2 points per axis. The wrap-around partners (the grid is
-// periodic) are left out. Step 0: fine grid. 1: 4 x 4 points. 2: 2 x 2 points. 3: back up to the fine grid.
+// Drawn: one 2-D slice, 4 x 4 ranks, 8 / 4 / 2 points per axis. The wrap-around partners (the grid is periodic) are left out.
+// Step 0: fine grid, one point and the points it reads, some of them in other ranks. 1: so the ranks exchange.
+// 2: 4 x 4 points. 3: 2 x 2 points. 4: back up to the fine grid.
 const clk = useClicks('OvAppMG')
 const s = computed(() => clk.value)
 
@@ -17,12 +19,16 @@ const own = (i, n) => Math.floor(((i + 1) * n) / P) - Math.floor((i * n) / P)
 const mid = (i) => i * STEP + T / 2
 
 const map = (n) => {
-  const tiles = [], dots = [], lines = []
+  const tiles = [], dots = [], lines = [], me = n / 2 - 1   // me: the point being computed
   for (let r = 0; r < P; r++) for (let c = 0; c < P; c++) {
     const a = own(c, n), b = own(r, n), on = a > 0 && b > 0
     tiles.push({ x: c * STEP, y: r * STEP, on })
     if (!on) continue
-    for (let i = 0; i < b; i++) for (let j = 0; j < a; j++) dots.push([c * STEP + (T * (j + 0.5)) / a, r * STEP + (T * (i + 0.5)) / b])
+    const i0 = Math.floor((r * n) / P), j0 = Math.floor((c * n) / P)
+    for (let i = 0; i < b; i++) for (let j = 0; j < a; j++) {
+      const d = Math.max(Math.abs(i0 + i - me), Math.abs(j0 + j - me))
+      dots.push({ x: c * STEP + (T * (j + 0.5)) / a, y: r * STEP + (T * (i + 0.5)) / b, kind: d === 0 ? 'me' : d === 1 ? 'near' : '' })
+    }
   }
   if (n >= P) {
     for (let k = 0; k < P; k++) for (let i = 0; i < P - 1; i++) {
@@ -41,7 +47,7 @@ const map = (n) => {
 }
 
 const Y = [32, 256, 480]
-const stops = [[8, 0, 0], [4, 1, 1], [2, 2, 2], [4, 1, 3], [8, 0, 3]].map(([n, level, at], i) => ({ n, at, x: i * PITCH, y: Y[level], ...map(n) }))
+const stops = [[8, 0, 0], [4, 1, 2], [2, 2, 3], [4, 1, 4], [8, 0, 4]].map(([n, level, at], i) => ({ n, at, x: i * PITCH, y: Y[level], ...map(n) }))
 const arrows = stops.slice(1).map((b, i) => {
   const a = stops[i]
   const d = b.y > a.y
@@ -49,11 +55,6 @@ const arrows = stops.slice(1).map((b, i) => {
     : `M${a.x + W + 26} ${a.y + W / 2}H${b.x + W / 2}V${b.y + W + 10}`
   return { d, at: b.at }
 })
-
-// The first map shares a view-transition-name with the fine grid on the previous slide (OvCalcMG),
-// so the page change morphs one into the other. Named only in the main slide view, never in previews.
-const { $renderContext } = useSlideContext()
-const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-name: ov-mg-grid; view-transition-class: ov-shared' : ''))
 </script>
 
 <template>
@@ -68,15 +69,29 @@ const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-
       <text :x="m.x + W / 2" :y="m.y - 10" text-anchor="middle" class="lab">{{ m.n }} x {{ m.n }} points</text>
       <rect :x="m.x" :y="m.y" :width="W" :height="W" class="slot fade" :style="{ opacity: s >= m.at ? 0 : 1 }" />
       <foreignObject :x="m.x" :y="m.y" :width="W" :height="W" class="vt-fo fade" :style="{ opacity: s >= m.at ? 1 : 0 }">
-        <div class="vt-box" :style="i === 0 ? vt : ''">
+        <div class="vt-box">
           <svg :viewBox="`0 0 ${W} ${W}`" :width="W" :height="W" class="vt-svg">
             <rect v-for="(t, k) in m.tiles" :key="'t' + k" :x="t.x" :y="t.y" :width="T" :height="T" class="tile" :class="{ on: t.on }" />
-            <path v-for="(d, k) in m.lines" :key="'l' + k" :d="d" class="xch" :stroke-width="LW" />
-            <circle v-for="(d, k) in m.dots" :key="'d' + k" :cx="d[0]" :cy="d[1]" r="4" class="pt" />
+            <path v-for="(d, k) in m.lines" :key="'l' + k" :d="d" class="xch fade" :stroke-width="LW" :style="{ opacity: s >= 1 ? 1 : 0 }" />
+            <circle v-for="(d, k) in m.dots" :key="'d' + k" :cx="d.x" :cy="d.y" r="8" class="pt" :class="d.kind" />
           </svg>
         </div>
       </foreignObject>
     </template>
+    <circle cx="12" cy="542" r="8" class="pt me" />
+    <text x="36" y="550" class="lab">point being computed</text>
+    <circle cx="12" cy="582" r="8" class="pt near" />
+    <text x="36" y="590" class="lab">points it reads</text>
+    <rect x="1" y="611" width="22" height="22" class="tile on" />
+    <text x="36" y="630" class="lab">one rank</text>
+    <g class="fade" :style="{ opacity: s >= 1 ? 1 : 0 }">
+      <path d="M1 662h22" class="xch" :stroke-width="LW" />
+      <text x="36" y="670" class="lab">ranks exchange edges</text>
+    </g>
+    <g class="fade" :style="{ opacity: s >= 3 ? 1 : 0 }">
+      <rect x="1" y="691" width="22" height="22" class="tile" />
+      <text x="36" y="710" class="lab">rank without points</text>
+    </g>
   </svg>
 </template>
 
@@ -86,9 +101,11 @@ const vt = computed(() => ($renderContext?.value === 'slide' ? 'view-transition-
 .arrow { fill: none; stroke: #333333; stroke-width: 2; }
 .slot { fill: none; stroke: #aeacac; stroke-width: 1.5; stroke-dasharray: 6 6; }
 .tile { fill: #ffffff; stroke: #aeacac; stroke-width: 1.5; }
-.tile.on { fill: #adf0c7; stroke: #1a1a1a; }
+.tile.on { fill: #e7e7e7; stroke: #1a1a1a; }
 .xch { fill: none; stroke: var(--tb-teal); }
-.pt { fill: #1a1a1a; }
+.pt { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.5; }
+.pt.near { fill: #6eea9e; }
+.pt.me { fill: var(--tb-teal); }
 .fade { transition: opacity var(--mo-fade) var(--mo-ease); }
 .vt-fo, .vt-svg { overflow: visible; }
 .vt-box { width: 100%; height: 100%; }

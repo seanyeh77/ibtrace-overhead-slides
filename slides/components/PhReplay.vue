@@ -68,9 +68,9 @@ const caps = [
         <rect x="420" :y="342 + i * 34" :width="b[1] * 5 * (c >= 4 ? seg(p, 0.2 + i * 0.15, 0.6 + i * 0.1) : 0)" height="24"
           :fill="i === 0 ? '#e7e7e7' : '#6eea9e'" stroke="#1a1a1a" stroke-width="2" />
       </g>
-      <text x="960" y="400" class="s m">每圈時間 · 示意，各演練 3 次</text>
+      <text x="960" y="400" class="s m">每圈時間 · 數字為舉例，各演練 3 次</text>
     </g>
     <text x="0" y="560" class="l">{{ caps[Math.min(c, 4)] }}</text>
-    <text x="0" y="606" class="s m">Step {{ Math.min(c, 4) + 1 }} / 5　計畫內容與時間是示意</text>
+    <text x="0" y="606" class="s m">Step {{ Math.min(c, 4) + 1 }} / 5　計畫內容與時間為舉例</text>
   </svg>
 </template>

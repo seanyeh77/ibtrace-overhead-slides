@@ -58,6 +58,6 @@ const caps = [
       <text v-for="u in 3" :key="'bt' + u" :x="start[u - 1] + len[u - 1] / 2" y="423" text-anchor="middle" class="s">單位 {{ u }}</text>
     </g>
     <text x="0" y="500" class="l">{{ caps[Math.min(c, 5)] }}</text>
-    <text x="0" y="550" class="s m">Step {{ Math.min(c, 5) + 1 }} / 6　紅線是時間，數字是示意，單位 µs</text>
+    <text x="0" y="550" class="s m">Step {{ Math.min(c, 5) + 1 }} / 6　紅線是時間，數字為舉例，單位 µs</text>
   </svg>
 </template>

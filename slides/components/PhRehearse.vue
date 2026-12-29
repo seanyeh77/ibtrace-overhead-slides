@@ -46,7 +46,7 @@ const caps = [
         <rect x="860" :y="i * 70 + 12" :width="b.v * 6 * (c > 3 ? 1 : c === 3 ? seg(p, i * 0.15, 0.5 + i * 0.15) : 0)" height="40" :fill="i === 0 ? '#e7e7e7' : '#6eea9e'" stroke="#1a1a1a" stroke-width="2" />
         <text :x="870 + b.v * 6" :y="i * 70 + 40" class="s">{{ b.v }}</text>
       </g>
-      <text x="660" y="300" class="s m">每圈的通訊時間, µs · 示意</text>
+      <text x="660" y="300" class="s m">每圈的通訊時間, µs · 數字為舉例</text>
     </g>
     <g class="step" :style="on(4)">
       <rect x="660" y="330" width="840" height="70" fill="#6eea9e" stroke="#1a1a1a" stroke-width="2" />

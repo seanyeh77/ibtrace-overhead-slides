@@ -47,7 +47,7 @@ const ticks = (i) => Array.from({ length: per[i % 3] }, (_, j) => cx(i) + 20 + j
     </g>
     <g class="step" :style="on(4)">
       <text x="0" y="520" class="l">找到 3 圈，程式實際迭代 3 次：對得上，切法成立</text>
-      <text x="0" y="566" class="s m">示意：真正的程式一圈最多找 8 次呼叫，差距 2 % 以內算對得上</text>
+      <text x="0" y="566" class="s m">數字為舉例：真正的程式一圈最多找 8 次呼叫，差距 2 % 以內算對得上</text>
     </g>
     <text x="1100" y="566" class="s m">Step {{ c() + 1 }} / 5</text>
   </svg>

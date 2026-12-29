@@ -80,6 +80,6 @@ const caps = [
       <text :x="GX + 26" y="196" class="t" style="fill: var(--accent-text)">比第 1 圈</text>
     </g>
     <text x="0" y="520" class="l" :style="{ fill: c === 3 ? '#c0392b' : '#1a1a1a' }">{{ caps[Math.min(c, 5)] }}</text>
-    <text x="0" y="566" class="s m">Step {{ Math.min(c, 5) + 1 }} / 6　示意：LU 實際有 16 個 rank</text>
+    <text x="0" y="566" class="s m">Step {{ Math.min(c, 5) + 1 }} / 6　rank 數為舉例：LU 實際有 16 個</text>
   </svg>
 </template>

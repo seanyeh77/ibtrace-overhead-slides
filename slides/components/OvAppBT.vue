@@ -10,12 +10,10 @@ import { useClicks } from '../utils/clicks.js'
 // Step 0: the closed cube, the ranks at home. 1: the cube opens, every cell shows its rank; the 3 cells of rank 0
 // keep a thick outline from here on, so its marker is seen to move between its own cells only.
 // 2, 3, 4: the solve along x at time 1, 2, 3. 5, 6: along y and z, times 1 to 3 played in one click.
-// 7: contrast, not BT: each rank owns a whole x row: along y only 3 of the 9 ranks compute at a time, the rest stay home.
 const P = 3, IDX = [0, 1, 2], TIME_MS = 1000
 const clk = useClicks('OvAppBT')
 const s = computed(() => clk.value)
-const contrast = computed(() => s.value >= 7)
-const axis = computed(() => (s.value === 5 || s.value >= 7 ? 'y' : s.value === 6 ? 'z' : 'x'))
+const axis = computed(() => (s.value === 5 ? 'y' : s.value >= 6 ? 'z' : 'x'))
 
 // time 0..2: one per click along x; played for the other solves, only when going forward
 const played = ref(P - 1)
@@ -32,7 +30,7 @@ onBeforeUnmount(stop)
 const now = computed(() => (s.value <= 1 ? -1 : s.value <= 4 ? s.value - 2 : played.value))
 const busy = computed(() => (s.value >= 5 && played.value < P - 1 ? '' : undefined))
 
-const owner = (c) => (contrast.value ? c.y + P * c.z : ((c.x - c.z + P) % P) + P * ((c.y + c.z) % P))
+const owner = (c) => ((c.x - c.z + P) % P) + P * ((c.y + c.z) % P)
 const cells = []
 for (const z of IDX) for (const y of IDX) for (const x of IDX) cells.push({ x, y, z })
 const state = (c) => (c[axis.value] === now.value ? 'now' : c[axis.value] < now.value ? 'done' : '')
@@ -53,12 +51,11 @@ const works = (r, t) => cells.filter((c) => owner(c) === r && c[axis.value] === 
 const spot = (r) => {
   const w = now.value < 0 ? [] : works(r, now.value)
   if (!w.length) return { x: HX, y: RY + r * RP + RH / 2 }
-  const c = w[(w.length - 1) / 2]              // the middle one when a rank has a whole row
+  const c = w[0]
   return { x: BX + c.z * (S + GAP) + (c.x + 0.5) * C, y: BY - c.z * UP + (c.y + 0.5) * C }
 }
 const active = computed(() => ranks.filter((r) => now.value >= 0 && works(r, now.value).length).length)
 const head = computed(() => (s.value <= 1 ? 'number = the rank that owns the cell'
-  : contrast.value ? `not BT: one rank per row, along y, time ${now.value + 1}`
   : `solve ${'xyz'.indexOf(axis.value) + 1} of 3: along ${axis.value}, time ${now.value + 1}`))
 </script>
 

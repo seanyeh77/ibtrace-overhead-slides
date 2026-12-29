@@ -242,7 +242,7 @@ clicks: 4
 layout: textbook
 chapter: Part 2 · 程式
 class: adv ov
-clicks: 7
+clicks: 6
 ---
 
 # BT（Block Tri-diagonal solver）的計算與通訊
@@ -260,7 +260,6 @@ clicks: 7
   ['第 3 個時間：每個 rank 算自己的最後一格。', '三個時間都沒有 rank 在等。'],
   ['x 解完換 y：由上往下，9 個 rank 仍然一直在計算。'],
   ['最後是 z：由前往後。', 'x、y、z 各解一次是一個時間步，訊息少而大。'],
-  ['這不是 BT 的步驟，是換一種分法：每個 rank 負責一整列。', '沿 y 時每次只有 3 個 rank 在計算，其他 6 個在等。'],
 ]" />
 
 ---

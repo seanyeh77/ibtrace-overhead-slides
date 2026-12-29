@@ -154,7 +154,8 @@
 
 /* Section slides: the question the part answers, above its title. */
 .sec-q { font-size: 40px; line-height: 1.35; color: var(--tb-ink); margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1.5px solid var(--tb-rule); }
-.sec-q span { display: block; margin-bottom: 10px; font-size: 24px; font-weight: 600; letter-spacing: .08em; color: var(--tb-teal); }
+.sec-from { font-size: 34px; line-height: 1.4; color: var(--tb-mut); margin-bottom: 30px; }
+.sec-q span, .sec-from span { display: block; margin-bottom: 10px; font-size: 24px; font-weight: 600; letter-spacing: .08em; color: var(--tb-teal); }
 
 /* ---------- Tables per the house table rules (every deck) ---------- */
 .tb-main table { border-collapse: collapse; border: 1.5px solid var(--tb-rule); font-size: 34px; line-height: 1.45; }

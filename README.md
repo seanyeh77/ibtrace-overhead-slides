@@ -13,7 +13,7 @@ ibtrace 的報告簡報，都採 Textbook 版型，放在同一個 Slidev 專案
 | E1 實驗 | `e1.md` | 真實預設下的瓶頸：實驗設計、NUMA 與比較的綁法、兩段的結果（綁核、固定規則、網卡與擠、長時間執行、偵測器與估計）、初步判讀與待討論的問題；講稿在 `SCRIPT-e1.md`，共 15 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/e1/ |
 | advise | `advise.md` | 依瓶頸分類的參數建議（分類規則 /5）：E1 的兩個發現、advise 的流程、關鍵 rank 與通訊時間比例的算法、閒置 progress 為什麼讓通訊比例成為下界、四個類別的觸發條件與頻寬探測的算式、頻寬探測區間的逐步動畫（點滑到平均、區間展開）、三種結果、CPU 與無法判定、分類的完整流程（決策樹，鏡頭放大與平移的動畫）、門檻的定法、候選、驗證與確認、以 S1 miniFE 為例走完整個流程、P／S2／S1 逐程式的證據、結果與修正；頁與頁之間用 View Transitions 轉場（標題與內容在原位置變換，內容依前進或後退方向滑入）；講稿在 `SCRIPT-advise.md`，共 33 張；不用代號，情境寫成試點、塞滿節點、雙 NUMA 節點、已綁錯核 | https://seanyeh77.github.io/ibtrace-overhead-slides/advise/ |
 | MPI 層與逐段計數器 | `mpi.md` | ibtrace 新加的 MPI 層與逐段計數器：MPI 呼叫的邊界原本看不到、C 與 Fortran 兩條攔截路徑（逐步動畫）、每筆記錄的六個值、在進出 MPI 的地方讀計數器（兩個 rank 的時間軸，逐步動畫，數字是 job 2128153 的量測值）、六個事件與三種狀態、計算與在 MPI 裡等計數器分不開的實例、已知答案的驗證、成本與單一窗口的偏差、下一步；講稿在 `SCRIPT-mpi.md`，共 10 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/mpi/ |
-| 總整報告 | `overview.md` | 給沒看過這個專題的資工系聽眾，約 30–40 分鐘：從頭到尾回答「不改程式碼，改哪裡會變快」，以 MG 為例，每一部分回答上一部分留下的問題。依序是 MG 只改擺放的影響、量測工具（架構、代價、正確性）、預測收益的嘗試、瓶頸分類的結果、時間組成的量測，最後回到 MG 整理能回答與不能回答的；五個測試程式在用到的部分才介紹。大綱在 `OUTLINE-overview.md`，詳細的報告筆記在 `NOTES-overview.md`，共 40 張 | https://seanyeh77.github.io/ibtrace-overhead-slides/overview/ |
+| 總整報告 | `overview.md` | 給沒看過這個專題的資工系聽眾，約 30–40 分鐘：從頭到尾回答「不改程式碼，改哪裡會變快」，以 MG 為例，每一部分回答上一部分留下的問題。依序是 MG 只改擺放的影響、量測工具（架構、正確性、代價）、預測收益的嘗試（想法、做法、驗證方法、結果與少估的原因）、瓶頸分類的結果、時間組成的量測，最後回到 MG 整理能回答與不能回答的；主線沒用到的細節放附錄。大綱在 `OUTLINE-overview.md`，詳細的報告筆記在 `NOTES-overview.md`，共 42 張（主線 36 張、附錄 6 張） | https://seanyeh77.github.io/ibtrace-overhead-slides/overview/ |
 
 Tracer Overhead 簡報中的 overhead 數字（0.7–4.5 µs、降至 18–43 %）含有 ring 的 page fault；預先配置 ring 之後的數字見 Counterfactual Attribution 第 36 張。
 

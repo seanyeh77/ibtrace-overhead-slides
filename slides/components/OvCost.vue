@@ -34,7 +34,7 @@ const ONE = 600, HB = 36                     // bar length that stands for 1
 const G = [388, 536]                         // headings of the two bar groups
 const bars = [
   { at: 4, y: G[0], h: 'run time of the whole program', more: 0.21, v: '0 to 21 % more' },
-  { at: 5, y: G[1], h: 'slowdown from the same disturbance', more: 0.02, v: '1.02 times, median of 32 pairs' },
+  { at: 5, y: G[1], h: 'time lost to the same disturbance', more: 0.02, v: '1.02 times, median of 32 pairs' },
 ]
 </script>
 

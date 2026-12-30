@@ -9,6 +9,8 @@ const props = defineProps({
   so: { type: Boolean, default: true }, // show the two 「所以」 rows
   crowdAt: { type: Number, default: 3 }, // click at which the crowding dots move
   width: { type: Number, default: 1760 },
+  why: { type: String, default: '試過 7 種擺放，只用「平均分散」這一條規則就最好或打平' },
+  then: { type: String, default: '先判斷類別，只提那一類的修法' },
 })
 
 // advise slide 3: the two E1 findings as runtime relative to the default (no binding) = 1.
@@ -85,8 +87,8 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 
     <template v-if="props.so">
     <div class="so-row fade" :style="on(2)">
-      <div class="why">試過 7 種擺放，只用「平均分散」這一條規則就最好或打平</div>
-      <div class="so"><em>所以</em>先判斷類別，只提那一類的修法</div>
+      <div class="why">{{ props.why }}</div>
+      <div class="so"><em>所以</em>{{ props.then }}</div>
     </div>
     <div class="so-row fade" :style="on(4)">
       <div class="why">舊版沒有實際執行就建議「集中在網卡旁」，結果變慢</div>

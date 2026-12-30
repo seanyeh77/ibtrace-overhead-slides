@@ -10,6 +10,8 @@ import { useClicks } from '../utils/clicks.js'
 // Step 2: the difference between two reads goes to the outside or the inside sum.
 // Step 3: when a recorded call returns, the two sums are written and reset.
 // Step 4: per thread, cfg + every out + every in = the thread's wall time (V1).
+// plain: reader-facing wording for the overview deck, without the record names of the trace files.
+defineProps({ plain: Boolean })
 const clk = useClicks('SegTimeline')
 const N = 4
 const c = () => Math.min(clk.value, N)
@@ -66,12 +68,12 @@ const syncs = [XB + BW, XE]
     <!-- step 3: the pair of records written after the call -->
     <g class="step" :style="on(3)">
       <rect :x="XB" y="420" :width="XE - XB" height="84" fill="#adf0c7" stroke="#1a1a1a" stroke-width="2" />
-      <text :x="XB + 30" y="472" class="t">after MPI_Recv: mpi_seg_out 1.056 us, mpi_seg_in 20.003 ms</text>
+      <text :x="XB + 30" y="472" class="t">{{ plain ? 'after MPI_Recv: outside 1.056 us, inside 20.003 ms' : 'after MPI_Recv: mpi_seg_out 1.056 us, mpi_seg_in 20.003 ms' }}</text>
       <line :x1="XE - 40" :y1="L1 + LH + 72" :x2="XE - 40" y2="416" stroke="#333333" stroke-width="2" marker-end="url(#segtl-arrow)" />
     </g>
     <!-- step 4: V1 -->
     <g class="step" :style="on(4)">
-      <text :x="XB" y="560" class="t">rank 1: cfg 17.733 ms + 84 windows 2968.857 ms = 2986.590 ms = wall</text>
+      <text :x="XB" y="560" class="t">{{ plain ? 'rank 1, all parts added: 2986.590 ms, same as the wall time' : 'rank 1: cfg 17.733 ms + 84 windows 2968.857 ms = 2986.590 ms = wall' }}</text>
     </g>
     <!-- legend -->
     <rect :x="XB" y="610" width="40" height="30" :fill="OUT" stroke="#1a1a1a" stroke-width="2" />

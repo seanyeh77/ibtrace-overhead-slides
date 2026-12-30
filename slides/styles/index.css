@@ -274,4 +274,4 @@ svg.dg:is([viewBox="0 0 1140 400"], [viewBox="0 0 1140 420"], [viewBox="0 0 1140
 
 /* overview deck: one line under the title that says what the program is for; the figure is centred in the rest */
 .ov .tb-main .ov-goal { align-self: stretch; text-align: left; margin: 0 0 auto; font-size: 32px; line-height: 1.4; color: var(--tb-ink); }  /* deck-only */
-.ov .tb-main .ov-goal + svg { margin-bottom: auto; }  /* deck-only */
+.ov .tb-main .ov-goal + svg, .ov .tb-main .ov-goal + table { margin-bottom: auto; }  /* deck-only */

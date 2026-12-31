@@ -32,7 +32,7 @@ clicks: 2
 <Note :notes="[
   ['rank：平行程式的一個行程。', 'NUMA node：一台機器分成 8 區，跨區讀記憶體較慢。', '預設不綁核，rank 可能被移到任何核心。'],
   ['共 4 台，每台 16 個 rank。', '把 rank 固定在核心上，每個 NUMA node 放 2 個。', '時間和同一個實驗的預設比。'],
-  ['NIC 是網卡。', '集中在網卡旁反而慢，無法只靠直覺選擇，需要量測。'],
+  ['NIC 是網卡。', '14 個 rank 集中在同一區反而慢。慢的原因是集中，不是靠近網卡。', '只靠直覺選不出來，需要量測。'],
 ]" />
 
 ---
@@ -92,10 +92,10 @@ clicks: 4
 # 報告內容：不改程式碼，改哪裡會變快
 
 <ArchTable :head="['部分', '要回答的問題', '結果', '接下來']" hot :rows="[
-  ['1 量測工具', '時間花在哪裡', '記錄正確', '用記錄算改了會快多少'],
-  ['2 預測收益', '改了會快多少', '18 組只有 3 組算得接近', '先判斷慢在哪一類'],
-  ['3 瓶頸分類', '慢在哪一類', '分類不準，由改設定的結果回推並不可靠', '直接量計算與等待'],
-  ['4 時間組成', '計算與等待各多少', '自己寫的小程式上，部分驗證', '用在 MG，找出慢的原因'],
+  ['1 量測工具', '每次通訊花多久', '記錄正確', '用記錄算改了會快多少'],
+  ['2 預測收益', '改了會快多少', '18 組測試只有 3 組接近', '先判斷慢在哪一類'],
+  ['3 瓶頸分類', '慢在哪一類', '分類不準，由改設定的結果回推並不可靠', '直接量計算與等記憶體'],
+  ['4 時間組成', '通訊以外的時間花在哪', '自己寫的小程式上，部分驗證', '用在 MG，找出慢的原因'],
 ]" />
 
 ---
@@ -104,7 +104,7 @@ number: 1
 chapter: Part 1 · 量測工具
 class: adv ov
 from: 擺放會大幅改變 MG 的時間，但現有工具說不出該改哪個設定。
-question: 能不能記錄時間花在哪裡，又不影響程式？
+question: 能不能記錄每次通訊的時間，又不影響程式？
 ---
 
 # 量測工具
@@ -114,7 +114,9 @@ layout: figure
 chapter: Part 1 · 架構
 class: adv ov
 clicks: 2
-takeaway: 資料經三層函式庫到網卡（HCA），libibtrace 攔截呼叫，ibmon 行程負責存檔。
+takeaway: |-
+  呼叫經 MPI、UCP、UCT、verbs 四層到網卡（HCA）。UCP 與 UCT 是傳輸函式庫 UCX 的上下兩層。
+  libibtrace 攔截每一層的呼叫，每個 rank 各有一個 ibmon 負責存檔。
 ---
 
 # ibtrace 的架構
@@ -137,8 +139,8 @@ clicks: 4
   ['平常：程式呼叫 MPI_Send，系統依名稱找到 MPI 函式庫裡的函式。'],
   ['LD_PRELOAD 讓 libibtrace 先載入。', '它也有 MPI_Send，所以先被找到。程式不必修改或重新編譯。'],
   ['呼叫真正的函式，前後各讀一次時鐘。', 'PMPI_Send 是同一個函式的另一個名稱，MPI 標準規定要有。'],
-  ['寫下名稱、開始時間、長度與參數，再回到程式。', '這是一次實際執行的記錄。'],
-  ['UCP 呼叫 UCT 靠指標，不靠名稱。', '所以把指標換成 libibtrace 的函式。verbs 的收送也是。'],
+  ['寫下名稱、開始時間、長度與參數，再回到程式。', '這是實際執行的一筆，由 rank 0 送出。'],
+  ['MPI 與 UCP 用同名函式。', 'UCP 呼叫 UCT 靠指標，不靠名稱，所以把指標換成 libibtrace 的函式。verbs 的收送也是。'],
 ]" />
 
 ---
@@ -222,7 +224,7 @@ clicks: 5
   ['每個 rank 各自切，再用第幾圈對齊。', '圈數不同就對不齊，整段當成一圈。'],
   ['例：有別的程式搶 rank 1 的 CPU，扣掉它排隊等 CPU 的時間。'],
   ['其他 rank 要等最慢的，所以每圈只比最慢的前後差多少。', '長條不含等其他 rank 的時間。第 3 圈最慢的是 rank 2，沒有省到。'],
-  ['每圈省下的加總，再加上迴圈前後的部分。', '換網卡設定時，另外重播同樣的通訊來量差多少。'],
+  ['每圈省下的加總，再加上迴圈前後省下的部分。', '換網卡設定時，另外重播同樣的通訊來量差多少。'],
 ]" />
 
 ---
@@ -241,7 +243,7 @@ clicks: 3
   ['真實的程式慢在哪裡並不知道，無法判斷預測對不對。', '所以自己放一個原因：另一個程式只跑空迴圈，和 rank 1 搶同一個核心。'],
   ['把空迴圈移到隔壁核心，再執行一次。'],
   ['兩次相差的時間就是正確答案。', '每種狀態執行 10 次，取中位數。'],
-  ['模型只看 A 的記錄，算出能省多少，再和正確答案比。', '同樣的方法用在 NPB 的三個程式：MG、LU、BT。'],
+  ['模型只看 A 的記錄，算出能省多少，再和正確答案比。', '同樣的方法用在 NPB 的三個程式：MG、LU、BT。這一部分在另一個叢集執行。'],
 ]" />
 
 ---
@@ -251,15 +253,15 @@ class: adv ov
 clicks: 3
 takeaway: |-
   前三組：有個只跑空迴圈的程式和 rank 1 搶同一個核心，把它移到隔壁核心。
-  後兩組：每台有 8 張網卡，4 張在另一顆 CPU 旁。改成只用同一顆 CPU 旁的 4 張或 2 張（預設）。
+  後兩組：這個叢集每台有 8 張網卡，4 張在另一顆 CPU 旁。改成只用同一顆 CPU 旁的 4 張或 2 張（預設）。
 ---
 
 # 驗證結果：18 組中五組預測到變快，都比實測少約 100–145 ms
 
 <OvPredict :rows="[
-  { label: 'MG · empty loop on rank 1\'s core', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
-  { label: 'LU · empty loop on rank 1\'s core', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
-  { label: 'BT · empty loop on rank 1\'s core', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
+  { label: 'MG · move empty loop off rank 1', measured: 321.61, lo: 309.79, hi: 355.29, predicted: 220.21, status: 'ok' },
+  { label: 'LU · move empty loop off rank 1', measured: 1671.67, lo: 1648.25, hi: 1686.76, predicted: 1560.10, status: 'ok' },
+  { label: 'BT · move empty loop off rank 1', measured: 2139.97, lo: 2114.36, hi: 2166.47, predicted: 2029.71, status: 'ok' },
   { label: 'BT · 8 NICs to 4 on own socket', measured: 626.41, lo: 532.08, hi: 704.41, predicted: 501.49, status: 'ok' },
   { label: 'BT · 8 NICs to 2 on own socket', measured: 760.87, lo: 677.80, hi: 846.35, predicted: 615.84, status: 'ok' },
 ]" :min="0" :max="2400" :step="400" />
@@ -305,8 +307,8 @@ takeaway: |-
   { label: 'MG · 8 NICs to 2 on own socket', measured: 468.78, lo: 421.22, hi: 521.10, predicted: null, status: 'none' },
   { label: 'LU · 8 NICs to 4 on own socket', measured: 404.01, lo: 379.48, hi: 474.21, predicted: null, status: 'error' },
   { label: 'LU · 8 NICs to 2 on own socket', measured: 548.90, lo: 529.36, hi: 613.29, predicted: null, status: 'error' },
-  { label: 'LU · rank 1 on the far CPU', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
-  { label: 'LU · other traffic on its NIC', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
+  { label: 'LU · move rank 1 near its NIC', measured: -25.68, lo: -52.06, hi: -1.37, predicted: 9.14, status: 'ok' },
+  { label: 'LU · stop other NIC traffic', measured: 6.03, lo: -18.76, hi: 47.07, predicted: 116.42, status: 'ok' },
 ]" :min="-100" :max="900" :step="100" />
 
 ---
@@ -335,7 +337,7 @@ layout: section
 number: 3
 chapter: Part 3 · 真實預設
 class: adv ov
-from: 18 組改變中，只有移走搶 CPU 的 3 組算得接近，還不能事先算出會快多少。
+from: 18 組改變中，只有移走搶 CPU 的 3 組接近，仍少估 5–32 %，還不能事先算出會快多少。
 question: 能不能先判斷程式慢在哪一類？
 ---
 
@@ -350,7 +352,7 @@ clicks: 4
 
 # 使用者的預設下，五個程式都受擺放影響
 
-<AdvStakes fix-label="平均分散到 8 個 NUMA node（固定規則）" crowd-label="集中在網卡旁（ibtrace 舊版的建議）" why="試過 7 種擺放，「平均分散」在這五個程式都是最好或打平，但不知道原因" then="先找出慢在哪一類，才知道換程式或機器時是否仍適用" cond="allreduce、alltoall 只做通訊；每台 16 rank" />
+<AdvStakes fix-label="平均分散到 8 個 NUMA node" crowd-label="集中在網卡旁（ibtrace 舊版的建議）" why="試過 7 種擺放，「平均分散」在這五個程式都是最好或打平，但不知道原因" then="先找出慢在哪一類，才知道換程式或機器時是否仍適用" cond="allreduce、alltoall 只做通訊；每台 16 rank、1 張網卡" time-words />
 
 ---
 layout: figure
@@ -381,7 +383,9 @@ clicks: 4
 ]" />
 
 ::note::
-通訊時間看計算最久的 rank，其他 rank 的通訊時間包含等待。
+通訊時間看計算最久的 rank，其他 rank 的通訊時間包含等它。
+
+計算時間是 MPI 以外的全部時間，包含等記憶體。
 
 ---
 layout: textbook
@@ -464,7 +468,7 @@ clicks: 3
   :series="[{ name: '', at: 1 }]"
   :rows="[
     { label: 'spread, measured', values: [15.9694], text: ['16.0 s'], at: 1, hot: [1] },
-    { label: 'plus remote memory, estimated', values: [17.9651], text: ['18.0 s'], at: 2, hot: [2] },
+    { label: 'spread + remote memory, estimated', values: [17.9651], text: ['18.0 s'], at: 2, hot: [2] },
     { label: 'default, measured', values: [36.442], text: ['36.4 s'], at: 3, hot: [3] },
   ]" />
 
@@ -482,7 +486,7 @@ number: 4
 chapter: Part 4 · 時間組成
 class: adv ov
 from: 由改設定後的快慢回推，常指向錯的類別。MG 變慢的原因也還不知道。
-question: 怎麼把計算與等待分開，知道時間花在哪裡？
+question: MPI 以外的時間，怎麼分成計算與等記憶體？
 ---
 
 # 回頭把量測做準
@@ -492,7 +496,7 @@ layout: figure
 chapter: Part 4 · 困難
 class: adv ov
 clicks: 5
-takeaway: 分別量計算與等待的總時間，看不出重疊多少。所以要分成三種：只計算、一邊計算一邊等、只等。
+takeaway: 分別量計算與等記憶體的總時間，看不出重疊多少。所以分成三種：只計算、一邊計算一邊等、只等記憶體。
 ---
 
 # 分開的困難：計算與等記憶體會同時發生
@@ -514,7 +518,7 @@ clicks: 3
   ['只計算', '總週期 − 未到', '4.5 %', '17.6 %', '100.0 %'],
 ]" />
 
-<p class="after">未到：資料還沒從記憶體回來的週期。停住：其中 CPU 沒有事可做的週期。</p>
+<p class="after">未到：資料不在 L1 快取、還沒送到的週期。停住：其中 CPU 沒有事可做的週期。</p>
 
 ::note::
 <Note :notes="[
@@ -541,7 +545,7 @@ clicks: 4
   '每次進入與離開 MPI，各讀一次整組計數器。',
   '兩次讀數相減，加到 MPI 外或 MPI 內。',
   '有記錄的 MPI 呼叫結束時，兩個總和各寫成一筆。',
-  '圖中的數字是舊讀法的實測值。',
+  '圖中的數字是改良讀法之前的實測值。',
 ]" />
 
 ---
@@ -549,7 +553,7 @@ layout: figure
 chapter: Part 4 · 讀法
 class: adv ov
 clicks: 3
-takeaway: 舊讀法分兩次讀，中間被打斷就會算錯邊。新讀法同一刻讀，每次 99 ns，最大偏差從 105,900 ns 降到 364 ns。
+takeaway: 舊讀法分兩次讀，中間被打斷就會算錯邊。新讀法同一刻讀，最大偏差降到 364 ns。新舊的計時定義不同。
 ---
 
 # 讀的時機：時鐘與計數器在同一刻讀
@@ -632,7 +636,7 @@ clicks: 4
 
 <ArchTable :head="['問題', '目前的答案', '依據']" hot :rows="[
   ['哪種擺放較快', '平均分散，時間少 60.0 %', '實際執行'],
-  ['能不能事先算出來', '不能，沒有測過擺放的改變', '只測過搶 CPU、減少網卡等改變'],
+  ['能不能事先算出來', '不能，沒有測過平均分散', '測的是移走搶 CPU 的程式、減少網卡等'],
   ['慢在哪一類', '沒有正式的判斷', '評估用的是其他程式'],
   ['為什麼變快', '遠端記憶體只占一小部分，其餘未知', '還沒有 MG 的時間組成'],
 ]" />
@@ -646,9 +650,9 @@ reveal: true
 clicks: 3
 items:
   - title: 量時間組成
-    text: 量 MG 的只計算、一邊計算一邊等、只等、MPI 內各多久。
+    text: 量 MG 的只計算、一邊計算一邊等、只等記憶體、MPI 內各多久。
   - title: 提出候選
-    text: 從等待最久的部分提出可以改的設定，只當作起點。
+    text: 從等記憶體或 MPI 內較久的一項，提出可以改的設定，只當作起點。
   - title: 實際執行
     text: 和原本的設定各執行多次，確認差距大於每次執行的變動。
   - title: 確認原因
@@ -787,7 +791,7 @@ clicks: 3
   ['出自 OSU Micro-Benchmarks，只做通訊。', '4 個 rank 反覆呼叫 MPI_Allreduce 並計時。'],
   ['每個 rank 的向量加總，演算法由 MPI 函式庫決定。'],
   ['每個 rank 都拿到同一個總和。'],
-  ['E1：每次 4 MB，重複 200 次。'],
+  ['實測用 64 個 rank，每次 4 MB，重複 200 次。'],
 ]" />
 
 ---
@@ -808,7 +812,7 @@ clicks: 3
   ['4 個 rank。「0 to 2」是 rank 0 給 rank 2 的一塊。'],
   ['每一塊送到目的地，像矩陣轉置。'],
   ['每一對 rank 之間都有通訊。'],
-  ['E1：每次 1 MiB，重複 200 次。'],
+  ['實測用 64 個 rank，每次 1 MiB，重複 200 次。'],
 ]" />
 
 ---

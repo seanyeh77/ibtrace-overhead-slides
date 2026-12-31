@@ -227,7 +227,7 @@ html[data-nav-dir="back"]::view-transition-new(adv-main) { animation-name: adv-i
 
 /* overview deck: architecture diagrams at full height */
 .ov svg.arch { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
-.ov svg.arch2 { height: 730px; width: auto; max-width: 100%; }  /* deck-only */
+.ov svg.arch2 { height: 665px; width: auto; max-width: 100%; }  /* deck-only */
 
 /* The design-system names that styles/motion.css of the skill reads, on this repo's own colors. */
 :root {

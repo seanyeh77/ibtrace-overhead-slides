@@ -69,10 +69,10 @@ const BOT = RY(2) + RH + 14
 
     <!-- slowest before and after -->
     <g v-for="l in loops" :key="'s' + l.k" class="fade" :style="on(4)">
-      <text :x="LX[l.k] + 12" :y="BOT + 44" class="cap">slowest: {{ l.before }}, then {{ l.after }}</text>
+      <text :x="LX[l.k] + 12" :y="BOT + 44" class="cap">slowest: from {{ l.before }} to {{ l.after }}</text>
       <text :x="LX[l.k] + 12" :y="BOT + 82" class="key">saves {{ l.save }} ms</text>
     </g>
-    <text class="sum fade" :style="on(5)" :x="LX[0] + 12" :y="BOT + 146">{{ loops.map((l) => l.save).join(' + ') }} = {{ total }} ms, plus the parts before and after</text>
+    <text class="sum fade" :style="on(5)" :x="LX[0] + 12" :y="BOT + 146">{{ loops.map((l) => l.save).join(' + ') }} = {{ total }} ms, plus savings outside the loops</text>
 
     <g class="fade" :style="on(2)" transform="translate(0 572)">
       <rect x="2" y="-8" width="28" height="26" class="bx wait" /><text x="44" y="14" class="cap">waiting for the CPU, taken by another program</text>

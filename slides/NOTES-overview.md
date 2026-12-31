@@ -17,8 +17,8 @@
 | NUMA node | 一台機器的 CPU 與記憶體分成幾區，跨區讀記憶體比較慢。創進一號開 SNC4，一台 8 區 |
 | 綁核 | 把每個 rank 固定在某些 CPU 核心上（Slurm 的 `--cpu-bind`）。沒綁時作業系統可以把 rank 搬來搬去 |
 | tracer | `libibtrace.so`，用 `LD_PRELOAD` 載入，攔截 UCX、verbs 與 MPI 的呼叫並記錄 |
-| ring | 每個節點一塊共享記憶體的環狀緩衝區，tracer 寫，ibmon 讀 |
-| ibmon | 每個節點一個行程，把 ring 的記錄寫成檔，並取樣網卡的 port counter |
+| ring | 每個 rank 一塊共享記憶體的環狀緩衝區，tracer 寫，ibmon 讀 |
+| ibmon | 每個 rank 一個行程，把 ring 的記錄寫成檔，並取樣網卡的 port counter |
 | ΔT | 做了某個改變之後，執行時間少了多少。正值代表變快 |
 | 關鍵路徑 | 每次同步都要等最慢的 rank，所以總時間由最慢的那條決定 |
 | 硬體計數器 | CPU 內建的計數器，例如 cycles、停住的週期、cache miss 的次數，用 `perf_event_open` 開 |
@@ -182,7 +182,7 @@ ring 有 65,536 個 slot，每個 128 B（`pages/00-setup.md` 的註解）。
 2. `LD_PRELOAD` 讓 `libibtrace` 排在 MPI 函式庫前面。它也有一個 `MPI_Send`，所以先被找到。
 3. 它讀時鐘，呼叫真正的函式，再讀一次時鐘。MPI 標準規定每個 `MPI_X` 都有另一個名稱 `PMPI_X`，用這個名稱才不會又呼叫到自己。
 4. 把名稱、開始時間、長度與參數寫成一筆 128 bytes 的記錄，放進 ring，再把回傳值交還程式。
-5. 不靠名稱的呼叫：UCP 透過函式指標表呼叫 UCT，`LD_PRELOAD` 攔不到。`libibtrace` 把表裡的指標換成自己的函式，並記住原本的指標。verbs 的收送（`ibv_post_send`、`ibv_poll_cq` 等）也用這個方法。
+5. MPI 與 UCP 都用同名函式。不靠名稱的呼叫：UCP 透過函式指標表呼叫 UCT，`LD_PRELOAD` 攔不到。`libibtrace` 把表裡的指標換成自己的函式，並記住原本的指標。verbs 的收送（`ibv_post_send`、`ibv_poll_cq` 等）也用這個方法。
 
 各層的方法：
 
@@ -203,6 +203,8 @@ ring 有 65,536 個 slot，每個 128 B（`pages/00-setup.md` 的註解）。
 
 ### 可能被問的問題
 
+- 問：記錄裡有沒有從哪個 rank 送出？答：沒有這個欄位，送出方就是寫下記錄的 rank。每個 rank 有自己的檔案，`MPI_Init` 那筆也記下 rank 編號。「to rank」是 communicator 裡的編號。
+- 問：UCP 和 MPI 的攔截有什麼差別？答：都用同名函式。MPI 用另一個名稱 `PMPI_*` 呼叫真正的函式，UCP 沒有另一個名稱，要請系統找下一個同名的函式。
 - 問：靜態連結的程式呢？答：攔不到。`LD_PRELOAD` 只對動態連結的符號有效。
 - 問：會不會漏掉沒寫到的函式？答：MPI 攔了 C 41 個、Fortran 22 個。程式用到但沒攔的函式，`ibtrace record` 會寫進 `mpi_unhooked.rank<N>.json`。
 - 問：`rc_mlx5` 直接寫網卡，怎麼看得到？答：看不到寫網卡的那一刻，但 UCP 交給 UCT 的那次呼叫看得到，記錄的就是它。
@@ -791,7 +793,7 @@ W＝64 是 57.06 對 54.13 ns，+5.4 %。
 ### 詳細說明
 
 - 哪種擺放較快：E1 實際執行的結果，60.0 %。
-- 能不能事先算出來：預測模型評估過 MG，但改變是移走搶 CPU 的空迴圈與減少網卡，在另一個叢集，沒有測過擺放。
+- 能不能事先算出來：預測模型評估過 MG，但改變是移走搶 CPU 的空迴圈與減少網卡，在另一個叢集，沒有測過平均分散（只測過把一個 rank 移回網卡旁）。
 - 慢在哪一類：正式評估的程式是 CG、EP、FT、GROMACS、HPCG、IS、LAMMPS、miniFE。MG 只在煙霧測試跑過，探測只有 1 次，輸出是「無法判定」，不能當成績。
 - 為什麼變快：第 26 張。遠端記憶體估計只占一小部分。
 

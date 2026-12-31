@@ -68,7 +68,7 @@ const syncs = [XB + BW, XE]
     <!-- step 3: the pair of records written after the call -->
     <g class="step" :style="on(3)">
       <rect :x="XB" y="420" :width="XE - XB" height="84" fill="#adf0c7" stroke="#1a1a1a" stroke-width="2" />
-      <text :x="XB + 30" y="472" class="t">{{ plain ? 'after MPI_Recv: outside 1.056 us, inside 20.003 ms' : 'after MPI_Recv: mpi_seg_out 1.056 us, mpi_seg_in 20.003 ms' }}</text>
+      <text :x="XB + 30" y="472" class="t">{{ plain ? 'rank 1, after MPI_Recv: outside 1.056 us, inside 20.003 ms' : 'after MPI_Recv: mpi_seg_out 1.056 us, mpi_seg_in 20.003 ms' }}</text>
       <line :x1="XE - 40" :y1="L1 + LH + 72" :x2="XE - 40" y2="416" stroke="#333333" stroke-width="2" marker-end="url(#segtl-arrow)" />
     </g>
     <!-- step 4: V1 -->

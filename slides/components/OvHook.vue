@@ -5,7 +5,7 @@ import { useClicks } from '../utils/clicks.js'
 // (ibt_span_end_args: second clock read, then the record), docs/DESIGN.md sections 3.1 to 3.3.
 // The record is a real one: logs/mpi_hook_test/2128153/A/mpi_known.late.default.seg0.r1/rank0.csv.mpi.csv, seq 1441.
 // Step 0: the plain call. 1: the function of the same name is found first. 2: clock, real function, clock.
-// 3: the record. 4: calls made through a function pointer, where the pointer is replaced.
+// 3: the record. 4: which layers use the same name (MPI, UCP) and which a replaced pointer (UCT, verbs data path).
 const clk = useClicks('OvHook')
 const on = (k) => ({ opacity: clk.value >= k ? 1 : 0 })
 const only0 = () => ({ opacity: clk.value === 0 ? 1 : 0 })
@@ -71,7 +71,7 @@ const low = [
     </g>
 
     <g class="fade" :style="on(3)">
-      <text x="0" :y="RY - 16" class="cap">one record in the ring</text>
+      <text x="0" :y="RY - 16" class="cap">one record in the ring of rank 0</text>
       <line class="ln" :x1="mid(T)" :x2="mid(T)" :y1="Y + H" :y2="RY - 2" marker-end="url(#ovhk-arw)" />
       <g v-for="c in cells" :key="c.h">
         <rect :x="c.x" :y="RY" :width="c.w" :height="RH" class="bx rec" />
@@ -81,7 +81,8 @@ const low = [
     </g>
 
     <g class="fade" :style="on(4)">
-      <text x="0" :y="QY - 18" class="cap">calls through a function pointer: the pointer is replaced</text>
+      <text x="0" :y="Y - 16" class="cap">MPI and UCP: same name</text>
+      <text x="0" :y="QY - 18" class="cap">UCT and verbs data path: the pointer is replaced</text>
       <g v-for="(b, i) in low" :key="i">
         <rect :x="b.x" :y="QY" :width="b.w" :height="QH" class="bx" :class="[b.c, { cur: clk === 4 && i === 2 }]" />
         <text v-for="(t, j) in b.t" :key="j" :x="mid(b)" :y="QY + QH / 2 + 8 + (j - (b.t.length - 1) / 2) * 36"

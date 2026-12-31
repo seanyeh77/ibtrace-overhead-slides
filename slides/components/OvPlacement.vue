@@ -41,8 +41,8 @@ const X0 = 420, K = 420
 const ry = (i) => DH + 70 + i * 76
 const H = computed(() => DH + (props.bars ? 70 + 3 * 76 + 10 : 0) + (props.result ? 150 : 0))
 const results = [
-  { at: 1, l: 'spread, 2 ranks per NUMA node', v: '60.0 % less time' },
-  { at: 2, l: 'near the NIC, 14 ranks in node 1', v: '55.2 % more time' },
+  { at: 1, l: 'spread, 2 ranks per NUMA node', v: '60.0 % less time than the default' },
+  { at: 2, l: 'crowded at the NIC, 14 in node 1', v: '55.2 % more time than the default' },
 ]
 const barOn = (i) => step.value >= i
 </script>

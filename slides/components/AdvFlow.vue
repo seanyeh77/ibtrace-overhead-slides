@@ -20,7 +20,7 @@ const mid = (i) => X[i] + W / 2
 const boxes = [
   { t: 'MPI program', s: ['unchanged'], f: '#e7e7e7', k: 0 },
   { t: 'Traced run', s: ['ibtrace record'], f: '#adf0c7', k: 0 },
-  { t: 'Classify', s: ['network, placement', 'bandwidth, CPU'], f: '#adf0c7', k: 1 },
+  { t: 'Classify', s: ['network, CPU', 'memory location', 'memory bandwidth'], f: '#adf0c7', k: 1 },
   { t: 'Candidates', s: ['2-3 settings', 'in that class'], f: '#adf0c7', k: 2 },
   { t: 'Compare, repeat', s: ['same nodes', 'two batches'], f: '#adf0c7', k: 3 },
   { t: 'Suggestion', s: ['confirmed only'], f: '#6eea9e', k: 4 },
@@ -38,8 +38,8 @@ const steps = ['Trace', 'Classify', 'Candidates', 'Validate', 'Report']
     </defs>
     <g v-for="(b, i) in boxes" :key="i" class="step" :style="on(b.k)">
       <rect :x="X[i]" :y="Y" :width="W" :height="H" :fill="b.f" :stroke="hot(b.k)" :stroke-width="hw(b.k)" />
-      <text :x="mid(i)" :y="Y + 62" text-anchor="middle" class="zt">{{ b.t }}</text>
-      <text v-for="(s, j) in b.s" :key="j" :x="mid(i)" :y="Y + 104 + j * 32" text-anchor="middle" class="zs">{{ s }}</text>
+      <text :x="mid(i)" :y="Y + (b.s.length > 2 ? 46 : 62)" text-anchor="middle" class="zt">{{ b.t }}</text>
+      <text v-for="(s, j) in b.s" :key="j" :x="mid(i)" :y="b.s.length > 2 ? Y + 84 + j * 30 : Y + 104 + j * 32" text-anchor="middle" class="zs">{{ s }}</text>
       <line v-if="i > 0" :x1="X[i] - GAP + 2" :y1="Y + H / 2" :x2="X[i] - 4" :y2="Y + H / 2"
         stroke="#333333" stroke-width="2" marker-end="url(#advflow-arrow)" />
     </g>

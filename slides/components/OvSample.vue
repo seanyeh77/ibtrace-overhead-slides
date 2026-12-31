@@ -53,7 +53,7 @@ const top0 = props.part === 'measured' ? 60 : 470
 const pitch = props.part === 'measured' ? 200 : 126
 const comps = [
   { title: g('cost per MPI call', '每次 MPI 呼叫的成本'), top: top0, scale: 1100, scaleLabel: 'scale 0 to 1,100 ns', old: 1088, nw: 99 },
-  { title: g('largest window error, poll test', '最大的窗口偏差'), top: top0 + pitch, scale: 110000, scaleLabel: 'scale 0 to 110,000 ns', old: 105900, nw: 364 },
+  { title: g('largest window error, known-answer tests', '最大的窗口偏差'), top: top0 + pitch, scale: 110000, scaleLabel: 'scale 0 to 110,000 ns', old: 105900, nw: 364 },
 ]
 const fmt = (v) => v.toLocaleString('en-US') + ' ns'
 const bw = (cp, v) => (c() >= MSTEP ? (v / cp.scale) * BW : 0)

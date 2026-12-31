@@ -9,6 +9,7 @@ const props = defineProps({
   so: { type: Boolean, default: true }, // show the two 「所以」 rows
   crowdAt: { type: Number, default: 3 }, // click at which the crowding dots move
   width: { type: Number, default: 1760 },
+  timeWords: { type: Boolean, default: false }, // 「時間少／多」 instead of 「快／慢」
   why: { type: String, default: '試過 7 種擺放，只用「平均分散」這一條規則就最好或打平' },
   then: { type: String, default: '先判斷類別，只提那一類的修法' },
 })
@@ -55,7 +56,7 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
 <template>
   <div class="stk" :style="{ width: `${W}px` }">
     <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H">
-      <text :x="XB" y="22" text-anchor="middle" class="ax">預設不綁核 = 1</text>
+      <text :x="XB" y="22" text-anchor="middle" class="ax">{{ props.timeWords ? '執行時間，預設不綁核 = 1' : '預設不綁核 = 1' }}</text>
       <line :x1="XB" :x2="XB" y1="40" :y2="y(N - 1) + 40" class="base" />
       <g v-for="t in [0.5, 1.5]" :key="t">
         <line :x1="x(t)" :x2="x(t)" y1="40" :y2="y(N - 1) + 40" class="grid" />
@@ -72,7 +73,7 @@ const on = (k) => ({ opacity: c() >= k ? 1 : 0 })
           <g class="mv" :style="{ transform: `translateX(${dotX(p, k)}px)`, ...delay(i), opacity: shown(k) ? 1 : 0 }">
             <circle class="dot" r="11" cx="0" :cy="lane(i, k)" />
             <text class="val" :x="k === 'fix' ? -24 : 24" :y="lane(i, k) + 9" :text-anchor="k === 'fix' ? 'end' : 'start'">
-              {{ k === 'fix' ? '快' : '慢' }} {{ pct(p[k]) }} %</text>
+              {{ props.timeWords ? (k === 'fix' ? '時間少' : '時間多') : (k === 'fix' ? '快' : '慢') }} {{ pct(p[k]) }} %</text>
           </g>
         </g>
       </g>

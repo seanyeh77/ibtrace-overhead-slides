@@ -123,6 +123,26 @@ takeaway: 資料經三層函式庫到網卡（HCA），libibtrace 攔截呼叫�
 
 ---
 layout: textbook
+chapter: Part 1 · 攔截
+class: adv ov
+clicks: 4
+---
+
+# 攔截的方法：同名函式先收到呼叫，前後各讀一次時鐘
+
+<OvHook />
+
+::note::
+<Note :notes="[
+  ['平常：程式呼叫 MPI_Send，系統依名稱找到 MPI 函式庫裡的函式。'],
+  ['LD_PRELOAD 讓 libibtrace 先載入。', '它也有 MPI_Send，所以先被找到。程式不必修改或重新編譯。'],
+  ['呼叫真正的函式，前後各讀一次時鐘。', 'PMPI_Send 是同一個函式的另一個名稱，MPI 標準規定要有。'],
+  ['寫下名稱、開始時間、長度與參數，再回到程式。', '這是一次實際執行的記錄。'],
+  ['UCP 呼叫 UCT 靠指標，不靠名稱。', '所以把指標換成 libibtrace 的函式。verbs 的收送也是。'],
+]" />
+
+---
+layout: textbook
 chapter: Part 1 · 正確性
 class: adv ov
 clicks: 3

@@ -29,6 +29,8 @@ const gain = (k) => ({ opacity: clk.value === k ? 1 : 0 })
       <rect :x="X0" :y="ry(i)" :width="b * K" height="60" class="was" :style="{ opacity: now[i] < b ? 1 : 0 }" />
       <rect :x="X0" :y="ry(i)" height="60" class="bar" :class="{ slow: now[i] === mx }" :style="{ width: `${now[i] * K}px` }" />
     </g>
+    <text :x="X0 + 52 * K" :y="ry(1) + 38" class="l fade" :style="gain(1)">25 less</text>
+    <text :x="X0 + 80 * K" :y="ry(2) + 38" class="l fade" :style="gain(2)">40 less</text>
     <g class="mv" :style="{ transform: `translateX(${endX}px)` }">
       <text x="0" y="30" text-anchor="middle" class="s">call ends</text>
       <line x1="0" x2="0" y1="42" y2="450" class="end" />

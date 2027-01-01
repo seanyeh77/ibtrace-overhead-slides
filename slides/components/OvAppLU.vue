@@ -78,7 +78,7 @@ const key = [['me', 'point being updated'], ['lo', 'new value, this sweep'], ['o
     </g>
     <g class="fade" :style="{ opacity: s >= 4 ? 1 : 0 }">
       <text :x="LX - 14" y="530" class="cap">each message:</text>
-      <text :x="LX - 14" y="568" class="em">5 words, 40 bytes</text>
+      <text :x="LX - 14" y="568" class="em">one edge, 5 words per point</text>
     </g>
   </svg>
 </template>

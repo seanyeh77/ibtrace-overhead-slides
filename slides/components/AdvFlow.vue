@@ -22,7 +22,7 @@ const boxes = [
   { t: 'Traced run', s: ['ibtrace record'], f: '#adf0c7', k: 0 },
   { t: 'Classify', s: ['network, CPU', 'memory location', 'memory bandwidth'], f: '#adf0c7', k: 1 },
   { t: 'Candidates', s: ['2-3 settings', 'in that class'], f: '#adf0c7', k: 2 },
-  { t: 'Compare, repeat', s: ['same nodes', 'two batches'], f: '#adf0c7', k: 3 },
+  { t: 'Compare, repeat', s: ['same machines', 'two batches'], f: '#adf0c7', k: 3 },
   { t: 'Suggestion', s: ['confirmed only'], f: '#6eea9e', k: 4 },
 ]
 const PY = 360, PH = 130

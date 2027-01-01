@@ -9,3 +9,5 @@ dist/
 /*-png/
 /*-md/
 /shots*/
+.preview/
+.wrangler/

@@ -40,13 +40,11 @@ const box = (x, y, w, h, fill) => ({ x, y, width: w, height: h, fill, stroke: C.
     <line x1="190" y1="264" x2="190" y2="302" :stroke="C.line" stroke-width="2" marker-end="url(#arw2)" />
     <line x1="190" y1="364" x2="190" y2="402" :stroke="C.line" stroke-width="2" marker-end="url(#arw2)" />
     <line x1="230" y1="464" x2="230" y2="522" :stroke="C.line" stroke-width="2" marker-end="url(#arw2)" />
-    <text x="242" y="502" class="a-s">rc_verbs</text>
     <line x1="230" y1="584" x2="230" y2="658" :stroke="C.line" stroke-width="2" marker-end="url(#arw2)" />
     <line x1="90" y1="464" x2="90" y2="658" :stroke="C.line" stroke-width="2" marker-end="url(#arw2)" />
-    <text x="100" y="502" class="a-s">rc_mlx5</text>
 
     <rect v-bind="box(60, 660, 1232, 60, C.bar)" />
-    <text x="676" y="698" text-anchor="middle" class="a-t">HCA with port counters</text>
+    <text x="676" y="698" text-anchor="middle" class="a-t">NIC with port counters</text>
 
     <line x1="676" y1="722" x2="676" y2="812" :stroke="C.line" stroke-width="2" marker-start="url(#arw2)" marker-end="url(#arw2)" />
     <text x="690" y="776" class="a-s">InfiniBand link</text>

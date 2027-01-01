@@ -3,16 +3,16 @@ import { useClicks } from '../utils/clicks.js'
 
 // Overview deck: the known-answer test of the MPI layer, tests/cli/mpi_known.c mode "late" in seanyeh77/ibtrace.
 // Rank 0 computes 20 ms after a barrier and sends 8 bytes; rank 1 sits in MPI_Recv from the barrier on.
-// Pass range and measured waits: docs/plan/MPI_HOOK_TEST_RESULTS.md, section 2 (job 2128153, default transport)
+// Measured waits: docs/plan/MPI_HOOK_TEST_RESULTS.md, section 2 (job 2128153, default transport)
 // and section 6 (job 2129180, UCX_TLS=self,rc_mlx5,ud_mlx5); 12 runs each, 20 iterations.
 // Step 0: the arranged program. 1: the expected wait. 2: measured over shared memory. 3: measured over the NIC.
 const clk = useClicks('OvKnown')
 const X0 = 150, LEN = 800, BH = 68, Y = [84, 204], XE = X0 + LEN
 const RY = (i) => 372 + i * 66
 const rows = [
-  { at: 1, l: 'arranged', v: '20 ms', s: 'pass range: 19.5 to 22 ms' },
-  { at: 2, l: 'measured, shared memory', v: '20.001 to 20.002 ms', s: '' },
-  { at: 3, l: 'measured, NIC', v: '20.001 to 20.003 ms', s: '' },
+  { at: 1, l: 'arranged', v: '20 ms' },
+  { at: 2, l: 'measured, shared memory', v: '20.001 to 20.002 ms' },
+  { at: 3, l: 'measured, NIC', v: '20.001 to 20.003 ms' },
 ]
 </script>
 
@@ -36,7 +36,6 @@ const rows = [
     <g v-for="(r, i) in rows" :key="r.l" class="fade" :style="{ opacity: clk >= r.at ? 1 : 0 }">
       <text x="0" :y="RY(i)" class="big">{{ r.l }}</text>
       <text x="400" :y="RY(i)" class="big val" :class="{ cur: clk === r.at }">{{ r.v }}</text>
-      <text x="760" :y="RY(i)" class="cap">{{ r.s }}</text>
     </g>
   </svg>
 </template>

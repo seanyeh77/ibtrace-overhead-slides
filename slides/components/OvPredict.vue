@@ -14,7 +14,7 @@ const props = defineProps({
   max: { type: Number, required: true },
   step: { type: Number, required: true },
   // label column: 540 px, about 34 characters
-  unit: { type: String, default: 'ΔT, ms (positive = faster)' },
+  unit: { type: String, default: 'time saved by the change, ms (negative = slower)' },
 })
 
 const clk = useClicks('OvPredict:' + props.rows.map((r) => r.label).join('|'))
@@ -64,6 +64,7 @@ const LY = 34
     <svg :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H">
       <!-- legend -->
       <g class="leg">
+        <text :x="X0 - 40" :y="LY + 8" text-anchor="end">program and the change made</text>
         <circle :cx="X0 + 10" :cy="LY" r="11" class="mdot" />
         <text :x="X0 + 32" :y="LY + 8">measured, median of runs</text>
         <rect :x="X0 + 360" :y="LY - 5" width="64" height="10" class="mbar" />

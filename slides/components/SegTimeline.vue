@@ -73,7 +73,7 @@ const syncs = [XB + BW, XE]
     </g>
     <!-- step 4: V1 -->
     <g class="step" :style="on(4)">
-      <text :x="XB" y="560" class="t">{{ plain ? 'rank 1, all parts added: 2986.590 ms, same as the wall time' : 'rank 1: cfg 17.733 ms + 84 windows 2968.857 ms = 2986.590 ms = wall' }}</text>
+      <text :x="XB" y="560" class="t">{{ plain ? 'rank 1, whole test, all parts added: 2986.590 ms, same as the wall time' : 'rank 1: cfg 17.733 ms + 84 windows 2968.857 ms = 2986.590 ms = wall' }}</text>
     </g>
     <!-- legend -->
     <rect :x="XB" y="610" width="40" height="30" :fill="OUT" stroke="#1a1a1a" stroke-width="2" />

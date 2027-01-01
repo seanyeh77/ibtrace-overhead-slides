@@ -11,6 +11,7 @@ const props = defineProps({
   width: { type: Number, default: 1760 },
   timeWords: { type: Boolean, default: false }, // 「時間少／多」 instead of 「快／慢」
   why: { type: String, default: '試過 7 種擺放，只用「平均分散」這一條規則就最好或打平' },
+  sameJob: { type: Boolean, default: false }, // crowding from job 2084235, the job of the fixed rule
   then: { type: String, default: '先判斷類別，只提那一類的修法' },
 })
 
@@ -30,6 +31,9 @@ const allProgs = [
   { name: 'allreduce', fix: 0.502, crowd: -0.65444 },
   { name: 'alltoall', fix: 0.121, crowd: -0.14318 },
 ]
+// A2 vs A0 in job 2084235: docs/plan/E1_PART2_RESULTS.md section 2
+const SAME = { LU: -0.040, BT: -0.238, MG: -0.418, allreduce: -0.618, alltoall: -0.159 }
+if (props.sameJob) for (const p of allProgs) p.crowd = SAME[p.name]
 const progs = props.only ? allProgs.filter((p) => props.only.includes(p.name)) : allProgs
 const N = progs.length
 const W = props.width

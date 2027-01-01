@@ -10,6 +10,8 @@ import { useClicks } from '../utils/clicks.js'
 // Drawn: one 2-D slice, 4 x 4 ranks, 8 / 4 / 2 points per axis. The wrap-around partners (the grid is periodic) are left out.
 // Step 0: fine grid, one point and the points it reads, some of them in other ranks. 1: so the ranks exchange.
 // 2: 4 x 4 points. 3: 2 x 2 points. 4: back up to the fine grid.
+// Words at the arrows, from mg3P(): down is rprj3 (weighted average of the residual) only; the coarsest grid is psinv
+// (smooth); up is interp (add the coarse correction), resid, psinv. rprj3, resid and psinv end in comm3 (exchange).
 const clk = useClicks('OvAppMG')
 const s = computed(() => clk.value)
 
@@ -48,6 +50,13 @@ const map = (n) => {
 
 const Y = [32, 232, 432]
 const stops = [[8, 0, 0], [4, 1, 2], [2, 2, 3], [4, 1, 4], [8, 0, 4]].map(([n, level, at], i) => ({ n, at, x: i * PITCH, y: Y[level], ...map(n) }))
+const ops = [
+  { at: 2, x: 0, y: 376, t: ['average residual,', 'then exchange'] },
+  { at: 3, x: 300, y: 576, t: ['average residual,', 'then exchange'] },
+  { at: 3, x: 520, y: 424, t: ['smooth, then exchange'] },
+  { at: 4, x: 772, y: 576, t: ['add correction;', 'residual, smooth,', 'exchange after each'] },
+  { at: 4, x: 1030, y: 376, t: ['add correction;', 'residual, smooth,', 'exchange after each'] },
+]
 const arrows = stops.slice(1).map((b, i) => {
   const a = stops[i]
   const d = b.y > a.y
@@ -78,6 +87,9 @@ const arrows = stops.slice(1).map((b, i) => {
         </div>
       </foreignObject>
     </template>
+    <g v-for="(o, i) in ops" :key="'o' + i" class="fade" :style="{ opacity: s >= o.at ? 1 : 0 }">
+      <text v-for="(t, j) in o.t" :key="j" :x="o.x" :y="o.y + j * 28 - (i === 2 ? 46 : 0)" class="op">{{ t }}</text>
+    </g>
     <circle cx="12" cy="494" r="8" class="pt me" />
     <text x="36" y="502" class="lab">point being computed</text>
     <circle cx="12" cy="534" r="8" class="pt near" />
@@ -98,6 +110,7 @@ const arrows = stops.slice(1).map((b, i) => {
 <style scoped>
 .ovapp { display: block; overflow: visible; font-family: "Source Sans 3", "Noto Sans TC", sans-serif; }
 .lab { font-size: 24px; fill: var(--tb-ink); }
+.op { font-size: 24px; fill: var(--tb-teal); }
 .arrow { fill: none; stroke: #333333; stroke-width: 2; }
 .slot { fill: none; stroke: #aeacac; stroke-width: 1.5; stroke-dasharray: 6 6; }
 .tile { fill: #ffffff; stroke: #aeacac; stroke-width: 1.5; }

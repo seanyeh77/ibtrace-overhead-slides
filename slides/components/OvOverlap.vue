@@ -92,7 +92,7 @@ const pieceStyle = (q) => ({
   transition: c() >= 5 ? `opacity ${FADE} 0.6s, x ${MOVE} 1.4s` : 'opacity 0.1s',
 })
 const cellStyle = () => ({ opacity: c() >= 5 ? 1 : 0, transition: c() >= 5 ? `opacity ${FADE} 2.2s` : 'opacity 0.1s' })
-const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waiting', 'Counters give totals only', 'Same time, sorted by kind']
+const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waiting', 'Counters give totals only', 'Same time, split by kind']
 </script>
 
 <template>
@@ -146,7 +146,7 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
     <!-- step 3: busy while waiting -->
     <g class="fd" :style="only(3)">
       <rect :x="X0 + SPIN[0] - 6" :y="EXE_Y - 8" :width="len(SPIN) + 12" :height="LH + 16" class="hl" />
-      <text :x="XB + IN / 2" :y="NOTE_Y" text-anchor="middle" class="ac">waiting for network</text>
+      <text :x="XB + IN / 2" :y="NOTE_Y" text-anchor="middle" class="ac">waiting for messages</text>
     </g>
     <text class="lb fd" :style="{ opacity: c() === 3 ? 1 : 0 }" :x="X0 + (SPIN[0] + SPIN[1]) / 2" :y="EXE_Y + LH / 2 + 9" text-anchor="middle">polling</text>
 
@@ -166,7 +166,7 @@ const steps = ['Wall time', 'Computing', 'Waiting on memory', 'Busy while waitin
 
     <!-- step 5: three exclusive cells plus inside MPI -->
     <rect v-for="(q, i) in pieces" :key="'p' + i" :y="CELL_Y" :width="q.w" :height="CELL_H" :fill="q.f" class="bx" :style="pieceStyle(q)" />
-    <text class="ln fd" :style="on(5)" :x="X0 - 20" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="end">sorted by kind</text>
+    <text class="ln fd" :style="on(5)" :x="X0 - 20" :y="CELL_Y + CELL_H / 2 + 9" text-anchor="end">split by kind</text>
     <g :style="cellStyle()">
       <rect v-for="(cl, i) in cells" :key="'c' + i" :x="cl.x" :y="CELL_Y" :width="cl.w" :height="CELL_H" :fill="cl.f" class="bx" />
       <rect :x="XB" :y="CELL_Y" :width="IN" :height="CELL_H" fill="#aeacac" class="bx" />
